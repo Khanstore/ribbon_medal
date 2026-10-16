@@ -230,24 +230,43 @@ class RmMedalRack(models.Model):
             ('rack_id', '=', self.id), ('state', '=', 'in_stock'), ('reserved_person_id', '=', False),
         ], limit=int(quantity))
 
-    def manufacture_units(self, quantity, reserved_person_id=False):
+    def manufacture_units(self, quantity, reserved_person_id=False, deposited_award_ids=None, component_productions=None):
         self.ensure_one()
         created_units = self.env['rm.medal.rack.unit']
         for _count in range(int(quantity)):
-            created_units |= self.manufacture_unit(reserved_person_id=reserved_person_id)
+            created_units |= self.manufacture_unit(
+                reserved_person_id=reserved_person_id, deposited_award_ids=deposited_award_ids,
+                component_productions=component_productions)
         return created_units
 
     def record_usage(self):
         for rack in self:
             rack.write({'use_count': rack.use_count + 1, 'last_used_date': fields.Datetime.now()})
 
-    def manufacture_unit(self, reserved_person_id=False):
+    def manufacture_unit(self, reserved_person_id=False, deposited_award_ids=None, component_productions=None):
+        """deposited_award_ids: award ids (rm.prb) whose medal the
+        customer is supplying themselves for this specific unit - if
+        given, this always creates its OWN dedicated MO (never folds
+        into an existing pending one, since that pending MO's raw
+        materials were sized for a normal, non-deposit build), and
+        drops the deposited medal(s)' own raw-material requirement from
+        THAT one MO only, right after confirming it - see
+        _rm_apply_medal_deposits. The shared BOM (self.bom_id) is never
+        touched, since it must stay correct for every other order of
+        this same combination that doesn't have a deposit.
+
+        component_productions: any Medal Part MO(s) just created to
+        supply this same build - linked onto this MO's own matching
+        raw-material move (see _rm_link_component_productions) so the
+        existing cascading "Produce All" actually finds and produces
+        them first. Linked whether this call reuses a pending MO or
+        creates a fresh one."""
         self.ensure_one()
         if not self.bom_id:
             self._build_bom()
         product = self.product_id
         Production = self.env['mrp.production']
-        pending = Production.search([
+        pending = None if deposited_award_ids else Production.search([
             ('product_id', '=', product.id),
             ('bom_id', '=', self.bom_id.id),
             ('state', '=', 'confirmed'),
@@ -263,12 +282,44 @@ class RmMedalRack(models.Model):
                 'origin': self.display_identity,
             })
             production.action_confirm()
+            if deposited_award_ids:
+                self._rm_apply_medal_deposits(production, deposited_award_ids)
+        if component_productions:
+            self._rm_link_component_productions(production, component_productions)
         return self.env['rm.medal.rack.unit'].create({
             'rack_id': self.id,
             'state': 'in_stock',
             'reserved_person_id': reserved_person_id,
             'mrp_production_id': production.id,
         })
+
+    def _rm_apply_medal_deposits(self, production, deposited_award_ids):
+        """Drop the raw-material requirement for each deposited award's
+        own (size-matched) Medal variant from THIS SPECIFIC MO -
+        everything else (backing, mounting hardware, the Medal Part,
+        any non-deposited medals in the same rack) is left required as
+        normal. No inventory/consignment tracking of the customer's own
+        medal is done here - it's simply not required from stock for
+        this build."""
+        self.ensure_one()
+        size_label = self.size.upper()
+        awards = self.env['rm.prb'].browse(deposited_award_ids).exists()
+        variant_ids = set()
+        for award in awards:
+            decoration = award.medal_id
+            tmpl = decoration.medal_product_tmpl_id if decoration else False
+            variant = self._get_size_variant(tmpl, size_label) if tmpl else False
+            if variant:
+                variant_ids.add(variant.id)
+        if not variant_ids:
+            return
+        moves = production.move_raw_ids.filtered(lambda m: m.product_id.id in variant_ids)
+        if not moves:
+            return
+        moves.unlink()
+        production.message_post(body=_(
+            'Customer-deposited medal(s) for this unit - not pulled from stock: %s'
+        ) % ', '.join(awards.mapped('display_name')))
 
 
 class RmMedalRackUnit(models.Model):

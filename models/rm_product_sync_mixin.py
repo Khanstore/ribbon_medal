@@ -317,83 +317,29 @@ class RmProductSyncMixin(models.AbstractModel):
     # count grows.
     # ------------------------------------------------------------------
 
-    def _rm_find_or_create_attribute(self, name):
-        """Find-or-create (by name, deterministically lowest id if
-        duplicates exist) the product.attribute used for one family's
-        combination values. create_variant='always' so adding a value
-        to the template's attribute line immediately materialises the
-        product.product variant, matching this module's existing
-        pattern of creating things explicitly/eagerly rather than
-        relying on Odoo's lazier 'dynamic' variant creation."""
-        Attribute = self.env['product.attribute'].sudo()
-        candidates = Attribute.search([('name', '=', name)], order='id asc')
-        if candidates:
-            return candidates[0]
-        return Attribute.create({'name': name, 'create_variant': 'always'})
+    def _rm_link_component_productions(self, production, component_productions):
+        """Explicitly link each given component MO's own finished-
+        product move as the move_orig_ids of this production's raw-
+        material move that consumes that same product.
 
-    def _rm_find_or_create_shared_template(self, name, extra_vals=None):
-        """Find-or-create (by name, deterministically lowest id if
-        duplicates exist) the ONE product.template shared by every
-        record of one family (e.g. every rm.rack.product shares the
-        same 'Ribbon Rack' template). Not sellable/purchasable itself -
-        only its per-combination VARIANTS are ever actually used."""
-        Product = self.env['product.template'].sudo()
-        candidates = Product.search([('name', '=', name)], order='id asc')
-        if candidates:
-            tmpl = candidates[0]
-        else:
-            vals = {
-                'name': name,
-                'type': 'consu',
-                'sale_ok': False,
-                'purchase_ok': False,
-                'is_storable': True,
-            }
-            if 'tracking' in Product._fields:
-                vals['tracking'] = 'none'
-            tmpl = self._create_product_resilient(vals)
-        if extra_vals:
-            # Harmless to (re)write every call - same values every time
-            # for a given family (e.g. rm_is_finished_rack).
-            tmpl.write(extra_vals)
-        return tmpl
-
-    def _ensure_rm_variant(self, template_name, attribute_name, value_label, extra_template_vals=None):
-        """Return the product.product variant for `value_label` under
-        the ONE shared `template_name` template for this family -
-        creating the attribute value / attribute line / template
-        itself, in that order, the first time each is needed.
-        `value_label` should be unique and stable per distinct
-        combination - it doesn't need to be pretty (callers that want a
-        short, friendly, user-facing label - e.g. "Rack #6" - store
-        that separately on their own product_label field; it can also
-        double as value_label directly, as rm.rack.product does, since
-        uniqueness there comes from the record's own id)."""
-        attribute = self._rm_find_or_create_attribute(attribute_name)
-        tmpl = self._rm_find_or_create_shared_template(template_name, extra_template_vals)
-
-        value = attribute.value_ids.filtered(lambda v: v.name == value_label)[:1]
-        if not value:
-            value = self.env['product.attribute.value'].sudo().create({
-                'name': value_label, 'attribute_id': attribute.id,
-            })
-
-        line = tmpl.attribute_line_ids.filtered(lambda l: l.attribute_id == attribute)
-        if not line:
-            tmpl.sudo().write({'attribute_line_ids': [(0, 0, {
-                'attribute_id': attribute.id, 'value_ids': [(6, 0, value.ids)],
-            })]})
-        elif value not in line.value_ids:
-            line.sudo().write({'value_ids': [(4, value.id)]})
-
-        tmpl.invalidate_recordset(['product_variant_ids'])
-        variant = tmpl.product_variant_ids.filtered(
-            lambda p: value in p.product_template_attribute_value_ids.mapped(
-                'product_attribute_value_id'))[:1]
-        if not variant:
-            raise UserError(_(
-                'Could not resolve the product variant for "%(value)s" under '
-                '"%(template)s" - check that the "%(attribute)s" product '
-                'attribute is set to create variants "Instantly".'
-            ) % {'value': value_label, 'template': template_name, 'attribute': attribute_name})
-        return variant
+        Without this, Odoo has no way to know two independently-
+        created MOs are related at all - we create every MO here via
+        a plain Production.create() + action_confirm(), not through
+        Odoo's standard chained-procurement/MTO mechanism, which is
+        the only thing that would normally set this link up on its
+        own. This is what makes the existing cascading "Produce All"
+        (mrp.production.button_mark_done, which walks
+        move_raw_ids.move_orig_ids.production_id) actually find and
+        produce the component MO first - and it also lets Odoo's own
+        reservation logic prefer stock coming from that specific MO
+        over generic on-hand stock."""
+        if not component_productions:
+            return
+        component_product_ids = component_productions.mapped('product_id').ids
+        raw_moves = production.move_raw_ids.filtered(lambda m: m.product_id.id in component_product_ids)
+        for move in raw_moves:
+            origins = component_productions.filtered(
+                lambda p: p.product_id == move.product_id
+            ).move_finished_ids.filtered(lambda m: m.product_id == move.product_id)
+            if origins:
+                move.write({'move_orig_ids': [(4, m.id) for m in origins]})

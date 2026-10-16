@@ -226,12 +226,13 @@ class RmRackProduct(models.Model):
             ('reserved_person_id', '=', False)
         ], limit=int(quantity))
 
-    def manufacture_units(self, quantity, reserved_person_id=False):
+    def manufacture_units(self, quantity, reserved_person_id=False, component_productions=None):
         """Manufacture `quantity` units of this rack. Returns list of created units."""
         self.ensure_one()
         created_units = self.env['rm.rack.unit']
         for _ in range(int(quantity)):
-            unit = self.manufacture_unit(reserved_person_id=reserved_person_id)
+            unit = self.manufacture_unit(
+                reserved_person_id=reserved_person_id, component_productions=component_productions)
             created_units |= unit
         return created_units
 
@@ -239,7 +240,7 @@ class RmRackProduct(models.Model):
         for rack in self:
             rack.write({'use_count': rack.use_count + 1, 'last_used_date': fields.Datetime.now()})
 
-    def manufacture_unit(self, reserved_person_id=False):
+    def manufacture_unit(self, reserved_person_id=False, component_productions=None):
         """Add 1 unit of demand for this Rack to manufacturing. If an MO
         for this exact Rack's product/BOM is already pending (confirmed,
         nothing consumed yet), the unit is folded into it - quantity and
@@ -247,7 +248,15 @@ class RmRackProduct(models.Model):
         one. Only when no pending MO exists is a new mrp.production
         created+confirmed. Returns the resulting rm.rack.unit. Same
         MO-confirm-means-in_stock simplification as
-        rm.rack.line.manufacture_unit - see there."""
+        rm.rack.line.manufacture_unit - see there.
+
+        component_productions: any Rack Line MO(s) just created to
+        supply this same build - linked onto this MO's own matching
+        raw-material move (see _rm_link_component_productions) so the
+        existing cascading "Produce All" actually finds and produces
+        them first. Linked whether this call reuses a pending MO or
+        creates a fresh one, since either way that MO's Line-consuming
+        move needs the link to cascade correctly."""
         self.ensure_one()
         if not self.bom_id:
             self._build_bom()
@@ -269,6 +278,8 @@ class RmRackProduct(models.Model):
                 'origin': self.display_identity,
             })
             production.action_confirm()
+        if component_productions:
+            self._rm_link_component_productions(production, component_productions)
         return self.env['rm.rack.unit'].create({
             'rack_id': self.id,
             'state': 'in_stock',
