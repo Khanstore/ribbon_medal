@@ -8,9 +8,9 @@
         <field name="name">missions</field>
         <field name="details">Awarded for participation in, or completion of, a specific mission or deployment.</field>
     </record>
-    <record id="rule_special" model="rm.rules.category">
-        <field name="name">special</field>
-        <field name="details">Awarded on a discretionary/special basis, outside the standard acquisition rules.</field>
+    <record id="rule_category_award" model="rm.rules.category">
+        <field name="name">award</field>
+        <field name="details">This Medals are Achievements for the force member</field>
     </record>
     <record id="rule_seniority" model="rm.rules.category">
         <field name="name">seniority</field>

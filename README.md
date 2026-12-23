@@ -1,270 +1,130 @@
-# Ribbon Medal — User Manual
+# 18.0.2.7.83 · Rack printing
 
-Personnel decorations, ribbon rack display, and manufacturing for
-ribbons, medals, and racks.
+Both copies share the QR and barcode layout. Award row dividers, currency labels, medal order and page breaks have been updated. See docs/RELEASE_83.md for the upgrade and print checklist.
 
----
+# 18.0.2.7.82 · Bulk review, delivery and production printing
 
-## 1. Core Concepts
+See docs/RELEASE_82.md for upgrade instructions, daily operation and testing.
 
-| Term | Meaning |
-|---|---|
-| **Decoration** | A type of award (e.g. "BGB Medal"). Can be flagged **Is Ribbon**, **Is Medal**, or both. Each flag auto-manages its own sellable product (with Small/Large size variants). |
-| **PRB** ("PRB of Decorations") | The actual award *rule* a person can earn: links a Ribbon decoration and/or a Medal decoration, a Force, a Rules Category, and (for Seniority/Batch rules) the qualifying service age or start date. This is what gets awarded to a person. |
-| **Attachment** | A small device (numeral, star, club) worn on top of a ribbon to mark a repeat award. Auto-manages its own sellable product the same way a Decoration does. |
-| **Acquisition Ledger** | The read-only, always-current list of everything a person has actually earned, combined from four sources (below). |
-| **Ribbon Rack** | The visual strip of ribbon cells shown on a person's Decorations tab, built live from the Acquisition Ledger. |
-| **Set Template** | Defines what a manufactured set (e.g. a full rack) is made of, as category-level rules rather than one fixed recipe. |
-| **Rack Line** | An assembled *row* of ribbons (several ribbons mounted side by side). The intermediate stock unit between raw ribbon material and a full rack. |
-| **Rack Product** | A specific, locked combination of Lines — i.e. one particular rack design, as its own stock-tracked product. |
+# 18.0.2.7.81 · Police units, award selection and adhesive stock
 
----
+The uploaded directory contains 749 police units. Personal Awards and Missions now use separate category filters. Adhesive stock, purchasing and recipes use grams. Rack Insights adds workshop closure days and optional labour estimates. See docs/RELEASE_81.md for upgrade steps and stock checks.
 
-## 2. Personnel
+# 18.0.2.7.80 · Awards
 
-**Personnel → Personnel** holds each person's record: name, rank, force,
-service dates, and (on the **Decorations** tab) their ribbon rack.
+The former Special category now appears as Awards. All 37 affected PRB entries use ribbon_medal.rule_category_award. The stored selection value is award. Back up your database and upgrade ribbon_medal so the migration can rename the category in place. Update any external custom filters that use the old selection value. If both CSV identifiers already exist, review the categories manually because the upgrade keeps both records.
 
-The **Service Information** group tracks service confirmation date,
-computed service age, retirement status. **Personal & Contact** holds
-name-plate spellings, birth date/age, email and phone.
+# 18.0.2.7.79 · BCS batches
 
-### 2.1 Front desk: "Order Ribbon Rack"
+The manifest loads data/rm_bcs_batch_data.xml once. Its 41 records have ordinal names and numeric descriptions. Dates follow the supplied table. Fifteen dates are left open on new installations. Later upgrades preserve edits to these records.
 
-**Personnel → Order Ribbon Rack** is the fast path for someone walking
-up to the counter:
+Upgrading from 18.0.2.7.78 maps the matching CSV identifiers to record_bcs_N in place. Supplied dates replace previous defaults where applicable. Existing dates are retained for blank entries and dates that differ from prior defaults are preserved. Batches omitted from the XML remain available on existing installations. Review manually imported duplicates separately. Back up before upgrading. No separate import is needed.
 
-1. **Simple mode (default):** one search box, checked against name, ID
-   number, phone, mobile, email, rank, and unit all at once — matching
-   results appear live below. Toggle **Deep Search** on to instead get
-   the full per-field breakdown (Name/ID/Phone/Mobile/Email/Rank/Unit),
-   each filterable independently and OR-combined across whichever ones
-   are actually filled in — useful when a simple search returns too
-   many matches. You can also type straight into **Selected Person**
-   itself; it searches the same fields, not just name.
-2. Found them? Set **Selected Person**, then **Confirm & Create Sale
-   Order**. Not found? **No Match - Create New Person** opens a blank
-   Personnel form; save it, then come back here (or use the
-   Decorations tab's own buttons directly).
-3. Confirming creates a **Sale Order** for that person with one
-   "Ribbon Rack" line, priced at their current **Estimated Price**
-   (§5). Review/adjust it like any normal sale order.
-4. **Confirming that Sale Order** (Odoo's own Confirm button) is what
-   actually triggers everything — it runs the exact same stock-aware
-   cascade as the **Issue Ribbon Rack** button (§6.3): reuse of ready
-   Rack/Line stock where possible, manufacture-and-reserve otherwise.
-   The resulting **Rack Unit** is linked back onto the Sale Order (a
-   smart button on the order form jumps straight to it), and an
-   "Awaiting Delivery" button appears there too until it's actually
-   handed over — see §6.4 for closing that out.
+# 18.0.2.7.78 · BCS batch reference data
 
-So placing an order and fulfilling it are deliberately two separate
-confirmations — the first locks in price and paperwork, the second is
-what actually moves stock/starts manufacturing.
+The module loads data/rm.bcs.batch.csv for the 1st through 51st BCS. See docs/BCS_SOURCES.md for sources and limitations. Verify a person's actual joining date separately. This update does not write personnel service dates.
 
----
+Before upgrading, back up the database and export existing batches. Match existing rows to the new external IDs ribbon_medal.bcs_batch_01 through ribbon_medal.bcs_batch_51 to avoid duplicates. The sample's exported ID and future first-batch date were omitted. Upgrading can overwrite manual edits to seeded dates. Keep verified corrections in your source CSV. No separate CSV import is needed.
 
-## 3. Decorations & PRB
+# 18.0.2.7.77 · Rule categories from CSV
 
-**Decorations → Decorations** is the master catalog. Each decoration
-has:
+The manifest loads the four categories from data/rm.rules.category.csv before data/rm.prb.csv. The legacy data/ribbon_medal_data.xml entry is commented out. All 113 supplied PRB records reference the CSV identifiers. Earlier installations may retain the XML categories because they were marked noupdate. This release leaves existing records and custom references intact.
 
-- **Is Ribbon** / **Is Medal** checkboxes — checking either auto-creates
-  a sellable product for it (with S/L size variants), unchecking
-  archives that product. Re-checking reactivates the *same* product
-  rather than creating a duplicate.
-- **Ribbon Image** / **Medal Image** — uploading here writes straight
-  through to the underlying product's own image (they're the same
-  picture, just editable from either place).
-- **Attachment** — this decoration's *default* device, used as a
-  fallback wherever a specific acquisition doesn't record its own.
+# Ribbon Medal · 18.0.2.7.76
 
-**Decorations → PRB of Decorations** defines the actual award rules:
-links a Ribbon and/or Medal decoration, a Force, a Rules Category
-(Personal/Missions/Seniority/Batch), the display **Sequence** (lower
-number = higher precedence — closer to the bottom-right of the rack),
-and — for Seniority/Batch rules — the qualifying service age or a
-starting date. The **Medal** and **Ribbon** fields are pre-filtered to
-only show decorations actually flagged for that type.
+Rack insights, grouped bulk contact checks, warehouse count review and a signed-in customer order status page. The optional local assistant adds multi-row image comparison, medal suggestions, on-device dictation where available and WhatsApp drafts. See docs/ROADMAP.md for outstanding tests.
 
----
+# 18.0.2.7.75 · Checkout, delivery and personnel
 
-## 4. The Acquisition Ledger
+Includes invoice review before posting, representative handover and receipt, split fastenings with preference history, immediate personnel refresh, company ratings and comments, missing rate loading and warehouse audit. See docs/USER_MANUAL.md and UPGRADE_NOTES.md. The local assistant is optional and packaged separately. Earlier release notes below are historical.
 
-**Personnel → [a person] → Award / Service / Seniority / Customised
-tabs** show a read-only, always-current combination of four sources:
+# 18.0.2.7.74 · Confirmation and payment
 
-1. **Award tab** (Personal Awards) — individually entered per person.
-2. **Service tab** — missions/postings, individually entered.
-3. **Seniority tab** — automatic: any PRB rule whose required service
-   age the person has now reached, for their own force.
-4. **Customised tab** — an editable *snapshot* you can take of the
-   above three (via **Copy from Ledger**), for cases where you need to
-   manually adjust or override what the live ledger would otherwise
-   show.
+**Collect payment** in Order Control Centre checks invoices on a confirmed order. With billing access, an eligible cashier can create and post an invoice in one step. An existing suitable draft is posted first. Open posted balances go to the payment wizard. Choose the journal and amount received, then confirm. Closing the wizard without payment leaves the posted invoice outstanding. Use Invoices & Receipts to review it. A partial payment leaves the balance due. Shared invoices, multiple drafts, credits and incompatible billing details require review. A delivery-based order may need delivery first. Use Create Invoice for a down payment when appropriate.
 
-Each row can optionally carry an **Attachment** (the specific device
-received at *that* acquisition) — if left blank, it falls back to the
-decoration's own default attachment. Exclusions (Decorations →
-Excluded Awards) remove a specific decoration from a specific person's
-ledger regardless of which of the four sources it would otherwise come
-from.
+**Confirm quotation** reserves matching finished racks on the order delivery. Stock-only lines have priority. A fully reserved order is Ready. A partial reservation stays on the delivery. Read the shortage warning and use Check Availability after restocking. Stock-only lines never start an MO automatically. For mixed lines use Start Production for the shortfall. Manufacture Everything and customer-supplied medals remain production work. Confirm & Start Production combines these steps. Verify the actual goods before validating delivery.
 
----
+The upgrade does not reprocess existing confirmed orders. Test a new quotation first. For an older unstarted order use its existing fulfillment action.
 
-## 5. The Ribbon Rack
+# 18.0.2.7.72 · Updated point rates
 
-The **Decorations** tab shows the person's ribbon rack: a grid built
-live from the ledger, sorted by descending PRB **Sequence** (highest
-precedence bottom-right, matching real ribbon-rack convention). An
-incomplete top row is centered rather than padded with blanks.
+The bundled data/point_rates.csv contains five amounts for each of the 113 standard awards. To apply them, select the company and open Ribbon Medal → Configuration → Point Rates → Update from CSV. Leave the upload empty, select Preview Rates, review the changes and select Apply Rates. Repeat for each company as needed. Inactive fields remain protected. Upgrading alone does not apply the file.
 
-Each cell shows the ribbon's own product image (falling back to plain
-text if no image has been uploaded yet), with the attachment/device
-image (if any) overlaid directly on top of it — the device image
-should have a transparent background so the ribbon shows through
-around the device graphic.
+The bundled amounts supersede earlier examples when applied. PPM now has 30, 600, 600, 500 and 500. Rajat Jayanti has 15, 150, 150, 100 and 100. The order is ribbon, tunic, mini, tunic deduction and mini deduction.
 
-**Estimated Price**, shown next to the rack, sums each acquired
-ribbon's product list price plus each acquisition's attachment device
-list price.
+# 18.0.2.7.71 · Ribbon artwork
 
----
+The main ribbons folder supplied 29 replacement PNGs. The other 84 ribbon files still contain sample artwork. Medal and attachment files are unchanged. The Kanban preview centres the artwork in a 120 × 120 area and keeps the original proportions. Dual-type cards still show the medal first.
 
-## 6. Manufacturing
+Upgrade ribbon_medal and refresh the browser. To reload the files manually, use **Ribbon Medal → Configuration → Reload Module Images**. Existing manual uploads are protected. For saved rack combinations, open the affected decoration and click **Update Rack Images**.
 
-### 6.1 Set Templates (Configuration of what a rack is made of)
+# 18.0.2.7.70 · Decoration Kanban repair
 
-**Manufacturing → Set Templates** defines, as a set of rules rather
-than one fixed recipe, what a set (e.g. a Ribbon Rack) requires:
+Stop the Odoo process that serves this database. Back up your database, filestore and locally edited module images or CSV. Replace the ribbon_medal directory with the extracted directory from this release. Restore local artwork and CSV changes before upgrading. Keep older copies outside the configured addons paths.
 
-- **Category** — which material category the rule needs (Ribbon, Gum,
-  Backing, Fastener, Packaging, Attachment — manage the list itself
-  under Configuration → Component Categories).
-- **Scope** — **Per Cell** (once per acquired ribbon), **Per Rack**
-  (once for the whole rack, regardless of cell count), or **Per
-  Attachment** (once per cell, but only for cells that actually have
-  one).
-- **Quantity** / **Unit of Measure**.
-- **User Picks Product** — unchecked means always use the rule's fixed
-  **Default Product** (e.g. a standard safety pin). Checked means the
-  actual product varies:
-  - For the **RIBBON** category, it's resolved automatically — the
-    cell's own award ribbon, Size L variant, always.
-  - For the **ATTACHMENT** category, it's resolved automatically from
-    that acquisition's own attachment.
-  - For anything else (e.g. **BACKING** — Rexine vs Velcro), there's no
-    existing field to auto-resolve from, so it needs an explicit
-    per-cell choice — see 6.2.
+Run Odoo once using the normal configuration with -d YOUR_DATABASE -u ribbon_medal --stop-after-init. Verify the upgrade finishes successfully, then restart with the usual parameters. If the same missing URI field message returns, check the loaded addons path and XML file for an older copy.
 
-### 6.2 Set Orders (manual, direct build)
+# 18.0.2.7.69 · Decoration cards
 
-**Manufacturing → Ribbon Rack Set Orders**, or the **Build Fresh
-(Manual)** button on a person's Decorations tab: always builds a
-brand-new generic Ribbon Rack from raw materials for that person,
-ignoring any existing Rack/Line stock. Useful for a guaranteed
-from-scratch build, or when you want direct control over the BOM.
+Open **Ribbon Medal → Decorations → Ribbons / Medals**. The default Kanban view shows the medal image when Is Medal is checked, including dual-type awards. Otherwise it shows the ribbon image. If artwork is missing, the card identifies the missing image. Click a card to open the existing form or switch to List for table view.
 
-Workflow: pick a **Set Template**, click **Prepare Cell Selections**
-(stubs out a row for every cell/category combination that needs an
-explicit pick, e.g. Backing), fill in the **Per-Cell Component
-Selections** tab, then **Generate Manufacturing Order**. If any
-required selection is still blank, generation stops with a clear list
-of exactly what's missing rather than producing a wrong BOM silently.
+# 18.0.2.7.68 · Production shortages and CSV rates
 
-### 6.3 Issue Ribbon Rack (stock-aware, recommended)
+Upgrade ribbon_medal on a test copy first. Preserve any replacement PNGs and edited CSV outside the module before installing a new release. Find Rack Operations inside Ribbon Medal. The Order Control Centre now offers a shortage review for Complete Production and Complete & Deliver. Point Rates supports an explicit CSV preview and update. No rates are imported automatically by this change. See the [user manual](docs/USER_MANUAL.md) and [validation report](docs/VALIDATION_REPORT.md).
 
-The **Issue Ribbon Rack** button on a person's Decorations tab runs
-the full stock-aware cascade instead:
+# 18.0.2.7.67 · Active ribbon and medal rates
 
-1. **Exact match in Rack stock** — if a Rack Product already exists for
-   this *exact* combination of rows, and has an unreserved unit, that
-   unit is handed straight over. Nothing else happens.
-2. Otherwise, **each row (Line) is resolved independently**:
-   - Exact match in Line stock → use it.
-   - No exact match, but a longer in-stock Line *contains* what's
-     needed as a contiguous run (trimmed from the left end, right end,
-     or both — never the middle) → use it. The source unit is fully
-     consumed; the trimmed-off ribbons are scrap. Among several
-     possible trims, least waste wins, then highest usage count, then
-     most recently used.
-   - No stock at all → a brand-new Line is created and manufactured
-     from raw materials.
-3. The rows are then assembled/manufactured into a Rack unit —
-   **reserved for this person** until delivered. If their order is
-   later cancelled, un-reserve the unit manually (Rack Product → Stock
-   Units tab → clear "Reserved For") to release it back to general
-   stock.
+A rate is active when the PRB enables that type and the corresponding linked decoration also enables it. With no linked decoration the PRB flag alone applies. Deactivating a type preserves its saved prices. Upgrade ribbon_medal to create the stored eligibility fields. Review draft racks after changing award types and keep a backup of any custom artwork before deploying.
 
-A Rack Product's identity (its exact sequence of rows) is **locked
-permanently** the moment it's first created — later changes to any
-PRB's Sequence never reshuffle or invalidate a Rack Product that
-already exists in the catalog.
+# Ribbon Medal 18.0.2.7.66
 
-### 6.4 Pending Deliveries — closing out a manufactured reservation
+Includes replaceable sample artwork. Review the [image guide](static/src/images/README.md) and [file index](static/src/images/index.csv) before installation. Upgrade in staging and check the product images before publishing. For upgrades from before 18.0.2.7.65, also review the pricing instructions below.
 
-When a rack has to be manufactured (rather than pulled from ready
-stock), the resulting unit is **reserved** for that person but not yet
-marked delivered — manufacturing takes real time, and the rack isn't
-physically in anyone's hands the moment the order is placed.
+# Ribbon Medal 18.0.2.7.65
 
-**Manufacturing → Pending Deliveries** lists every such reserved,
-not-yet-delivered unit across all Rack Products in one place, each
-with its linked Manufacturing Order and status. Once the physical rack
-is actually handed over, click **Mark as Delivered** right there. If a
-person's order is cancelled before delivery, click **Release
-Reservation** instead — the unit drops its person-tag and rejoins
-general stock automatically, available to the next matching request.
+**Before issuing new quotations**, open Ribbon Medal → Configuration → Point Rates and Attachment Rates for each company. Only the standard Rajat Jayanti and PPM awards receive initial rates in the installation or upgrade company. Check all zero rates. Zero is a valid price and there is no fallback to a product price.
 
-Browse the resulting catalogs any time under **Manufacturing → Rack
-Lines** / **Rack Products** — each shows its stock count, use count,
-and last-used date.
+This version adds five rates per award, a separate charge per attachment and a manager tool for copying rates. It removes the showcase font import, corrects rack padding and adjusts the Awards and Missions headings. See [the user manual](docs/USER_MANUAL.md) and [validation limits](docs/VALIDATION_REPORT.md).
 
-> **Note on timing:** a manufactured unit is marked "in stock" as soon
-> as its Manufacturing Order is *confirmed*, not when it's actually
-> completed on the shop floor. Check the linked MO's own status (shown
-> as **MO Status** on the stock unit) if that distinction matters for
-> your workflow.
+# Ribbon Medal 18.0.2.7.64
 
-> **Note on Line BOMs:** a Line's BOM only auto-resolves the RIBBON
-> category and any fixed (non-user-selected) category. A user-selected
-> category other than RIBBON (e.g. BACKING) has no one to prompt
-> mid-cascade, so it's skipped and the Line is flagged for manual BOM
-> review (shown as a warning banner on the Line's form).
+Open **Ribbon Medal → Order Control Centre**. See [setup and daily operation](docs/USER_MANUAL.md) and [validation scope](docs/VALIDATION_REPORT.md).
 
----
+# Ribbon Medal 18.0.2.7.63
 
-## 7. Configuration Reference
+See [fastening setup](docs/USER_MANUAL.md) before upgrading production. Review the safety pin product mapping and stock for each Velcro width.
 
-Under **Configuration**:
+# Ribbon Medal — Personnel Decorations
 
-- **Forces**, **Ranks**, **Unit Categories**, **Units**, **BCS
-  Batches** — organisational reference data.
-- **Attachments** — the device catalog (see §1/§3).
-- **Component Categories** — the material categories used by Set
-  Templates (§6.1).
+**18.0.2.7.56 · Odoo 18 · SM Ashraf · LGPL-3**
 
----
+Personnel decoration records, automatic seniority and batch eligibility, ribbon/medal rack design, quotations, stock visibility, explicit manufacturing and staff-confirmed delivery.
 
-## 8. Units of Measure
+The contact form opens on **Contact Details** for regular partners and **Personnel** for personnel records. Address and communication fields are available in **Contact Details** for both.
 
-Newly-created products default to sensible units: **Ribbon** products
-use **Meter** (ribbon material is bought/consumed by length), **Medal**
-products use **Unit** (a discrete countable item). This only applies
-the first time a product is created — it isn't retroactively changed
-for a decoration whose ribbon/medal product already existed before
-this behavior was added.
+The per-line fulfillment choices are reserve exact stock, reserve stock and manufacture the shortage, or manufacture everything. Confirmation freezes the design and creates the delivery and reserves matching finished racks for stock and mixed choices. Revisions are allowed before MO creation. Customer-supplied medals remove the corresponding medal value and inventory requirement.
 
----
+The **Rack Operations** screens separate Sales, Production and Delivery. Backing and pin options are configurable. Stock details show the selected warehouse's quantities, shortages, thresholds and existing order commitments.
 
-## 9. Known Limitations
+**Bulk Orders** prepare ribbon rack quotations for a responsible buyer and a list of recipients. Upload CSV, Excel, PDF, JPG or PNG, then map the columns. Local Tesseract OCR reads visible tables in images and PDFs that need recognition. An editable review preserves Bangla names and offers English spelling suggestions. The Production and Materials List groups identical racks, assemblies and raw materials for workshop planning.
 
-- Reordering a set of ribbons into a different sequence than a
-  stocked Line already has (e.g. matching `[A,C,B,D]` against a Line
-  stocked as `[A,B,C,D]`) is not supported — only true contiguous
-  substrings match.
-- Rack stock reservation is tracked at the Rack level only; Lines are
-  always general-purpose stock, never locked to a person.
-- This module tracks manufacturing *intent* and stock *allocation*, not
-  live shop-floor execution — always cross-check the linked MO's own
-  status for real completion timing.
+Use **Insert as Person** to create or match a contact and fill **Select Existing Personnel**. Open **Review Awards** on the bulk row to record awards or missions before preparing its rack.
+
+For Police Personnel, the app estimates missing service dates using a supplied joining date or the BP joining year. **Prepare Rack Lines** also fills missing dates on existing draft bulk rows and applies the configured award rules.
+
+- [User manual](docs/USER_MANUAL.md)
+- [Developer manual](docs/DEVELOPER_MANUAL.md)
+- [Changelog](CHANGELOG.md)
+- [Validation report](docs/VALIDATION_REPORT.md)
+
+Back up the database and filestore, replace the addon directory, restart Odoo, and upgrade `ribbon_medal` on staging first. Assign the roles and verify opening stock and Track Inventory settings before starting fulfillment. See the user manual for PDF import setup.
+
+Patch 2.7.30 fixes the price-preview singleton error, folds individual materials by default, adds confirmation guidance and a Confirm Sale Order button, and reuses waiting deliveries when fulfillment starts. See the current manuals for upgrade backfill behavior.
+
+Patch 2.7.31 adds first-rack entitlement rows, an improved personnel/contact workspace, product-specific material-unit checks and a manager review tool. Rack reports no longer construct BOMs. Existing grams-versus-Units configuration requires an explicitly reviewed material quantity; see the user manual.
+
+Bulk orders support ribbon, tunic and meskit quantities and separate Auto, Individual and Average point pricing. Draft acquisition refresh previews award changes. Contact review lists duplicate serials and offers editable corrections.
+
+Personnel import accepts up to 2,000 rows. **Prepare Rack Lines** calculates racks, points and pricing in resumable batches. Review rates on **Products**, then use **Create Quotation** to review ready items, create drafts by rack type, and defer issues to Backorder.
+
+Rack orders use one outgoing transfer per sale order for compatible items. The **Rack Packing** tab groups the recipient rows by rack type.

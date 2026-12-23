@@ -31,6 +31,8 @@ class RmAcquisitionCustom(models.Model):
     note = fields.Char(string='Note')
     attachment_id = fields.Many2one('rm.attachment', string='Attachment')
 
+    default_attachment_id = fields.Many2one(related='award_id.attachment_id', readonly=True)
+
     # Per-row opt-in to each of the three racks. Deliberately NOT
     # defaulted to True (unlike rm.personal.awards / rm.mission.posting,
     # where they default True): this table is a manual customisation, so
@@ -49,8 +51,8 @@ class RmAcquisitionCustom(models.Model):
         help="The award type's own precedence. Note the customised racks "
              'order by this row\'s manual Sequence instead - that '
              'reordering is the point of this table.')
-    is_ribbon = fields.Boolean(related='award_id.is_ribbon', readonly=True)
-    is_medal = fields.Boolean(related='award_id.is_medal', readonly=True)
+    is_ribbon = fields.Boolean(related='award_id.rm_ribbon_enabled', readonly=True)
+    is_medal = fields.Boolean(related='award_id.rm_medal_enabled', readonly=True)
     ribbon_image = fields.Binary(related='award_id.ribbon_image', readonly=True)
     medal_image = fields.Binary(related='award_id.medal_image', readonly=True)
 

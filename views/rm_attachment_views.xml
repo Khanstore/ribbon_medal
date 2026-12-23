@@ -37,6 +37,10 @@
                         <field name="active" invisible="1"/>
                         <field name="device_product_tmpl_id" invisible="1"/>
                     </group>
+                    <group string="Point Rates" groups="ribbon_medal.group_ribbon_medal_manager">
+                    <field name="rate_currency_id" invisible="1"/>
+                    <field name="rm_device_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}"/>
+                    </group>
                 </sheet>
             </form>
         </field>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_reservation_review" model="ir.ui.view">
+        <field name="name">rm.reservation.review.form</field><field name="model">rm.reservation.review</field>
+        <field name="arch" type="xml"><form string="Reservation Details" create="0">
+            <group><field name="product_id"/><field name="warehouse_id"/><field name="target_line_id"/></group>
+            <div class="alert alert-info" role="status">Open the sale order to review its recipient and delivery date. Use for This Order transfers only the chosen quantity and arranges replacement production. Apply and confirm a new rack order before transferring.</div>
+            <field name="reservation_ids" nolabel="1"><list create="0" delete="0">
+                <field name="order_id"/><field name="person_id"/><field name="customer_id"/>
+                <field name="quantity"/><field name="uom_id"/><field name="due_date"/>
+                <field name="picking_id"/><field name="production_id"/><field name="batch_orders" optional="hide"/>
+                <field name="move_id" optional="hide"/><field name="picked" optional="hide"/>
+                <button name="action_open_order" type="object" string="Open Order" icon="fa-external-link" invisible="not order_id"/>
+                <button name="action_open_production" type="object" string="Open MO" invisible="not production_id"/>
+                <button name="action_open_delivery" type="object" string="Open Transfer" invisible="not picking_id"/>
+                <button name="action_prepare_transfer" type="object" string="Use for This Order" icon="fa-exchange" invisible="picked"/>
+            </list></field>
+            <footer><button name="action_refresh" string="Refresh Reservations" type="object"/><button string="Close" special="cancel"/></footer>
+        </form></field>
+    </record>
+    <record id="view_rm_reservation_transfer" model="ir.ui.view">
+        <field name="name">rm.reservation.transfer.form</field><field name="model">rm.reservation.transfer</field>
+        <field name="arch" type="xml"><form string="Use for This Order and Replace" create="0">
+            <field name="completed" invisible="1"/><field name="target_move_ids" invisible="1"/>
+            <group><group string="Original Reservation"><field name="source_order_id"/><field name="source_person_id"/><field name="source_move_id"/></group>
+                <group string="Receiving Order"><field name="target_order_id"/><field name="target_person_id"/><field name="target_line_id"/></group></group>
+            <group><field name="product_id"/><field name="quantity"/><field name="uom_id"/><field name="target_move_id" options="{'no_create': True}"/></group>
+            <div class="alert alert-warning" role="status">The original order will wait for replacement production. This action does not validate a delivery or complete an MO. Existing exclusively linked incoming production is reused when sufficient; otherwise a replacement MO is created. Shared batches, picked stock, and an already-supplied receiving demand require manual review.</div>
+            <footer><button name="action_transfer" string="Transfer and Replace" type="object" class="btn-primary" invisible="completed" confirm="Transfer this stock reservation and arrange replacement production for the original order?"/><button string="Cancel" special="cancel"/></footer>
+        </form></field>
+    </record>
+</odoo>

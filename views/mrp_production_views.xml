@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Adds an optional "Racks Only" filter to the standard
-         Manufacturing > Orders search view. Left off by default (the
-         default Manufacturing Orders list is unchanged) - toggling it
-         on narrows the list to just the finished Rack/Medal Rack
-         assembly MOs (rm_is_finished_rack on their product), hiding
-         the Rack Line / Medal Part component MOs along the way. -->
     <record id="view_mrp_production_filter_rm_racks_only" model="ir.ui.view">
         <field name="name">mrp.production.select.rm.racks.only</field>
         <field name="model">mrp.production</field>
@@ -14,15 +8,28 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <separator/>
-                <filter string="Racks Only" name="rm_racks_only"
-                        domain="[('product_id.product_tmpl_id.rm_is_finished_rack', '=', True)]"/>
+                <filter string="Finished Racks" name="rm_racks_only"
+                        domain="['|', '|', '|',
+                                 ('product_id.product_tmpl_id.rm_is_finished_rack', '=', True),
+                                 ('product_id.rm_catalog_ribbon_rack_ids', '!=', False),
+                                 ('product_id.rm_catalog_medal_rack_ids', '!=', False),
+                                 '&amp;', ('rm_order_line_id', '!=', False),
+                                 ('move_finished_ids.move_dest_ids.sale_line_id', '!=', False)]"/>
+                <filter string="Rack Lines / Medal Parts" name="rm_rack_components"
+                        domain="['&amp;', '!', '|', '|', '|',
+                                 ('product_id.product_tmpl_id.rm_is_finished_rack', '=', True),
+                                 ('product_id.rm_catalog_ribbon_rack_ids', '!=', False),
+                                 ('product_id.rm_catalog_medal_rack_ids', '!=', False),
+                                 '&amp;', ('rm_order_line_id', '!=', False),
+                                 ('move_finished_ids.move_dest_ids.sale_line_id', '!=', False),
+                                 '|', '|', ('product_id.rm_catalog_rack_line_ids', '!=', False),
+                                 ('product_id.rm_catalog_medal_part_ids', '!=', False),
+                                 '&amp;', ('rm_order_line_id', '!=', False),
+                                 ('move_finished_ids.move_dest_ids.raw_material_production_id', '!=', False)]"/>
+                <separator/>
             </xpath>
         </field>
     </record>
-
-    <!-- The cascading "Produce All" behavior lives directly on the
-         standard button now (see MrpProduction.button_mark_done in
-         mrp_production.py) - no separate view/button needed here. -->
 
     <record id="view_mrp_production_form_ribbon_medal_sale_order" model="ir.ui.view">
         <field name="name">mrp.production.form.ribbon.medal.sale.order</field>

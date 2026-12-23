@@ -1,0 +1,31 @@
+<odoo>
+ <record id="rm_insights_view" model="ir.ui.view">
+  <field name="name">rm.insights.form</field><field name="model">rm.insights</field>
+  <field name="arch" type="xml"><form string="Rack insights">
+    <h3>Ask about the active company</h3>
+    <field name="question" placeholder="কোন কোন অর্ডারের ডেলিভারি বাকি আছে? · Low stock · Last month profit"/>
+    <group><group><field name="topic"/><field name="person_id" invisible="topic not in ['history','duplicate','awards']"/>
+     <field name="warehouse_id" invisible="topic not in ['stock','forecast']"/>
+     <field name="bulk_id" invisible="topic!='margin'"/></group>
+     <group><field name="days" invisible="topic!='margin' or bulk_id"/>
+      <field name="capacity" invisible="topic!='plan'"/><field name="schedule" invisible="topic!='plan'"/>
+      <field name="labour" invisible="topic!='margin'" groups="ribbon_medal.group_ribbon_medal_manager"/>
+      <field name="horizon" invisible="topic!='forecast'"/></group>
+    </group>
+    <p class="text-muted">Choose a topic or use a short question. Production and deliveries cover the open queue. Enter optional filters in the fields above. Only managers can see inventory and margins.</p>
+    <button name="action_answer" type="object" string="Show answer" class="btn-primary me-2"/>
+    <button name="action_records" type="object" string="Open records" class="btn-secondary"/>
+    <div class="mt-3"><field name="answer" nolabel="1" readonly="1" class="w-100"/></div>
+    <footer><button special="cancel" string="Close"/></footer>
+  </form></field>
+ </record>
+ <record id="action_insights" model="ir.actions.act_window"><field name="name">Rack insights</field><field name="res_model">rm.insights</field><field name="view_mode">form</field><field name="target">new</field></record>
+ <menuitem id="menu_insights" parent="menu_rm_operations_root" action="action_insights" groups="group_rm_sales" sequence="3"/>
+ <template id="portal_rack_status" name="My rack orders"><t t-call="portal.portal_layout">
+  <div class="container py-4"><h2>My rack orders</h2><p>Latest 50 confirmed orders placed directly under your account.</p>
+  <table class="table"><thead><tr><th>Order</th><th>Expected delivery</th><th>Stage</th></tr></thead>
+   <tbody><tr t-foreach="rack_orders" t-as="row"><td><a t-att-href="'/my/orders/%s' % row.id" t-out="row.name"/></td>
+   <td><span t-field="row.commitment_date"/></td><td><span t-field="row.rm_control_stage"/></td></tr></tbody>
+  </table><p t-if="not rack_orders">No confirmed rack orders for this account.</p></div>
+ </t></template>
+</odoo>

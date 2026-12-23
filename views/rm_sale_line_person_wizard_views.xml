@@ -16,7 +16,8 @@
                            placeholder="Search by name, ID, phone, mobile, email, rank, or unit..."/>
                 </group>
                 <field name="result_person_ids" nolabel="1" readonly="1"
-                       invisible="not search_term">
+                       invisible="not search_term"
+                       context="{'rack_wizard_id': id, 'default_rack_wizard_id': id}">
                     <list limit="20" create="false" delete="false">
                         <field name="name"/>
                         <field name="id_number"/>
@@ -25,7 +26,7 @@
                         <field name="phone"/>
                         <button name="action_select_for_rack_wizard" type="object"
                                 string="Select" class="btn-link"
-                                context="{'rack_wizard_id': parent.id}"/>
+                                context="{'rack_wizard_id': parent.id, 'default_rack_wizard_id': parent.id, 'active_id': parent.id, 'active_model': 'rm.sale.line.person.wizard'}"/>
                     </list>
                 </field>
                 <div class="d-flex justify-content-between align-items-start">

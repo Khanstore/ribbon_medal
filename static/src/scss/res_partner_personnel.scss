@@ -103,3 +103,179 @@ $rm-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
         background: var(--o-view-background-color, #fff);
     }
 }
+
+// Personnel workspace and rack modal: scoped to this addon's own wrappers.
+.o_rm_eyebrow {
+    color: #9a762c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+.o_rm_identity_badge {
+    background: rgba(184, 137, 43, .13);
+    border: 1px solid rgba(184, 137, 43, .25);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 6px;
+}
+.o_rm_identity_id { margin-left: 8px; font-size: 12px; }
+.o_form_view h4.o_rm_ledger_heading {
+    display: block;
+    clear: both;
+    width: 100%;
+    height: auto;
+    min-height: 30px;
+    line-height: 22px;
+    padding: 4px 0;
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow: visible;
+}
+.o_form_view .o_rm_ledger_table {
+    display: block;
+    width: 100%;
+    margin-top: 0 !important;
+    .o_list_renderer, .o_list_table { margin-top: 0 !important; }
+}
+.o_rm_personnel_overview {
+    background: $rm-card-bg;
+    border: 1px solid $rm-card-border;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    .o_rm_overview_heading, .o_rm_posting, .o_rm_metrics,
+    .o_rm_metric, .o_rm_duration, .o_rm_quote_options > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 6px;
+    }
+    .o_rm_overview_heading { justify-content: space-between; }
+    h3 { font-size: 16px; margin: 0; }
+    .o_field_widget { width: auto; margin: 0; }
+    .o_rm_metrics { margin: 6px 0; gap: 4px 12px; }
+    .o_rm_metric { padding: 2px 6px; color: inherit; border: 1px solid $rm-card-border; border-radius: 4px; }
+    button.o_rm_metric:hover { border-color: $rm-accent; }
+    .o_rm_duration { margin-inline-start: auto; }
+    .o_rm_duration summary { cursor: pointer; text-decoration: underline; }
+    .o_rm_duration .o_field_char { font-weight: 600; }
+    .o_rm_quote_options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 4px 12px;
+        button { font-size: 12px; padding: 2px 6px; }
+    }
+    @media (max-width: 575px) {
+        .o_rm_duration { margin-inline-start: 0; }
+        .o_rm_quote_options { grid-template-columns: 1fr; }
+    }
+}
+.o_rm_personnel_workspace, .o_rm_personnel_form {
+    .o_rm_rack_cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .o_rm_rack_card {
+        border: 1px solid rgba(127, 127, 127, .2);
+        border-radius: 10px;
+        padding: 16px;
+        min-width: 0;
+        overflow-x: auto;
+        h4 { font-size: 14px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid rgba(127, 127, 127, .15); }
+    }
+    .o_rm_personnel_tabs > .o_notebook_headers .nav { flex-wrap: wrap !important; gap: 3px; }
+}
+.o_rm_partner_form .o_form_sheet:has(.o_rm_personnel_overview:not(.d-none)) > .o_notebook > .o_notebook_headers .nav {
+    flex-wrap: wrap !important;
+}
+.o_rm_rack_wizard {
+    .o_rm_wizard_intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 36%);
+        align-items: center;
+        gap: 20px;
+        padding: 0 0 10px;
+        h3 { margin: 6px 0; font-size: 21px; }
+        p { margin-bottom: 0; }
+    }
+    .o_rm_preview {
+        display: grid;
+        place-items: center;
+        min-height: 128px;
+        padding: 10px;
+        border: 1px solid rgba(127, 127, 127, .22);
+        border-radius: 10px;
+        background-color: rgba(127, 127, 127, .06);
+        .o_field_image { margin-bottom: 0; }
+        img { max-width: 100%; max-height: 144px; height: auto; object-fit: contain; }
+    }
+    .o_rm_wizard_summary {
+        align-items: start;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(310px, 46%);
+        gap: 20px;
+        border: 1px solid rgba(127, 127, 127, .18);
+        border-radius: 10px;
+        padding: 16px;
+        margin: 12px 0 20px;
+        > .o_group { align-self: start; margin-bottom: 0; }
+    }
+    .o_rm_stock_choice {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid rgba(127, 127, 127, .2);
+        border-radius: 8px;
+        h4 { font-size: 15px; font-weight: 600; }
+        .o_field_html { width: 100%; }
+    }
+    .o_rm_rack_stock_table {
+        font-size: .85em;
+        margin-bottom: .35rem;
+        th, td { padding: .25rem; }
+        th:first-child { text-align: start; }
+        thead th, td { text-align: end; }
+        td { white-space: nowrap; }
+    }
+    .o_rm_supply_choice {
+        padding-top: 8px;
+        border-top: 1px solid rgba(127, 127, 127, .18);
+        .o_field_widget { width: 100%; }
+        select.o_input {
+            appearance: auto;
+            padding: .3rem .5rem;
+            border: 1px solid rgba(127, 127, 127, .35);
+            border-radius: 6px;
+        }
+    }
+    .o_rm_supplied_panel { width: 100%; h4 { font-size: 16px; font-weight: 600; } }
+    .o_field_one2many { width: 100%; }
+}
+@media (max-width: 991px) {
+    .o_rm_personnel_workspace .o_rm_rack_cards { grid-template-columns: 1fr; }
+    .o_rm_rack_wizard {
+        .o_rm_wizard_intro, .o_rm_wizard_summary { grid-template-columns: 1fr; }
+    }
+}
+@media (max-width: 575px) {
+    .o_rm_personnel_overview { padding: 8px; .o_rm_quote_options { grid-template-columns: 1fr; } .o_rm_posting { text-align: left; } }
+}
+
+.o_form_sheet:has(.rm_tint_1) { border-top: 4px solid #ffd3d3; background-image: linear-gradient(180deg, #ffd3d3, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_2) { border-top: 4px solid #ffe2de; background-image: linear-gradient(180deg, #ffe2de, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_3) { border-top: 4px solid #ffdbba; background-image: linear-gradient(180deg, #ffdbba, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_4) { border-top: 4px solid #ffead3; background-image: linear-gradient(180deg, #ffead3, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_5) { border-top: 4px solid #ffedac; background-image: linear-gradient(180deg, #ffedac, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_6) { border-top: 4px solid #fff7da; background-image: linear-gradient(180deg, #fff7da, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_7) { border-top: 4px solid #e1f4dc; background-image: linear-gradient(180deg, #e1f4dc, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_8) { border-top: 4px solid #c7eed4; background-image: linear-gradient(180deg, #c7eed4, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_9) { border-top: 4px solid #dbecff; background-image: linear-gradient(180deg, #dbecff, transparent 80px); }
+
+.o_form_sheet:has(.rm_tint_10) { border-top: 4px solid #eadeff; background-image: linear-gradient(180deg, #eadeff, transparent 80px); }

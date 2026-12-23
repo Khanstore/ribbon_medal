@@ -3,8 +3,7 @@
     <!-- Protects every rm.decoration record loaded from
          data/rm.decoration.csv from being silently overwritten by that
          CSV's own values again on a later module update
-         (`-u ribbon_medal`), including any ribbon_image/medal_image
-         URL you add to the CSV for an already-loaded id.
+         (`-u ribbon_medal`), including artwork added to existing records.
 
          Plain data files (csv OR xml) listed under 'data' in the
          manifest always load with noupdate=False - there is no way to

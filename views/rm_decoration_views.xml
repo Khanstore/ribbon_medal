@@ -1,5 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_rm_decoration_kanban" model="ir.ui.view">
+        <field name="name">rm.decoration.kanban</field>
+        <field name="model">rm.decoration</field>
+        <field name="arch" type="xml">
+            <kanban string="Decorations" quick_create="false" limit="40">
+                <field name="is_medal"/>
+                <field name="is_ribbon"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="o_rm_decoration_art d-flex align-items-center justify-content-center flex-shrink-0 bg-light rounded">
+                                <t t-if="record.is_medal.raw_value">
+                                    <t t-if="record.medal_image.raw_value">
+                                        <field name="medal_image" widget="image" readonly="1"/>
+                                    </t>
+                                    <span t-else="" class="small text-muted text-center px-1">No medal image</span>
+                                </t>
+                                <t t-else="">
+                                    <t t-if="record.ribbon_image.raw_value">
+                                        <field name="ribbon_image" widget="image" readonly="1"/>
+                                    </t>
+                                    <span t-else="" class="small text-muted text-center px-1">No ribbon image</span>
+                                </t>
+                            </div>
+                            <div class="flex-grow-1 text-break">
+                                <strong class="d-block fs-5"><field name="decoration_name"/></strong>
+                                <div t-if="record.mission_name.raw_value" class="text-muted">
+                                    <field name="mission_name"/>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    <span t-if="record.is_medal.raw_value" class="badge rounded-pill text-bg-primary">Medal</span>
+                                    <span t-if="record.is_ribbon.raw_value" class="badge rounded-pill text-bg-info">Ribbon</span>
+                                </div>
+                                <div t-if="record.attachment_id.raw_value" class="small mt-2">
+                                    <i class="fa fa-paperclip me-1" title="Attachment" aria-label="Attachment"/>
+                                    <field name="attachment_id"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="view_rm_decoration_list" model="ir.ui.view">
         <field name="name">rm.decoration.list</field>
         <field name="model">rm.decoration</field>
@@ -66,10 +111,12 @@
                     <notebook>
                         <page string="Images">
                             <group>
-                                <field name="ribbon_image" widget="image"
-                                       invisible="not is_ribbon"/>
-                                <field name="medal_image" widget="image"
-                                       invisible="not is_medal"/>
+                                <group invisible="not is_ribbon" colspan="2">
+                                    <field name="ribbon_image" widget="image"/>
+                                </group>
+                                <group invisible="not is_medal" colspan="2">
+                                    <field name="medal_image" widget="image"/>
+                                </group>
                             </group>
                             <p class="text-muted">
                                 Uploading a new image here only affects Racks built from
@@ -101,7 +148,7 @@
     <record id="action_rm_decoration" model="ir.actions.act_window">
         <field name="name">Decorations</field>
         <field name="res_model">rm.decoration</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a Ribbon or Medal</p>
         </field>

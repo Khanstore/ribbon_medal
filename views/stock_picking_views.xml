@@ -8,6 +8,13 @@
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="sale_order_ref_id" readonly="1" options="{'no_create': True}"/>
             </xpath>
+            <xpath expr="//page[.//field[@name='move_ids_without_package']]" position="before">
+                <page name="rm_rack_packing" string="Rack Packing" invisible="not rm_packing_summary"
+                      groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_delivery">
+                    <p class="text-muted">Use Operations to enter picked quantities and validate the delivery.</p>
+                    <field name="rm_packing_summary" readonly="1" nolabel="1"/>
+                </page>
+            </xpath>
         </field>
     </record>
     <record id="view_picking_internal_search_ribbon_medal_sale_order" model="ir.ui.view">

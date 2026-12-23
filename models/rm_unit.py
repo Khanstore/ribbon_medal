@@ -24,8 +24,10 @@ class RmUnit(models.Model):
     person_count = fields.Integer(compute='_compute_person_count')
 
     def _compute_person_count(self):
-        for unit in self:
-            unit.person_count = len(unit.person_ids)
+        counts = dict(self.env['res.partner']._read_group(
+            [('is_person', '=', True), ('current_workplace', 'in', self.ids)], ['current_workplace'], ['__count']))
+        for record in self:
+            record.person_count = counts.get(record, 0)
 
     def action_view_personnel(self):
         self.ensure_one()

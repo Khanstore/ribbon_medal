@@ -60,11 +60,9 @@ class RmMedalRack(models.Model):
 
     def _compute_stock_counts(self):
         for rack in self:
-            units = self.env['rm.medal.rack.unit'].search([
-                ('rack_id', '=', rack.id), ('state', '=', 'in_stock'),
-            ])
-            rack.stock_count = len(units)
-            rack.available_stock_count = len(units.filtered(lambda u: not u.reserved_person_id))
+            product = rack.product_id.with_company(self.env.company)
+            rack.stock_count = int(product.qty_available) if product else 0
+            rack.available_stock_count = int(product.free_qty) if product else 0
 
     @api.model
     def get_or_create(self, part_id):
@@ -82,7 +80,7 @@ class RmMedalRack(models.Model):
             'part_id': part.id,
         })
 
-    def _ensure_product(self):
+    def _ensure_product(self, reuse_image=False):
         self.ensure_one()
         if not self.product_id:
             label = 'Medal Rack #%s' % (self.id or 'new')
@@ -90,7 +88,8 @@ class RmMedalRack(models.Model):
                 'Medal Rack', 'Medal Rack Combination', label,
                 extra_template_vals={'rm_is_finished_rack': True})
             self.write({'product_id': variant.id, 'product_label': label})
-        self._generate_rack_image()
+        if not reuse_image or not self.product_id.image_variant_1920:
+            self._generate_rack_image()
 
     # Must match static/src/scss/medal_rack.scss's fixed 12cm row / 3cm
     # cell / 8cm cell-height layout exactly, at a chosen 40px/cm scale
@@ -107,24 +106,23 @@ class RmMedalRack(models.Model):
         self.ensure_one()
         if not self.part_id:
             return self.env['rm.prb']
-        ordered_desc = self.part_id.award_ids.sorted('sequence').mapped('award_id')
-        return ordered_desc[::-1]
+        award_ids = [entry.award_id.id for entry in self.part_id.award_ids.sorted('sequence')]
+        return self.env['rm.prb'].browse(award_ids[::-1])
 
     def _generate_rack_image(self):
-        """(Re)generate this Rack's own product image - a real, stored
-        picture matching the Medal Rack widget's own layout (fixed
-        12cm-wide row, cells overlapping equally once there are more
-        than 4) - set on the underlying variant (image_variant_1920),
-        not the shared template. Safe/cheap to call repeatedly; does
-        nothing if Pillow isn't available, there's no row to draw, or
-        the product isn't resolved yet."""
+        """Store the composition on this rack's product variant."""
         self.ensure_one()
-        if not self.product_id or not self._rm_pil_available():
-            return
-        row = self._get_own_row()
+        if self.product_id:
+            image = self._rm_render_rack_image(self._get_own_row())
+            if image:
+                self.product_id.image_variant_1920 = image
+
+    @api.model
+    def _rm_render_rack_image(self, row):
+        """Render the ordered medal row with the standard overlap."""
+        if not row or not self._rm_pil_available():
+            return False
         count = len(row)
-        if not count:
-            return
         canvas = self._rm_new_canvas(self._MEDAL_ROW_W, self._MEDAL_CELL_H)
         if count == 1:
             lefts = [(self._MEDAL_ROW_W - self._MEDAL_CELL_W) // 2]
@@ -137,13 +135,14 @@ class RmMedalRack(models.Model):
         # Paste right-to-left so the LEFTMOST cell ends up drawn last
         # (on top) wherever cells overlap - matching the widget's own
         # z-index: count - index (leftmost highest).
+        pasted = False
         for idx in reversed(range(count)):
             prb = row[idx]
-            self._rm_paste_cell(
+            pasted = self._rm_paste_cell(
                 canvas, prb.medal_id.medal_product_tmpl_id.image_1920,
-                prb.attachment_id.image,
-                (lefts[idx], 0, self._MEDAL_CELL_W, self._MEDAL_CELL_H))
-        self.product_id.image_variant_1920 = self._rm_finalize_image(canvas, flatten=False)
+                False,
+                (lefts[idx], 0, self._MEDAL_CELL_W, self._MEDAL_CELL_H)) or pasted
+        return self._rm_finalize_image(canvas, flatten=False) if pasted else False
 
     def _build_bom(self):
         """1x this Rack's own Medal Part product (ensured to have its
@@ -166,7 +165,8 @@ class RmMedalRack(models.Model):
         def add(product, qty, uom):
             if not product:
                 return
-            key = (product.id, uom.id)
+            qty = self._rm_inventory_quantity(product, qty, uom)
+            key = (product.id, product.uom_id.id)
             totals[key] = totals.get(key, 0.0) + qty
 
         size_label = self.size.upper()
@@ -179,7 +179,11 @@ class RmMedalRack(models.Model):
 
         for row in self.part_id.award_ids.sorted('sequence'):
             decoration = row.award_id.medal_id
-            medal_tmpl = decoration.medal_product_tmpl_id if decoration else False
+            # A previous decoration-product sync may have failed silently
+            # during import (the sync hook deliberately lets CSV loading
+            # continue). Repair the linked product template before trying
+            # to resolve its size-specific variant for this BOM.
+            medal_tmpl = decoration._ensure_medal_product_template() if decoration else False
             medal_variant = self._get_size_variant(medal_tmpl, size_label) if medal_tmpl else False
             if not medal_variant:
                 missing.append(_('Size %s medal variant for "%s"') % (

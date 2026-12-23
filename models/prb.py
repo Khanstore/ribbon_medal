@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class RmPRB(models.Model):
@@ -30,6 +30,42 @@ class RmPRB(models.Model):
     force_id = fields.Many2one('rm.forces', string='Force', ondelete='restrict', index=True)
     rule_category_id = fields.Many2one(
         'rm.rules.category', string='Rules Category', ondelete='restrict')
+
+    def _rm_rate_enabled(self, kind):
+        self.ensure_one()
+        return self.rm_ribbon_enabled if kind == 'ribbon' else self.rm_medal_enabled
+
+    def _rack_component_price(self, kind):
+        self.ensure_one()
+        if not self._rm_rate_enabled(kind):
+            return 0.0
+        return {'ribbon': self.rm_ribbon_rate, 'tunic_medal': self.rm_tunic_rate,
+                'meskit_medal': self.rm_mini_rate}[kind]
+
+    def _rm_deposit_rate(self, kind):
+        self.ensure_one()
+        if not self.rm_medal_enabled:
+            return 0.0
+        return {'tunic_medal': self.rm_tunic_deduction, 'meskit_medal': self.rm_mini_deduction}[kind]
+
+    def _variant_reference_price(self, kind):
+        """Legacy catalogue lookup for comparisons. Never used for rack sales."""
+        self.ensure_one()
+        template = (self.ribbon_id.ribbon_product_tmpl_id if kind == 'ribbon'
+                    else self.medal_id.medal_product_tmpl_id)
+        if not template:
+            return 0.0
+        size = 'S' if kind == 'meskit_medal' else 'L'
+        template = template.with_context(lang='en_US', active_test=bool(template.active))
+        for product in template.product_variant_ids:
+            for value in product.product_template_attribute_value_ids:
+                if value.attribute_id.name == 'Size' and value.product_attribute_value_id.name == size:
+                    return product.lst_price
+        # Older unsized products have a single unambiguous sales price.
+        if len(template.product_variant_ids) == 1 and not template.attribute_line_ids:
+            return template.product_variant_ids.lst_price
+        raise UserError(_('Product %(product)s needs a Size %(size)s variant for rack pricing.',
+                          product=template.display_name, size=size))
 
     def _compute_award_images(self):
         for record in self:

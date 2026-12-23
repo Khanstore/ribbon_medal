@@ -1,0 +1,75 @@
+.rm-showcase{--rm-green:#102d26;--rm-gold:#d5b77c;--rm-ink:#18322c;--rm-muted:#67736c;--rm-paper:#faf9f5;color:var(--rm-ink);background:var(--rm-paper);font-family:"Inter",Arial,sans-serif;font-size:16px;line-height:1.65}
+.rm-showcase *{box-sizing:border-box}
+.rm-showcase a{color:inherit;text-decoration:none}
+.rm-showcase .rm-container{width:min(1240px,calc(100% - 80px));margin:0 auto}
+.rm-showcase h1,.rm-showcase h2,.rm-showcase h3,.rm-showcase p{margin-top:0}
+.rm-showcase h1,.rm-showcase h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:-.045em;line-height:1.07}
+.rm-showcase h1{font-size:clamp(46px,5.5vw,80px);margin-bottom:27px}
+.rm-showcase h2{font-size:clamp(36px,4vw,54px);margin-bottom:22px}
+.rm-showcase h3{font-size:21px;letter-spacing:-.025em;line-height:1.35}
+.rm-showcase em{font-weight:400}
+.rm-showcase .rm-eyebrow{font-size:11px;letter-spacing:.18em;font-weight:700;margin-bottom:22px}
+.rm-hero{background:#0b211b;min-height:650px;position:relative;display:flex;align-items:center;overflow:hidden}
+.rm-hero-photo{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,27,21,.98) 0%,rgba(8,27,21,.86) 28%,rgba(8,27,21,.16) 70%),url('/ribbon_medal/static/src/website/showcase.png') center/cover no-repeat}
+.rm-showcase .rm-hero-content{position:relative;color:#fff;padding:95px 0}
+.rm-hero .rm-eyebrow{color:#d9bd87}
+.rm-hero-copy{max-width:420px;color:#e2e7df;font-size:17px}
+.rm-actions{display:flex;align-items:center;gap:26px;margin:32px 0}
+.rm-showcase .rm-button{display:inline-flex;align-items:center;justify-content:space-between;gap:40px;padding:17px 24px;font-weight:600;font-size:14px;border:0;border-radius:3px;cursor:pointer;transition:transform .2s,filter .2s}
+.rm-showcase .rm-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.rm-showcase .rm-button-gold{background:var(--rm-gold);color:#172b21}
+.rm-showcase .rm-button-green{background:var(--rm-green);color:#fff}
+.rm-link-light{font-size:13px;border-bottom:1px solid #ffffff70;padding-bottom:5px}
+.rm-bangla{font-size:13px;color:#d9e0d7;max-width:450px}
+.rm-image-caption{position:absolute;right:25px;bottom:15px;color:#ddd;font-size:10px}
+.rm-collection{padding-top:90px;padding-bottom:90px}
+.rm-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:30px}
+.rm-section-heading>p{color:var(--rm-muted);font-size:14px}
+.rm-product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.rm-product-photo{height:265px;position:relative;background-image:url('/ribbon_medal/static/src/website/showcase.png');background-size:245%;background-repeat:no-repeat;border-radius:4px;margin-bottom:24px}
+.rm-photo-ribbon{background-position:52% 35%}
+.rm-photo-tunic{background-position:92% 55%}
+.rm-photo-messkit{background-position:70% 85%}
+.rm-product-photo span{position:absolute;bottom:14px;left:14px;background:#faf9f5;color:#18322c;font-size:10px;font-weight:700;letter-spacing:.1em;padding:7px 12px}
+.rm-product p{font-size:14px;color:var(--rm-muted);min-height:68px}
+.rm-product a{display:flex;justify-content:space-between;border-bottom:1px solid #cdd2c9;padding:0 0 12px;font-size:14px;font-weight:600}
+.rm-process{background:#eaece4;padding:65px 0}
+.rm-process-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:90px}
+.rm-process-steps>div{border-bottom:1px solid #cbd1c4;padding:0 0 15px;margin-bottom:20px}
+.rm-process-steps>div:last-child{border:0;margin-bottom:0}
+.rm-process-steps h3{font-size:18px;margin-bottom:6px}
+.rm-process-steps p{font-size:14px;color:#536259;margin-bottom:0}
+.rm-order-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:100px;padding-top:95px;padding-bottom:95px;scroll-margin-top:90px}
+.rm-order-intro>p{max-width:340px;color:var(--rm-muted)}
+.rm-order-note{border-left:3px solid var(--rm-gold);padding:5px 0 5px 20px;margin:35px 0}
+.rm-order-note h3{font-size:19px}
+.rm-order-note p{font-size:14px;color:var(--rm-muted)}
+.rm-showcase .rm-small{font-size:12px;color:var(--rm-muted);margin-top:16px}
+.rm-order-form{padding:32px;background:#fff;border:1px solid #e0e3da;border-radius:6px;box-shadow:0 12px 45px #142d2207}
+.rm-order-form fieldset{border:0;margin:0 0 24px;padding:0}
+.rm-order-form legend{font-size:15px;font-weight:700;margin-bottom:15px}
+.rm-order-form label{display:block;font-size:12px;font-weight:600}
+.rm-order-form input:not([type=radio]):not([type=checkbox]),.rm-order-form textarea{display:block;width:100%;border:1px solid #ced5cc;background:#fff;border-radius:3px;padding:11px 12px;margin-top:7px;font:inherit;font-size:14px;color:var(--rm-ink);min-width:0}
+.rm-order-form input:focus,.rm-order-form textarea:focus{outline:2px solid #ab8c50;outline-offset:2px}
+.rm-kind-options{display:flex;gap:20px;margin-bottom:20px}
+.rm-kind-options label{display:flex;align-items:center;gap:7px}
+.rm-order-form input[type=radio],.rm-order-form input[type=checkbox]{accent-color:#1c4836}
+.rm-quantity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rm-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rm-person-details{border-top:1px solid #e3e5dd;border-bottom:1px solid #e3e5dd;padding:14px 0;margin-bottom:22px}
+.rm-person-details summary{font-size:13px;cursor:pointer;font-weight:600}
+.rm-person-details .rm-form-grid{margin-top:15px}
+.rm-order-form .rm-consent{display:flex;align-items:flex-start;gap:9px;font-weight:400;margin:20px 0}
+.rm-consent input{margin-top:4px}
+.rm-order-form button{width:100%}
+.rm-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.rm-footer-strip{background:var(--rm-green);color:#e6ebdf;padding:28px 0;font-size:12px}
+.rm-footer-strip .rm-container{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.rm-footer-strip strong{letter-spacing:.12em}
+.rm-receipt{padding:100px 0;min-height:70vh;max-width:850px}
+.rm-reference{display:block;margin:25px 0;font-size:22px;letter-spacing:.05em}
+@media(max-width:900px){.rm-showcase .rm-container{width:calc(100% - 40px)}.rm-hero{min-height:600px}.rm-hero-photo{background-position:65% center}.rm-hero-content{padding:70px 0}.rm-section-heading{display:block}.rm-product-grid{gap:16px}.rm-product-photo{height:200px}.rm-order-layout{gap:35px}.rm-process-layout{gap:40px}.rm-order-form{padding:24px}}
+@media(max-width:640px){.rm-showcase .rm-container{width:calc(100% - 36px)}.rm-hero{min-height:620px}.rm-hero-photo{background-image:linear-gradient(90deg,rgba(8,27,21,.93),rgba(8,27,21,.57)),url('/ribbon_medal/static/src/website/showcase.png')}.rm-actions{align-items:flex-start;flex-direction:column;gap:20px}.rm-product-grid,.rm-process-layout,.rm-order-layout{grid-template-columns:1fr}.rm-product-grid{gap:38px}.rm-product-photo{height:280px}.rm-product p{min-height:0}.rm-collection,.rm-order-layout{padding-top:55px;padding-bottom:55px}.rm-process{padding:45px 0}.rm-order-layout{gap:22px}.rm-order-intro>p{max-width:none}.rm-form-grid{grid-template-columns:1fr}.rm-quantity-grid{gap:8px}.rm-quantity-grid label{font-size:11px}.rm-kind-options{gap:14px;flex-wrap:wrap}.rm-footer-strip .rm-container{flex-direction:column;align-items:flex-start}.rm-order-form{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){.rm-showcase .rm-button{transition:none}}
+
+.rm-showcase a:focus-visible,.rm-showcase button:focus-visible,.rm-showcase summary:focus-visible{outline:3px solid #b29050;outline-offset:4px}

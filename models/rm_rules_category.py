@@ -10,7 +10,7 @@ class RmAcquisitionRules(models.Model):
     name = fields.Selection([
         ('batch', 'Batch'),
         ('missions', 'Missions'),
-        ('special', 'Special'),
+        ('award', 'Awards'),
         ('seniority', 'Seniority'),
     ], required=True, string='Rule Category')
     details = fields.Text()

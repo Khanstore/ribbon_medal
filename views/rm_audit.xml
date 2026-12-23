@@ -1,0 +1,25 @@
+<odoo>
+ <record id="rm_stock_audit_form" model="ir.ui.view">
+  <field name="name">rm.inventory.audit.form</field><field name="model">rm.inventory.audit</field>
+  <field name="arch" type="xml"><form string="Rack Inventory Audit">
+   <header><button type="object" name="action_scan" string="Scan Warehouse" class="btn-primary"/></header>
+   <sheet><h2>Rack inventory audit</h2>
+    <p class="text-muted">Scan stock locations and production history for one warehouse. Catalogue checks include shared designs. Review reserved stock before making corrections.</p>
+    <group><field name="warehouse_id" readonly="summary"/><field name="days"/></group>
+    <h3><field name="summary"/></h3>
+    <field name="issue_ids" nolabel="1"><list create="0" edit="0" delete="0" limit="60">
+     <field name="reason"/><field name="product_id"/><field name="qty"/><field name="reference"/>
+     <field name="model" column_invisible="True"/>
+     <button name="action_count" type="object" string="Review count" groups="stock.group_stock_manager" invisible="model!='stock.quant'"/>
+     <field name="repair" column_invisible="True"/>
+     <button name="action_review" type="object" string="Review"/>
+     <button name="action_moves" type="object" string="Moves" invisible="not product_id"/>
+     <button name="action_repair" type="object" string="Rebuild BOM" invisible="not repair" confirm="Build the missing BOM using the current component rules?"/>
+    </list></field>
+   </sheet>
+  </form></field>
+ </record>
+ <record id="rm_audit_action" model="ir.actions.act_window"><field name="name">Inventory Audit</field>
+ <field name="res_model">rm.inventory.audit</field><field name="view_mode">form</field></record>
+ <menuitem id="rm_menu_inventory_audit" name="Inventory Audit" parent="menu_rm_operations_root" action="rm_audit_action" groups="group_ribbon_medal_manager" sequence="25"/>
+</odoo>

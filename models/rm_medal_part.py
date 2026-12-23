@@ -71,7 +71,9 @@ class RmMedalPart(models.Model):
     def _compute_display_identity(self):
         size_labels = dict(MEDAL_SIZE_SELECTION)
         for part in self:
-            names = ' + '.join(part.award_ids.sorted('sequence').mapped('award_id.name'))
+            # Iterate junction rows: mapped relations collapse repeat medals.
+            names = ' + '.join(entry.award_id.name or '' for entry in
+                               part.award_ids.sorted('sequence', reverse=True))
             part.display_identity = (
                 '%s (%s)' % (names, size_labels.get(part.size, '')) if names else '')
 
@@ -136,7 +138,8 @@ class RmMedalPart(models.Model):
         def add(product, qty, uom):
             if not product:
                 return
-            key = (product.id, uom.id)
+            qty = self._rm_inventory_quantity(product, qty, uom)
+            key = (product.id, product.uom_id.id)
             totals[key] = totals.get(key, 0.0) + qty
 
         size_label = self.size.upper()

@@ -27,6 +27,7 @@ const CUSTOM_RACK_RELATED_FIELDS = [
     { name: "ribbon_image", type: "binary" },
     { name: "medal_image", type: "binary" },
     { name: "attachment_id", type: "many2one", relation: "rm.attachment" },
+    { name: "default_attachment_id", type: "many2one", relation: "rm.attachment" },
     { name: "add_to_ribbon", type: "boolean" },
     { name: "add_to_big_medal", type: "boolean" },
     { name: "add_to_mini_medal", type: "boolean" },
@@ -64,7 +65,7 @@ function getCustomRackCells(record, fieldName, flagField) {
             is_medal: data.is_medal,
             has_ribbon_image: !!data.ribbon_image,
             has_medal_image: !!data.medal_image,
-            attachment_id: many2oneId(data.attachment_id),
+            attachment_id: many2oneId(data.attachment_id) || many2oneId(data.default_attachment_id),
         }));
 }
 
@@ -168,13 +169,6 @@ export class CustomMedalRackField extends Component {
             return false;
         }
         return `/web/image/rm.prb/${cell.award_id}/medal_image`;
-    }
-
-    getDeviceImageUrl(cell) {
-        if (!cell || !cell.attachment_id) {
-            return false;
-        }
-        return `/web/image/rm.attachment/${cell.attachment_id}/image`;
     }
 }
 

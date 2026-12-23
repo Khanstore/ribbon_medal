@@ -1,0 +1,110 @@
+<odoo>
+    <record id="view_rm_rate_file" model="ir.ui.view">
+        <field name="name">rm.rate.file.form</field>
+        <field name="model">rm.rate.file</field>
+        <field name="arch" type="xml">
+            <form string="Update Point Rates from CSV">
+                <group>
+                    <field name="company_id" readonly="1"/>
+                    <field name="template_name" invisible="1"/>
+                    <field name="template" readonly="1" filename="template_name"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="upload" filename="filename" invisible="preview"/>
+                </group>
+                <p invisible="preview">Upload a UTF-8 CSV or leave the upload empty to read data/point_rates.csv from the module. Keep the External ID. Blank cells keep current prices. Enter 0 to set a free rate.</p>
+                <field name="preview" readonly="1" invisible="not preview" nolabel="1"/>
+                <field name="has_changes" invisible="1"/>
+                <footer>
+                    <button name="action_preview" string="Preview Rates" type="object" class="btn-primary" invisible="preview"/>
+                    <button name="action_apply" string="Apply Rates" type="object" class="btn-primary" invisible="not has_changes"
+                            confirm="Apply the displayed changes to this company?"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_rm_rate_file" model="ir.actions.act_window">
+        <field name="name">Update Point Rates from CSV</field>
+        <field name="res_model">rm.rate.file</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="view_rm_point_rates" model="ir.ui.view">
+        <field name="name">rm.prb.point.rates</field>
+        <field name="model">rm.prb</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0" open_form_view="1"
+                  decoration-warning="(rm_ribbon_enabled and not rm_ribbon_rate) or (rm_medal_enabled and (not rm_tunic_rate or not rm_mini_rate))">
+                <header>
+                    <button name="%(action_rm_rate_file)d" type="action" string="Update from CSV" display="always"/>
+                    <button name="action_rm_copy_rates" type="object" string="Set / Copy Rates"/>
+                </header>
+                <field name="name" string="Award / Mission" readonly="1"/>
+                <field name="force_id" readonly="1" optional="show"/>
+                <field name="mission_name" optional="hide" readonly="1"/>
+                <field name="rm_ribbon_enabled" column_invisible="1"/>
+                <field name="rm_medal_enabled" column_invisible="1"/>
+                <field name="rate_currency_id" column_invisible="1"/>
+                    <field name="rm_ribbon_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_ribbon_enabled" decoration-muted="not rm_ribbon_enabled"/>
+                    <field name="rm_tunic_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+                    <field name="rm_mini_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+                    <field name="rm_tunic_deduction" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+                    <field name="rm_mini_deduction" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rm_attachment_rates" model="ir.ui.view">
+        <field name="name">rm.attachment.point.rates</field>
+        <field name="model">rm.attachment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0" open_form_view="1" multi_edit="1" decoration-warning="not rm_device_rate">
+                <field name="name" readonly="1"/>
+                <field name="force_id" readonly="1"/>
+                <field name="rate_currency_id" column_invisible="1"/>
+                    <field name="rm_device_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rm_rate_wizard" model="ir.ui.view">
+        <field name="name">rm.point.rate.wizard.form</field>
+        <field name="model">rm.point.rate.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Only active rates shared by the source and each target will change. Inactive rates stay saved. Zero is a valid price.</p>
+                <group>
+                    <field name="rm_ribbon_enabled" invisible="1"/>
+                    <field name="rm_medal_enabled" invisible="1"/>
+                    <field name="award_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="source_id" options="{'no_create': True}"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="rm_ribbon_rate" invisible="not rm_ribbon_enabled" readonly="not rm_ribbon_enabled"/>
+                    <field name="rm_tunic_rate" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_mini_rate" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_tunic_deduction" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_mini_deduction" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="use_defaults"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply Rates" class="btn-primary" confirm="Replace applicable rates for the selected awards?"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_rm_point_rates" model="ir.actions.act_window">
+        <field name="name">Point Rates</field>
+        <field name="res_model">rm.prb</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_rm_point_rates"/>
+    </record>
+    <record id="action_rm_attachment_rates" model="ir.actions.act_window">
+        <field name="name">Attachment Rates</field>
+        <field name="res_model">rm.attachment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_rm_attachment_rates"/>
+    </record>
+    <menuitem id="menu_rm_point_rates" parent="menu_ribbon_medal_configuration" action="action_rm_point_rates" sequence="1" groups="group_ribbon_medal_manager"/>
+    <menuitem id="menu_rm_attachment_rates" parent="menu_ribbon_medal_configuration" action="action_rm_attachment_rates" sequence="2" groups="group_ribbon_medal_manager"/>
+</odoo>

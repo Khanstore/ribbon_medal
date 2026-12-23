@@ -38,14 +38,18 @@ class SaleOrder(models.Model):
         related='meskit_medal_rack_unit_id.state', string='Meskit Medal Rack Unit Status')
 
     has_rack_lines = fields.Boolean(string='Has Rack Lines', compute='_compute_rack_report_flags')
-    mrp_production_count = fields.Integer(string='Manufacturing Orders', compute='_compute_rack_report_flags')
+    mrp_production_count = fields.Integer(string='Manufacturing Orders', compute='_compute_rm_production_count', groups='mrp.group_mrp_user')
 
     @api.depends('order_line.rack_type', 'order_line.product_id.product_tmpl_id.rm_is_finished_rack', 'name')
     def _compute_rack_report_flags(self):
-        Production = self.env['mrp.production']
         for order in self:
             order.has_rack_lines = any(line.is_rack_line for line in order.order_line if not line.display_type)
-            order.mrp_production_count = Production.search_count([('origin', '=', order.name)]) if order.name else 0
+
+    @api.depends('name', 'company_id', 'order_line.rm_owned_production_ids', 'order_line.rm_shared_production_ids')
+    def _compute_rm_production_count(self):
+        Production = self.env['mrp.production']
+        for order in self:
+            order.mrp_production_count = Production.search_count([('origin', '=', order.name), ('company_id', '=', order.company_id.id)]) if order.name else 0
 
     def action_print_rack_report(self):
         self.ensure_one()
@@ -55,7 +59,7 @@ class SaleOrder(models.Model):
 
     def action_view_manufacturing_orders(self):
         self.ensure_one()
-        productions = self.env['mrp.production'].search([('origin', '=', self.name)]) if self.name else self.env['mrp.production']
+        productions = self.env['mrp.production'].search([('origin', '=', self.name), ('company_id', '=', self.company_id.id)]) if self.name else self.env['mrp.production']
         action = self.env['ir.actions.actions']._for_xml_id('mrp.mrp_production_action')
         action['domain'] = [('id', 'in', productions.ids)]
         action['context'] = dict(self.env.context, default_origin=self.name)
@@ -114,50 +118,40 @@ class SaleOrder(models.Model):
         }
 
     def action_confirm(self):
-        config = self._get_rack_kind_config()
-
         for order in self:
-            for line in order.order_line:
-                if line.rack_type and not (line.person_id or order.person_id):
-                    raise UserError(_(
-                        'Line "%(product)s" on "%(order)s" is a %(label)s line with no '
-                        'Person set - select one on that line before confirming.'
-                    ) % {
-                        'product': line.product_id.display_name,
-                        'order': order.name,
-                        'label': config[line.rack_type]['label'],
-                    })
+            for line in order.order_line.filtered('rack_type'):
+                if not (line.person_id or order.person_id):
+                    raise UserError(_('Select a person on every rack line.'))
+                line._rm_freeze_design()
+        result = super().action_confirm()
+        for order in self.filtered(lambda order: order.state == 'sale'):
+            moves = order._rm_confirmed_rack_delivery_moves()
+            moves._rm_reserve_on_confirmation()
+        return result
 
-        res = super().action_confirm()
-
+    def _rm_confirmed_rack_delivery_moves(self):
+        moves = self.env['stock.move']
         for order in self:
-            for line in order.order_line:
-                rack_type = line.rack_type
-                if not rack_type:
-                    continue
-                person = line.person_id or order.person_id
-                if not person:
-                    continue
-                cfg = config[rack_type]
-                unit_field = cfg['unit_field']
-                if line[unit_field]:
-                    continue
-                # Re-resolve now, right before committing stock/MOs -
-                # the person's combination may have changed (a new
-                # award, say) since this line was created, and the
-                # actual manufactured/delivered product must match
-                # whatever product_id ends up showing on the line.
-                variant = person._resolve_rack_variant(rack_type)
-                if variant and variant != line.product_id:
-                    line.product_id = variant.id
-                issue_method = getattr(person, cfg['issue_method'])
-                unit, message = issue_method(
-                    *cfg['issue_args'], deposited_award_ids=line._rm_deposit_quantities())
-                line[unit_field] = unit.id
-                if not order[unit_field]:
-                    order[unit_field] = unit.id
-                order.message_post(body=message)
-        return res
+            lines = order.order_line.filtered(lambda line: line.rack_type and not line.rm_cancelled
+                and not (line.rack_unit_id or line.tunic_medal_rack_unit_id or line.meskit_medal_rack_unit_id))
+            moves |= lines._rm_ensure_delivery()
+        return moves
+
+    def action_rm_open_or_create_delivery(self):
+        self.ensure_one()
+        self.check_access('write')
+        self.order_line._rm_require_role('sales')
+        if self.state != 'sale':
+            raise UserError(_('Confirm the sale order first.'))
+        pickings = self._rm_confirmed_rack_delivery_moves().picking_id | self.picking_ids
+        pickings = pickings.filtered(lambda picking: picking.picking_type_code == 'outgoing' and picking.state != 'cancel')
+        if not pickings:
+            raise UserError(_('This sale order has no active rack lines eligible for delivery.'))
+        if len(pickings) == 1:
+            return {'type': 'ir.actions.act_window', 'res_model': 'stock.picking', 'res_id': pickings.id,
+                    'view_mode': 'form', 'target': 'current'}
+        return {'type': 'ir.actions.act_window', 'res_model': 'stock.picking',
+                'view_mode': 'list,form', 'domain': [('id', 'in', pickings.ids)], 'target': 'current'}
 
     def _rm_order_line_action_views(self):
         """Same fallback-to-standard-list-view approach as
@@ -215,22 +209,11 @@ class SaleOrder(models.Model):
 
     def _action_open_rack_line_wizard(self, rack_type):
         self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Select a Person'),
-            'res_model': 'rm.sale.line.person.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_order_id': self.id,
-                'default_rack_type': rack_type,
-                # Pre-fill the wizard's Person from the order's own
-                # Person, if it already has one - see
-                # rm.sale.line.person.wizard.action_confirm for the
-                # reverse direction (wizard -> order) on this same path.
-                'default_person_id': self.person_id.id,
-            },
-        }
+        wizard = self.env['rm.sale.line.person.wizard'].create({
+            'order_id': self.id, 'rack_type': rack_type, 'person_id': self.person_id.id})
+        return {'type': 'ir.actions.act_window', 'name': _('Configure Rack'),
+                'res_model': wizard._name, 'res_id': wizard.id,
+                'view_mode': 'form', 'target': 'new'}
 
     def action_add_ribbon_rack_line(self):
         """Pops the Person-picker wizard and, on confirm, creates a
@@ -331,7 +314,7 @@ class SaleOrderLine(models.Model):
     deposited_award_quantities = fields.Text(
         string='Customer-Deposited Medal Quantities', copy=True,
         help='JSON map of award record IDs to quantities deposited by the customer. '
-             'This records quantities for order pricing and manufacturing only; '
+             'This records total quantities across the entire sale line for order pricing and manufacturing only; '
              'it does not create inventory receipts or stock moves.')
 
     def _rm_deposit_quantities(self):
@@ -349,6 +332,71 @@ class SaleOrderLine(models.Model):
             return _('None')
         awards = self.env['rm.prb'].browse(list(quantities)).exists()
         return ', '.join('%s × %s' % (award.display_name, quantities[award.id]) for award in awards) or _('None')
+
+    def _rm_ribbon_list_display(self):
+        """Return the actual ribbons for a Ribbon Rack line, one per line.
+
+        The order follows the same rack-row calculation used to build the
+        person's Ribbon Rack, so the printed list represents the ribbons
+        that belong to that rack rather than the combined sale-line name.
+        """
+        self.ensure_one()
+        if self.rack_type != 'ribbon':
+            return []
+
+        person = self.person_id or self.order_id.person_id
+        if not person:
+            return []
+
+        ribbons = []
+        for row in person._get_rack_rows():
+            for award in row:
+                ribbon = award.ribbon_id
+                if ribbon:
+                    ribbons.append(ribbon.display_name)
+                else:
+                    ribbons.append(award.display_name)
+        return ribbons
+
+    def _rm_medal_rack_stock_info(self):
+        """Return the Medal Part and finished Medal Rack stock figures.
+
+        The production slip intentionally shows these two stock levels only;
+        it does not expand the rack BOM into a long component list.
+        """
+        self.ensure_one()
+        if self.rack_type not in ('tunic_medal', 'meskit_medal') or not self.product_id:
+            return False
+        rack = self.env['rm.medal.rack'].search(
+            [('product_id', '=', self.product_id.id)], limit=1)
+        if not rack or not rack.part_id:
+            return False
+        return {
+            'part_name': rack.part_id.display_identity or rack.part_id.product_id.display_name,
+            'part_stock': rack.part_id.stock_count,
+            'rack_stock': rack.stock_count,
+        }
+
+    def _rm_medal_list_display(self):
+        """Return the actual medal names for a Medal Rack sale line.
+
+        Tunic and Meskit Medal Racks are built from the person's
+        medal-eligible award combination.  The report should therefore
+        show the actual medals (rm.decoration) represented by those awards,
+        rather than only the PRB/award names shown in the line description.
+        """
+        self.ensure_one()
+        if self.rack_type not in ('tunic_medal', 'meskit_medal'):
+            return ''
+
+        person = self.person_id or self.order_id.person_id
+        if not person:
+            return _('None')
+
+        size = 'l' if self.rack_type == 'tunic_medal' else 's'
+        awards = person._get_medal_rack_awards(size)
+        medals = awards.mapped('medal_id').filtered(lambda medal: medal)
+        return ', '.join(medals.mapped('display_name')) or _('None')
 
     @api.onchange('product_id')
     def _onchange_product_id_rack_prompt(self):
@@ -388,7 +436,7 @@ class SaleOrderLine(models.Model):
             self._apply_rack_person()
 
     def action_open_person_wizard(self):
-        """Open the Person/deposited-medal editor for this rack line.
+        """Open the rack configurator or the preview of an accepted design.
 
         Older/imported lines may have an empty stored rack_type even though
         their product is a finished rack. Repair that value before opening
@@ -400,24 +448,18 @@ class SaleOrderLine(models.Model):
             raise UserError(_('This Sale Order line is not a recognised rack line.'))
         if not self.rack_type:
             self.rack_type = rack_type
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Edit Rack Configuration'),
-            'res_model': 'rm.sale.line.person.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_line_id': self.id,
-                'default_person_id': self.person_id.id,
-                'default_rack_type': rack_type,
-                'default_initial_deposit_quantities': self.deposited_award_quantities or '{}',
-            },
-        }
+        wizard = self.env['rm.sale.line.person.wizard'].create({
+            'line_id': self.id, 'person_id': self.person_id.id, 'rack_type': rack_type,
+            'rack_quantity': self.product_uom_qty,
+            'rm_supply_mode': self.rm_supply_mode,
+            'initial_deposit_quantities': self.deposited_award_quantities or '{}'})
+        return {'type': 'ir.actions.act_window', 'name': _('Configure Rack'),
+                'res_model': wizard._name, 'res_id': wizard.id,
+                'view_mode': 'form', 'target': 'new'}
 
     def _apply_rack_person(self):
         """Price this line at the Person's current estimated price for
-        this line's rack_type (minus any customer-deposited medals'
-        own cost - see deposited_award_ids), set product_id to their
+        this line's rack_type (the workflow applies deposit deductions across the line), set product_id to their
         CURRENT actual specific rack variant (re-resolved every call,
         so this stays correct even if their combination changed since
         the line was last touched), and add a small note right after
@@ -425,8 +467,7 @@ class SaleOrderLine(models.Model):
         (For: John Doe)'."""
         self.ensure_one()
         if self.person_id and self.rack_type:
-            self.price_unit = self.person_id._rack_price(
-                self.rack_type, deposited_award_quantities=self._rm_deposit_quantities())
+            self.price_unit = self.person_id.with_company(self.company_id or self.env.company)._rack_price(self.rack_type)
             variant = self.person_id._resolve_rack_variant(self.rack_type)
             if variant:
                 self.product_id = variant.id

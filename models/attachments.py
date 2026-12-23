@@ -55,14 +55,9 @@ class ribbonAttachments(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        # Always reconcile rather than gating on 'active' being in vals -
-        # some archive/unarchive UI paths (toggle_active, list-view bulk
-        # archive, etc.) don't reliably surface 'active' as an explicit
-        # key here. _sync_single_product() is idempotent (a no-op when
-        # the product's state already matches), so calling it
-        # unconditionally is safe and guarantees correctness regardless
-        # of how `active` actually got changed.
-        self._sync_device_product()
+        # Rate-only edits do not change the stock product.
+        if set(vals) != {'rm_device_rate'}:
+            self._sync_device_product()
         return res
 
     def action_view_device_product(self):

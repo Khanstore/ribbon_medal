@@ -25,8 +25,10 @@ class RmRanks(models.Model):
     ]
 
     def _compute_person_count(self):
-        for rank in self:
-            rank.person_count = len(rank.person_ids)
+        counts = dict(self.env['res.partner']._read_group(
+            [('is_person', '=', True), ('rank_id', 'in', self.ids)], ['rank_id'], ['__count']))
+        for record in self:
+            record.person_count = counts.get(record, 0)
 
     def _compute_display_name(self):
         for rank in self:

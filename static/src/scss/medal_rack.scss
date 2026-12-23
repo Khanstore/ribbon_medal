@@ -42,15 +42,6 @@
         z-index: 1;
     }
 
-    // Second image in the same cell = the attachment/device badge worn
-    // on the medal's suspension ribbon - stack it on top, same
-    // reasoning as ribbon_rack.scss. This is a LOCAL stacking context
-    // (the cell itself has its own explicit z-index from JS), so it
-    // stays correct regardless of the cell's position in the row.
-    .o_medal_rack_img + .o_medal_rack_img {
-        z-index: 2;
-    }
-
     .o_medal_rack_placeholder {
         font-size: 9px;
         text-align: center;

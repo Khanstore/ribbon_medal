@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_bulk_points" model="ir.actions.report">
+        <field name="name">Points</field><field name="model">rm.bulk.order</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">ribbon_medal.report_bulk_points</field>
+        <field name="binding_model_id" ref="model_rm_bulk_order"/><field name="binding_type">report</field>
+        <field name="print_report_name">'Points - %s' % object.name</field>
+    </record>
+    <record id="action_report_bulk_rates" model="ir.actions.report">
+        <field name="name">Products and Rates</field><field name="model">rm.bulk.order</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">ribbon_medal.report_bulk_rates</field>
+        <field name="binding_model_id" ref="model_rm_bulk_order"/><field name="binding_type">report</field>
+        <field name="print_report_name">'Products and Rates - %s' % object.name</field>
+    </record>
+    <template id="bulk_summary_heading">
+        <style>thead {display: table-header-group;} tr {page-break-inside: avoid;} .rm-summary h3 {margin-top: 18px;} .rm-summary td,.rm-summary th {padding: 6px;} .rm-summary .number {text-align: right;}</style>
+        <p><strong>Bulk Order: </strong><span t-field="o.name"/><br/>
+            <strong>Responsible Partner: </strong><span t-field="o.partner_id"/><br/>
+            <strong>Company: </strong><span t-field="o.company_id"/></p>
+        <p class="text-muted">Prepared bulk-order quantities. Attachments are excluded from point totals and average rate per point.</p>
+    </template>
+    <template id="report_bulk_points">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o">
+            <t t-set="company" t-value="o.company_id"/>
+            <t t-set="sections" t-value="o._rm_summary_report_data()"/>
+            <t t-call="web.external_layout"><div class="page rm-summary">
+                <h2>Points</h2><t t-call="ribbon_medal.bulk_summary_heading"/>
+                <t t-foreach="sections" t-as="section">
+                    <h3 t-out="section['label']"/>
+                    <table class="table table-sm"><thead><tr><th>Size</th><th class="number">Quantity</th><th class="number">Total Points</th></tr></thead>
+                        <tbody><tr t-foreach="section['sizes']" t-as="row"><td t-out="row[0]"/><td class="number" t-out="'%g' % row[1]"/><td class="number" t-out="'%g' % (row[0] * row[1])"/></tr>
+                        <tr><th>Total</th><th class="number" t-out="'%g' % section['quantity']"/><th class="number" t-out="'%g' % section['points']"/></tr></tbody>
+                    </table>
+                    <t t-if="section['attachments']"><h5>Required Attachments (not points)</h5>
+                        <table class="table table-sm"><thead><tr><th>Product</th><th class="number">Quantity</th></tr></thead>
+                            <tbody><tr t-foreach="section['attachments']" t-as="entry"><td t-field="entry.attachment_product_id"/><td class="number" t-out="'%g' % entry.points"/></tr></tbody></table>
+                    </t>
+                </t>
+            </div></t>
+        </t></t>
+    </template>
+    <template id="report_bulk_rates">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o">
+            <t t-set="company" t-value="o.company_id"/>
+            <t t-set="sections" t-value="o._rm_summary_report_data()"/>
+            <t t-call="web.external_layout"><div class="page rm-summary">
+                <h2>Products and Rates</h2><t t-call="ribbon_medal.bulk_summary_heading"/>
+                <t t-foreach="sections" t-as="section">
+                    <h3 t-out="section['label']"/>
+                    <p>Rate mode: <span t-out="section['mode'].title()"/></p>
+                    <table class="table table-sm"><thead><tr><th>Award / Product</th><th class="number">Points</th><th class="number">Rate</th><th class="number">Deduction</th><th class="number">Amount</th></tr></thead>
+                        <tbody><tr t-foreach="section['awards']" t-as="entry"><td t-field="entry.award_id"/><td class="number" t-out="'%g' % entry.points"/><td class="number"><span t-out="entry.rate" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td><td class="number" t-field="entry.deposit_amount"/><td class="number" t-field="entry.amount"/></tr></tbody>
+                    </table>
+                    <t t-if="section['attachments']"><h5>Required Attachments</h5>
+                        <table class="table table-sm"><thead><tr><th>Product</th><th class="number">Quantity</th><th class="number">Rate</th><th class="number">Amount</th></tr></thead>
+                            <tbody><tr t-foreach="section['attachments']" t-as="entry"><td t-field="entry.attachment_product_id"/><td class="number" t-out="'%g' % entry.points"/><td class="number"><span t-out="entry.rate" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td><td class="number" t-field="entry.amount"/></tr></tbody></table>
+                    </t>
+                    <p><strong>Total points: </strong><span t-out="'%g' % section['points']"/> · <strong>Average rate per point: </strong><span t-out="section['average']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></p>
+                    <p><strong>Award amount: </strong><span t-out="section['award_amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> · <strong>Attachment amount: </strong><span t-out="section['attachment_amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> · <strong>Total: </strong><span t-out="section['total']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></p>
+                </t>
+                <h4>Grand total: <span t-out="sum(s['total'] for s in sections)" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></h4>
+            </div></t>
+        </t></t>
+    </template>
+</odoo>

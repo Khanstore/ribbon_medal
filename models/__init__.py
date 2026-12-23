@@ -25,8 +25,18 @@ from . import rm_rack_line
 from . import rm_rack_product
 from . import rm_medal_part
 from . import rm_medal_rack
-from . import rm_person_search_wizard
-from . import rm_sale_line_person_wizard
-from . import rm_partner_to_person_wizard
 from . import sale_order
 from . import stock_picking
+
+from . import rm_fastening
+from . import rm_order_workflow
+from . import rm_bulk_order
+from . import rm_production_list
+
+from . import rm_website_order
+
+from . import rm_bulk_reports
+from . import rm_control
+from . import rm_point_rates
+from . import rm_image_library
+from . import rm_checkout
