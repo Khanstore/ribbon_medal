@@ -67,3 +67,11 @@ class RmSetTemplateComponent(models.Model):
                 raise ValidationError(_(
                     'The rule for category "%s" is not user-selected, so it needs a Default Product.'
                 ) % rule.category_id.display_name)
+
+    @api.constrains('uom_id', 'default_product_id', 'is_user_selected')
+    def _check_material_unit(self):
+        for rule in self:
+            if rule.default_product_id and rule.uom_id and rule.uom_id.category_id != rule.default_product_id.uom_id.category_id:
+                raise ValidationError(_('Material rule "%(rule)s": %(unit)s is incompatible with product "%(product)s", stocked in %(stock_unit)s. Correct the product or recipe unit; grams cannot be converted to Units automatically.') % {
+                    'rule': rule.category_id.display_name, 'unit': rule.uom_id.display_name,
+                    'product': rule.default_product_id.display_name, 'stock_unit': rule.default_product_id.uom_id.display_name})

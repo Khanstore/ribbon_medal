@@ -1,0 +1,63 @@
+<odoo>
+  <data noupdate="1">
+    <record id="fastening_pin" model="rm.fastening.rule">
+      <field name="kind">pin</field>
+      <field name="min_rows">1</field><field name="max_rows">0</field>
+      <field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('ribbon_medal.product_ribbon_kathi'))]"/>
+      <field name="length_cm">0</field>
+    </record>
+    <record id="product_velcro_075" model="product.template">
+      <field name="name">Velcro 0.75″</field>
+      <field name="type">consu</field><field name="is_storable" eval="True"/>
+      <field name="sale_ok" eval="False"/><field name="company_id" eval="False"/>
+      <field name="uom_id" ref="uom.product_uom_meter"/><field name="uom_po_id" ref="uom.product_uom_meter"/>
+    </record>
+    <record id="fastening_075" model="rm.fastening.rule">
+      <field name="kind">velcro</field>
+      <field name="min_rows">1</field><field name="max_rows">2</field>
+      <field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('ribbon_medal.product_velcro_075'))]"/>
+      <field name="length_cm">12</field>
+    </record>
+    <record id="product_velcro_150" model="product.template">
+      <field name="name">Velcro 1.5″</field>
+      <field name="type">consu</field><field name="is_storable" eval="True"/>
+      <field name="sale_ok" eval="False"/><field name="company_id" eval="False"/>
+      <field name="uom_id" ref="uom.product_uom_meter"/><field name="uom_po_id" ref="uom.product_uom_meter"/>
+    </record>
+    <record id="fastening_150" model="rm.fastening.rule">
+      <field name="kind">velcro</field>
+      <field name="min_rows">3</field><field name="max_rows">4</field>
+      <field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('ribbon_medal.product_velcro_150'))]"/>
+      <field name="length_cm">12</field>
+    </record>
+    <record id="product_velcro_400" model="product.template">
+      <field name="name">Velcro 4″</field>
+      <field name="type">consu</field><field name="is_storable" eval="True"/>
+      <field name="sale_ok" eval="False"/><field name="company_id" eval="False"/>
+      <field name="uom_id" ref="uom.product_uom_meter"/><field name="uom_po_id" ref="uom.product_uom_meter"/>
+    </record>
+    <record id="fastening_400" model="rm.fastening.rule">
+      <field name="kind">velcro</field>
+      <field name="min_rows">5</field><field name="max_rows">0</field>
+      <field name="product_id" model="product.product" search="[('product_tmpl_id','=',ref('ribbon_medal.product_velcro_400'))]"/>
+      <field name="length_cm">12</field>
+    </record>
+  </data>
+  <record id="view_rm_fastening_list" model="ir.ui.view">
+    <field name="name">rm.fastening.rule.list</field><field name="model">rm.fastening.rule</field>
+    <field name="arch" type="xml">
+      <list editable="bottom">
+        <field name="kind"/><field name="min_rows"/><field name="max_rows"/>
+        <field name="product_id" options="{'no_quick_create': True}"/>
+        <field name="length_cm" invisible="kind == 'pin'"/>
+        <field name="active" optional="hide"/>
+      </list>
+    </field>
+  </record>
+  <record id="action_rm_fastening" model="ir.actions.act_window">
+    <field name="name">Fastening Rules</field><field name="res_model">rm.fastening.rule</field>
+    <field name="view_mode">list</field>
+  </record>
+  <menuitem id="menu_rm_fastening" parent="menu_ribbon_medal_configuration" name="Fastening Rules"
+            action="action_rm_fastening" groups="group_ribbon_medal_manager"/>
+</odoo>

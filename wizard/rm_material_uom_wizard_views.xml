@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_material_uom_wizard" model="ir.ui.view">
+        <field name="name">rm.material.uom.wizard.form</field><field name="model">rm.material.uom.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Material Unit Review" create="0">
+                <div class="alert alert-warning" role="alert">Grams and Units measure different things. Enter the actual quantity in each product's stock unit and tick Apply. No quantity is guessed. If the product should be stocked by weight, close this review and correct the product or select a suitable weight-based product in Set Templates instead.</div>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="template_id"/><field name="product_id"/><field name="source_quantity"/><field name="source_uom_id"/>
+                        <field name="product_uom_id"/><field name="corrected_quantity"/><field name="apply_change"/>
+                        <field name="rule_id" column_invisible="1"/><field name="source_write_date" column_invisible="1"/>
+                    </list>
+                </field>
+                <p class="text-muted">Only incompatible fixed-product rules appear here. Corrected rules are used to rebuild stale invalid generated rack BOMs on the next stock check or confirmation. Frozen recipes and existing MOs are retained.</p>
+                <footer><button name="action_apply" type="object" string="Apply Reviewed Quantities" class="btn-primary" confirm="Apply the entered quantities in product stock units to the selected template rules?"/><button name="action_refresh" type="object" string="Refresh Issues"/><button string="Close" special="cancel"/></footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_rm_material_uom_review" model="ir.actions.server">
+        <field name="name">Material Unit Review</field><field name="model_id" ref="sale.model_sale_order_line"/><field name="state">code</field>
+        <field name="code">action = env['sale.order.line'].action_rm_review_units()</field>
+    </record>
+    <menuitem id="menu_rm_material_uom_review" name="Material Unit Review" parent="menu_rm_operations_root" action="action_rm_material_uom_review" groups="group_ribbon_medal_manager" sequence="30"/>
+</odoo>

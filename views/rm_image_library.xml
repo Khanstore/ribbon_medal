@@ -1,0 +1,11 @@
+<odoo>
+    <record id="action_reload_catalog_images" model="ir.actions.server">
+        <field name="name">Reload Module Images</field>
+        <field name="model_id" ref="model_rm_decoration"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_reload_catalog_images()</field>
+    </record>
+    <menuitem id="menu_reload_catalog_images" parent="menu_ribbon_medal_configuration"
+              action="action_reload_catalog_images" groups="group_ribbon_medal_manager" sequence="3"/>
+    <function model="rm.decoration" name="action_reload_catalog_images"/>
+</odoo>

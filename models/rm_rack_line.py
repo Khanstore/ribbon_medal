@@ -117,7 +117,8 @@ class RmRackLine(models.Model):
         def add(product, qty, uom):
             if not product:
                 return
-            key = (product.id, uom.id)
+            qty = self._rm_inventory_quantity(product, qty, uom)
+            key = (product.id, product.uom_id.id)
             totals[key] = totals.get(key, 0.0) + qty
 
         rules = template.component_rule_ids.filtered(lambda r: r.scope == 'per_cell')
@@ -270,8 +271,7 @@ class RmRackLine(models.Model):
     def find_best_stock_match(self, needed_award_ids):
         """needed_award_ids: ordered list of rm.prb ids for one row.
         Returns (line, unit): an exact-identity in-stock unit if one
-        exists, otherwise the best contiguous-substring ("trim") match
-        (least waste, then highest use_count, then most recently used).
+        exists, otherwise empty recordsets. Longer rows are never trimmed.
         Returns (empty recordset, empty recordset) if nothing in stock
         can cover it."""
         needed = list(needed_award_ids)
@@ -283,25 +283,7 @@ class RmRackLine(models.Model):
             if unit:
                 return exact, unit
 
-        candidates = self.search([('unit_ids.state', '=', 'in_stock')])
-        best_line = self.browse()
-        best_unit = self.env['rm.rack.line.unit'].browse()
-        best_score = None
-        epoch = fields.Datetime.from_string('1970-01-01 00:00:00')
-        for candidate in candidates:
-            sequence = candidate.item_ids.sorted('sequence').mapped('award_id').ids
-            if not self._contains_contiguous(sequence, needed):
-                continue
-            unit = self.env['rm.rack.line.unit'].search(
-                [('line_id', '=', candidate.id), ('state', '=', 'in_stock')], limit=1, order='id')
-            if not unit:
-                continue
-            waste = len(sequence) - len(needed)
-            last_used = candidate.last_used_date or epoch
-            score = (waste, -candidate.use_count, -last_used.timestamp())
-            if best_score is None or score < best_score:
-                best_score, best_line, best_unit = score, candidate, unit
-        return best_line, best_unit
+        return self.browse(), self.env['rm.rack.line.unit'].browse()
 
 
 class RmRackLineItem(models.Model):

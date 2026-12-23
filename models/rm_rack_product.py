@@ -69,10 +69,9 @@ class RmRackProduct(models.Model):
 
     def _compute_stock_counts(self):
         for rack in self:
-            units = self.env['rm.rack.unit'].search(
-                [('rack_id', '=', rack.id), ('state', '=', 'in_stock')])
-            rack.stock_count = len(units)
-            rack.available_stock_count = len(units.filtered(lambda u: not u.reserved_person_id))
+            product = rack.product_id.with_company(self.env.company)
+            rack.stock_count = int(product.qty_available) if product else 0
+            rack.available_stock_count = int(product.free_qty) if product else 0
 
     @api.model
     def _key_for_line_ids(self, line_ids):
@@ -94,7 +93,7 @@ class RmRackProduct(models.Model):
                               for idx, lid in enumerate(line_ids)],
         })
 
-    def _ensure_product(self):
+    def _ensure_product(self, reuse_image=False):
         self.ensure_one()
         if not self.product_id:
             label = self.name or f'Rack #{self.id}'
@@ -102,7 +101,8 @@ class RmRackProduct(models.Model):
                 'Ribbon Rack', 'Ribbon Rack Combination', label,
                 extra_template_vals={'rm_is_finished_rack': True})
             self.write({'product_id': variant.id, 'product_label': label})
-        self._generate_rack_image()
+        if not reuse_image or not self.product_id.image_variant_1920:
+            self._generate_rack_image()
 
     # Must match static/src/scss/ribbon_rack.scss's .o_ribbon_rack_cell
     # (108x39px) and background (#e9e9e9) exactly.
@@ -117,36 +117,38 @@ class RmRackProduct(models.Model):
         Rack's fixed, own composition rather than a person's live,
         changing acquisitions."""
         self.ensure_one()
-        return [prod_line.line_id.item_ids.sorted('sequence').mapped('award_id')
+        return [self.env['rm.prb'].browse([item.award_id.id for item in prod_line.line_id.item_ids.sorted('sequence')])
                 for prod_line in self.rack_line_ids.sorted('sequence')]
 
     def _generate_rack_image(self):
-        """(Re)generate this Rack's own product image - a real, stored
-        picture matching the Ribbon Rack widget's own layout (see
-        rm.rack.image.mixin) - set on the underlying variant
-        (image_variant_1920), not the shared template. Safe/cheap to
-        call repeatedly; does nothing if Pillow isn't available, there
-        are no rows to draw, or the product isn't resolved yet."""
+        """Store the composition on this rack's product variant."""
         self.ensure_one()
-        if not self.product_id or not self._rm_pil_available():
-            return
-        rows = self._get_own_rows()
-        if not rows:
-            return
+        if self.product_id:
+            image = self._rm_render_rack_image(self._get_own_rows())
+            if image:
+                self.product_id.image_variant_1920 = image
+
+    @api.model
+    def _rm_render_rack_image(self, rows, attachments=None):
+        """Render the ribbon grid from an ordered list of award rows."""
+        if not rows or not self._rm_pil_available():
+            return False
         n_cols = max(len(row) for row in rows)
         canvas = self._rm_new_canvas(
             n_cols * self._RIBBON_CELL_W, len(rows) * self._RIBBON_CELL_H, self._RIBBON_BG)
+        pasted = False
         for row_idx, row in enumerate(rows):
             x_offset = (canvas.width - len(row) * self._RIBBON_CELL_W) // 2
             top = row_idx * self._RIBBON_CELL_H
             for col_idx, prb in enumerate(row):
                 left = x_offset + col_idx * self._RIBBON_CELL_W
-                self._rm_paste_cell(
+                device = attachments[row_idx][col_idx] if attachments is not None else prb.attachment_id
+                pasted = self._rm_paste_cell(
                     canvas,
                     prb.ribbon_id.ribbon_product_tmpl_id.image_1920,
-                    prb.attachment_id.image,
-                    (left, top, self._RIBBON_CELL_W, self._RIBBON_CELL_H))
-        self.product_id.image_variant_1920 = self._rm_finalize_image(canvas, flatten=True)
+                    device.image,
+                    (left, top, self._RIBBON_CELL_W, self._RIBBON_CELL_H)) or pasted
+        return self._rm_finalize_image(canvas, flatten=True) if pasted else False
 
     def _build_bom(self):
         """N x Line products (one per row, each ensured to have its own
@@ -164,7 +166,8 @@ class RmRackProduct(models.Model):
         def add(product, qty, uom):
             if not product:
                 return
-            key = (product.id, uom.id)
+            qty = self._rm_inventory_quantity(product, qty, uom)
+            key = (product.id, product.uom_id.id)
             totals[key] = totals.get(key, 0.0) + qty
 
         for prod_line in self.rack_line_ids.sorted('sequence'):

@@ -53,8 +53,12 @@
                         </group>
                     </group>
                     <group>
-                        <field name="ribbon_image" widget="image" class="oe_avatar"/>
-                        <field name="medal_image" widget="image" class="oe_avatar"/>
+                        <group invisible="not is_ribbon" colspan="2">
+                            <field name="ribbon_image" widget="image" class="oe_avatar"/>
+                        </group>
+                        <group invisible="not is_medal" colspan="2">
+                            <field name="medal_image" widget="image" class="oe_avatar"/>
+                        </group>
                         <field name="device_image" widget="image" class="oe_avatar"/>
                     </group>
                     <p class="text-muted">
@@ -63,6 +67,16 @@
                         use the <strong>Update Rack Images</strong> button above to push
                         this change out to every Rack already built with this decoration.
                     </p>
+                    <field name="rm_ribbon_enabled" invisible="1"/>
+                    <field name="rm_medal_enabled" invisible="1"/>
+                    <group string="Point Rates" invisible="not rm_ribbon_enabled and not rm_medal_enabled" groups="ribbon_medal.group_ribbon_medal_manager">
+                    <field name="rate_currency_id" invisible="1"/>
+                    <field name="rm_ribbon_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" invisible="not rm_ribbon_enabled" readonly="not rm_ribbon_enabled"/>
+                    <field name="rm_tunic_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_mini_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_tunic_deduction" widget="monetary" options="{'currency_field': 'rate_currency_id'}" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_mini_deduction" widget="monetary" options="{'currency_field': 'rate_currency_id'}" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    </group>
                 </sheet>
             </form>
         </field>

@@ -1,0 +1,195 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <data noupdate="1">
+        <record id="record_bcs_1" model="rm.bcs.batch">
+            <field name="description">1</field>
+            <field name="name">1st</field>
+        </record>
+        <record id="record_bcs_2" model="rm.bcs.batch">
+            <field name="description">2</field>
+            <field name="name">2nd</field>
+        </record>
+        <record id="record_bcs_3" model="rm.bcs.batch">
+            <field name="description">3</field>
+            <field name="name">3rd</field>
+        </record>
+        <record id="record_bcs_4" model="rm.bcs.batch">
+            <field name="description">4</field>
+            <field name="name">4th</field>
+        </record>
+        <record id="record_bcs_5" model="rm.bcs.batch">
+            <field name="description">5</field>
+            <field name="name">5th</field>
+        </record>
+        <record id="record_bcs_6" model="rm.bcs.batch">
+            <field name="description">6</field>
+            <field name="name">6th</field>
+        </record>
+        <record id="record_bcs_7" model="rm.bcs.batch">
+            <field name="description">7</field>
+            <field name="name">7th</field>
+            <field name="joining_date">1988-02-15</field>
+        </record>
+        <record id="record_bcs_8" model="rm.bcs.batch">
+            <field name="description">8</field>
+            <field name="name">8th</field>
+            <field name="joining_date">1989-12-20</field>
+        </record>
+        <record id="record_bcs_9" model="rm.bcs.batch">
+            <field name="description">9</field>
+            <field name="name">9th</field>
+        </record>
+        <record id="record_bcs_10" model="rm.bcs.batch">
+            <field name="description">10</field>
+            <field name="name">10th</field>
+        </record>
+        <record id="record_bcs_11" model="rm.bcs.batch">
+            <field name="description">11</field>
+            <field name="name">11th</field>
+        </record>
+        <record id="record_bcs_12" model="rm.bcs.batch">
+            <field name="description">12</field>
+            <field name="name">12th</field>
+            <field name="joining_date">1991-01-20</field>
+        </record>
+        <record id="record_bcs_13" model="rm.bcs.batch">
+            <field name="description">13</field>
+            <field name="name">13th</field>
+        </record>
+        <record id="record_bcs_14" model="rm.bcs.batch">
+            <field name="description">14</field>
+            <field name="name">14th</field>
+        </record>
+        <record id="record_bcs_15" model="rm.bcs.batch">
+            <field name="description">15</field>
+            <field name="name">15th</field>
+            <field name="joining_date">1995-11-11</field>
+        </record>
+        <record id="record_bcs_16" model="rm.bcs.batch">
+            <field name="description">16</field>
+            <field name="name">16th</field>
+        </record>
+        <record id="record_bcs_17" model="rm.bcs.batch">
+            <field name="description">17</field>
+            <field name="name">17th</field>
+            <field name="joining_date">1998-02-22</field>
+        </record>
+        <record id="record_bcs_18" model="rm.bcs.batch">
+            <field name="description">18</field>
+            <field name="name">18th</field>
+            <field name="joining_date">1999-01-25</field>
+        </record>
+        <record id="record_bcs_19" model="rm.bcs.batch">
+            <field name="description">19</field>
+            <field name="name">19th</field>
+        </record>
+        <record id="record_bcs_20" model="rm.bcs.batch">
+            <field name="description">20</field>
+            <field name="name">20th</field>
+            <field name="joining_date">2001-05-31</field>
+        </record>
+        <record id="record_bcs_21" model="rm.bcs.batch">
+            <field name="description">21</field>
+            <field name="name">21st</field>
+            <field name="joining_date">2003-05-13</field>
+        </record>
+        <record id="record_bcs_22" model="rm.bcs.batch">
+            <field name="description">22</field>
+            <field name="name">22nd</field>
+            <field name="joining_date">2003-12-10</field>
+        </record>
+        <record id="record_bcs_24" model="rm.bcs.batch">
+            <field name="description">24</field>
+            <field name="name">24th</field>
+            <field name="joining_date">2005-07-02</field>
+        </record>
+        <record id="record_bcs_25" model="rm.bcs.batch">
+            <field name="description">25</field>
+            <field name="name">25th</field>
+            <field name="joining_date">2006-08-21</field>
+        </record>
+        <record id="record_bcs_27" model="rm.bcs.batch">
+            <field name="description">27</field>
+            <field name="name">27th</field>
+            <field name="joining_date">2008-11-20</field>
+        </record>
+        <record id="record_bcs_28" model="rm.bcs.batch">
+            <field name="description">28</field>
+            <field name="name">28th</field>
+            <field name="joining_date">2010-12-01</field>
+        </record>
+        <record id="record_bcs_29" model="rm.bcs.batch">
+            <field name="description">29</field>
+            <field name="name">29th</field>
+            <field name="joining_date">2011-08-01</field>
+        </record>
+        <record id="record_bcs_30" model="rm.bcs.batch">
+            <field name="description">30</field>
+            <field name="name">30th</field>
+            <field name="joining_date">2012-06-03</field>
+        </record>
+        <record id="record_bcs_31" model="rm.bcs.batch">
+            <field name="description">31</field>
+            <field name="name">31st</field>
+            <field name="joining_date">2013-01-15</field>
+        </record>
+        <record id="record_bcs_32" model="rm.bcs.batch">
+            <field name="description">32</field>
+            <field name="name">32nd</field>
+        </record>
+        <record id="record_bcs_33" model="rm.bcs.batch">
+            <field name="description">33</field>
+            <field name="name">33rd</field>
+            <field name="joining_date">2014-08-07</field>
+        </record>
+        <record id="record_bcs_34" model="rm.bcs.batch">
+            <field name="description">34</field>
+            <field name="name">34th</field>
+            <field name="joining_date">2016-06-01</field>
+        </record>
+        <record id="record_bcs_35" model="rm.bcs.batch">
+            <field name="description">35</field>
+            <field name="name">35th</field>
+            <field name="joining_date">2017-05-02</field>
+        </record>
+        <record id="record_bcs_36" model="rm.bcs.batch">
+            <field name="description">36</field>
+            <field name="name">36th</field>
+            <field name="joining_date">2018-09-03</field>
+        </record>
+        <record id="record_bcs_37" model="rm.bcs.batch">
+            <field name="description">37</field>
+            <field name="name">37th</field>
+            <field name="joining_date">2019-04-07</field>
+        </record>
+        <record id="record_bcs_38" model="rm.bcs.batch">
+            <field name="description">38</field>
+            <field name="name">38th</field>
+            <field name="joining_date">2021-02-14</field>
+        </record>
+        <record id="record_bcs_40" model="rm.bcs.batch">
+            <field name="description">40</field>
+            <field name="name">40th</field>
+            <field name="joining_date">2022-12-04</field>
+        </record>
+        <record id="record_bcs_41" model="rm.bcs.batch">
+            <field name="description">41</field>
+            <field name="name">41st</field>
+            <field name="joining_date">2024-04-28</field>
+        </record>
+        <record id="record_bcs_42" model="rm.bcs.batch">
+            <field name="description">42</field>
+            <field name="name">42nd</field>
+        </record>
+        <record id="record_bcs_43" model="rm.bcs.batch">
+            <field name="description">43</field>
+            <field name="name">43rd</field>
+            <field name="joining_date">2025-01-15</field>
+        </record>
+        <record id="record_bcs_44" model="rm.bcs.batch">
+            <field name="description">44</field>
+            <field name="name">44th</field>
+            <field name="joining_date">2026-05-08</field>
+        </record>
+    </data>
+</odoo>

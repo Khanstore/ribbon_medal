@@ -1,0 +1,117 @@
+<templates xml:space="preserve">
+  <t t-name="ribbon_medal.OrderControl">
+    <div class="o_rm_control h-100 overflow-auto">
+      <div class="rm_shell">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+          <div><small>RIBBON MEDAL</small><h2 class="mb-0">Order Control Centre</h2></div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-light" t-on-click="() => this.guard(() => this.reload())"><i class="fa fa-refresh me-1"/>Refresh</button>
+            <button t-if="s.data.roles.sales" class="btn btn-light" t-on-click="() => this.action.doAction('ribbon_medal.action_insights')">Rack insights</button>
+            <button t-if="s.data.roles.local_assistant" class="btn btn-light" t-on-click="() => this.action.doAction('ribbon_medal_ai.open_local_assistant')">Local assistant</button>
+            <button t-if="s.data.roles.sales" class="btn btn-primary" t-on-click="() => this.open('create')">New quotation</button>
+          </div>
+        </div>
+        <form class="rm_scan" t-on-submit.prevent="submit">
+          <i class="fa fa-barcode fa-2x"/>
+          <input t-ref="scan" type="search" autocomplete="off" aria-label="Scan or find order" placeholder="Scan barcode or enter order, BP number, mobile or name" t-model="s.input" t-att-disabled="s.busy"/>
+          <button class="btn btn-primary" t-att-disabled="s.busy">Find order</button>
+        </form>
+        <div class="rm_tiles">
+          <button t-foreach="tiles" t-as="tile" t-key="tile[0]" t-on-click="() => this.query(tile[0])"
+                  t-att-class="{'chosen':s.tab===tile[0], 'late':tile[0]==='late'}">
+            <span t-esc="tile[1]"/><strong t-esc="s.data.counts[tile[0]]"/>
+          </button>
+        </div>
+        <t t-if="!s.order">
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <button t-foreach="filters" t-as="f" t-key="f[0]" t-att-class="s.tab===f[0] and !s.term?'btn btn-primary':'btn btn-light'" t-on-click="() => this.query(f[0])" t-esc="f[1]"/>
+            <button t-if="s.data.roles.accounts" class="btn btn-light" t-on-click="() => this.query('unpaid')">Unpaid invoices</button>
+            <button t-if="s.data.roles.production or s.data.roles.sales" class="btn btn-light" t-on-click="() => this.query('short')">Material shortages</button>
+          </div>
+          <p t-if="s.term">Search results for <strong t-esc="s.term"/></p>
+          <div class="rm_panel table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th>Order</th><th>Customer</th><th>Ordered</th><th>Delivery date</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+              <tbody>
+                <tr t-foreach="s.data.orders" t-as="row" t-key="row.id" t-on-click="() => this.select(row.id)" class="rm_pick">
+                  <td><button class="btn btn-link p-0" t-esc="row.name"/></td><td t-esc="row.customer"/><td t-esc="row.date"/>
+                  <td t-esc="row.due || '—'"/><td><span class="rm_badge" t-esc="row.status"/></td><td class="text-end" t-esc="row.total"/>
+                </tr>
+                <tr t-if="!s.data.orders.length"><td colspan="6" class="text-center p-4">No matching rack orders in your active companies.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-2 d-flex gap-2">
+            <button t-if="s.page" class="btn btn-light" t-on-click="() => this.query(s.tab,s.term,s.page-30)">Previous</button>
+            <button t-if="s.data.more" class="btn btn-light" t-on-click="() => this.query(s.tab,s.term,s.page+30)">Next</button>
+          </div>
+        </t>
+        <t t-else="">
+          <t t-set="o" t-value="s.order"/><t t-set="r" t-value="o.roles"/>
+          <button class="btn btn-link ps-0 mb-2" t-on-click="() => this.query(s.tab,s.term,s.page)" t-if="!s.term">← Order list</button>
+          <button class="btn btn-link ps-0 mb-2" t-on-click="() => this.query()" t-else="">← All orders</button>
+          <section class="rm_panel p-3">
+            <div t-if="o.rating" t-att-style="'background:'+o.tint" class="d-flex align-items-center gap-2 rounded p-2 mb-2">
+                <strong t-esc="o.rating"/><span class="text-truncate" t-esc="o.comment || ''"/>
+                <button class="btn btn-light ms-auto text-nowrap" t-on-click="() => this.run('feedback')">Review Customer</button>
+            </div>
+            <div class="d-flex gap-3 justify-content-between flex-wrap">
+              <div><h3><t t-esc="o.name"/> · <t t-esc="o.customer"/></h3>
+                <span t-if="o.bp" class="me-3">BP <t t-esc="o.bp"/></span>Ordered <t t-esc="o.date"/> · Delivery <t t-esc="o.due || '—'"/>
+              </div>
+              <div class="text-end"><span class="rm_badge" t-esc="o.status"/><div class="mt-1 text-muted" t-esc="o.code"/></div>
+            </div>
+            <div class="rm_steps" t-if="o.stage!=='cancel'">
+              <div t-foreach="steps" t-as="stepName" t-key="stepName" t-att-class="{'passed':stepName_index &lt;= step}" t-esc="stepName"/>
+            </div>
+            <div class="d-flex gap-3 align-items-center flex-wrap py-2">
+              <span>Total <strong t-esc="o.total"/></span>
+              <t t-if="o.balance"><span>Paid <strong t-esc="o.paid"/></span><span>Due <strong t-esc="o.balance"/></span></t>
+              <span t-else="" class="text-muted">See invoices for payment details</span>
+              <span t-if="o.pending and o.needs_production and !r.production" class="text-muted">Rack Production access required to manufacture.</span>
+              <span class="ms-auto" t-if="r.production or r.sales"><t t-esc="o.manufacturing"/> open MOs</span>
+              <span><t t-esc="o.transfers"/> open deliveries</span>
+            </div>
+            <div t-if="o.stock_short" class="alert alert-warning" role="status">
+              Waiting for <strong t-esc="o.stock_short"/> stock-only racks. Use Check Availability on the delivery after restocking.
+            </div>
+            <div class="d-flex gap-2 flex-wrap my-2">
+              <button t-foreach="jobs" t-as="job" t-key="job.key" t-att-disabled="s.busy" t-att-class="job.key==='cancel'?'btn btn-outline-danger':'btn btn-primary'" t-on-click="() => this.confirm(job.key)" t-esc="job.label"/>
+              <button t-if="r.accounts and o.stage!=='quote' and o.stage!=='cancel'" class="btn btn-outline-primary" t-att-disabled="s.busy || o.settled" title="Review an invoice and register payment" t-on-click="() => this.run('pay')" t-esc="o.settled ? 'Paid ✓' : 'Collect payment'"/>
+              <button t-if="o.recipients and o.recipients.length" class="btn btn-outline-secondary" t-on-click="() => this.run('receipts')">Receipt · <t t-esc="o.recipients.join(', ')"/></button>
+            </div>
+            <div class="d-flex flex-wrap gap-1 pt-2 border-top">
+              <button class="btn btn-light" t-on-click="() => this.open('order')">Order &amp; history</button>
+              <button t-if="r.sales" class="btn btn-light" t-on-click="() => this.run('print')">Print order</button>
+              <button t-if="r.sales" class="btn btn-light" t-on-click="() => this.run('labels')">Packaging labels</button>
+              <t t-if="o.stage!=='quote' and o.stage!=='cancel'">
+                <button t-if="r.sales" class="btn btn-light" t-on-click="() => this.run('production_list')">Production list</button>
+                <button t-if="r.sales or r.production" class="btn btn-light" t-on-click="() => this.open('mo')">Manufacturing orders</button>
+                <button class="btn btn-light" t-on-click="() => this.open('delivery')">Deliveries &amp; returns</button>
+                <button t-if="r.sales" class="btn btn-light" t-on-click="() => this.run('invoice')">Create invoice</button>
+                <button t-if="r.accounts or r.sales" class="btn btn-light" t-on-click="() => this.open('bills')">Invoices &amp; receipts</button>
+              </t>
+            </div>
+          </section>
+          <div class="rm_panel mt-3">
+            <div class="d-flex align-items-center gap-2 p-3 border-bottom"><strong class="me-auto">Rack lines · <t t-esc="o.length"/></strong>
+              <button t-if="s.offset" class="btn btn-light" t-on-click="() => this.select(o.id,s.offset-40)">Previous</button>
+              <button t-if="s.offset+40 &lt; o.length" class="btn btn-light" t-on-click="() => this.select(o.id,s.offset+40)">Next</button>
+            </div>
+            <details t-foreach="o.lines" t-as="l" t-key="l.id">
+              <summary><span t-esc="s.offset+l_index+1"/><img t-att-src="'/web/image/product.product/'+l.product+'/image_128'" loading="lazy" alt="Rack"/>
+                <div class="flex-grow-1"><strong t-esc="l.name"/><div><t t-esc="l.person"/> <t t-esc="l.bp"/></div></div>
+                <span t-esc="l.fastening"/><span>× <t t-esc="l.qty"/></span><span class="rm_badge" t-esc="l.status"/><i class="fa fa-chevron-down"/>
+              </summary>
+              <div class="ps-4 pb-3">
+                <div t-foreach="l.parts" t-as="part" t-key="part_index"><strong t-esc="part[0]"/> · <t t-esc="part[1].join(' · ')"/></div>
+                <div t-if="l.notes" t-esc="l.notes"/><div t-esc="l.mos.join(', ')"/>
+                <button t-if="r.sales" class="btn btn-outline-primary mt-2" t-on-click="() => this.run('stock',l.id)">Stock / Production</button>
+              </div>
+            </details>
+          </div>
+        </t>
+      </div>
+    </div>
+  </t>
+</templates>

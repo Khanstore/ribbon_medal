@@ -1,0 +1,69 @@
+<odoo>
+ <record id="rm_invoice_review_form" model="ir.ui.view">
+  <field name="name">rm.invoice.review.form</field><field name="model">rm.invoice.review</field>
+  <field name="arch" type="xml"><form string="Review invoice">
+    <group><field name="order_id" readonly="1"/><field name="customer_id"/><field name="currency_id" invisible="1"/></group>
+    <field name="lines" nolabel="1" readonly="1"><list create="0" edit="0" delete="0">
+       <field name="product_id"/><field name="name"/><field name="quantity"/><field name="price_unit"/>
+       <field name="discount"/><field name="tax_ids" widget="many2many_tags"/><field name="price_total"/>
+    </list></field>
+    <group class="oe_subtotal_footer"><field name="taxes"/><field name="total" class="oe_subtotal_footer_separator"/></group>
+    <p class="text-muted">Cancel keeps this invoice in draft. Continue posts it and opens payment registration.</p>
+    <footer><button type="object" name="action_continue" class="btn-primary" string="Confirm Invoice &amp; Continue"/>
+    <button special="cancel" string="Cancel"/></footer>
+  </form></field>
+ </record>
+ <record id="rm_handover_form" model="ir.ui.view">
+  <field name="name">rm.handover.form</field><field name="model">rm.handover</field>
+  <field name="arch" type="xml"><form string="Rack handover">
+    <group><field name="picking_ids" widget="many2many_tags" readonly="1"/>
+     <field name="kind" widget="radio" options="{'horizontal':True}" string="Received by"/>
+     <field name="contact_id" string="Existing contact" readonly="kind == 'self'" force_save="1"/>
+    </group>
+    <group><group string="Recipient"><field name="name" required="1"/><field name="mobile" required="kind != 'self'"/>
+     <field name="rank"/><field name="bp"/><field name="relationship"/><field name="workplace"/></group>
+     <group string="Handover"><field name="notes"/><field name="sign" widget="signature"/></group></group>
+    <footer><button type="object" name="action_deliver" string="Confirm Handover &amp; Deliver" class="btn-primary"/>
+     <button special="cancel" string="Cancel"/></footer>
+  </form></field>
+ </record>
+ <record id="rm_pick_handover" model="ir.ui.view"><field name="name">rm.pick.handover</field><field name="model">stock.picking</field>
+  <field name="inherit_id" ref="stock.view_picking_form"/><field name="arch" type="xml">
+   <xpath expr="//sheet/notebook" position="inside">
+    <page string="Handover" groups="ribbon_medal.group_rm_delivery,ribbon_medal.group_rm_sales" invisible="not rm_received_by">
+      <field name="rm_received_by" invisible="1"/><button name="action_rm_receipt" type="object" string="Print Handover Receipt" class="btn-primary"/>
+      <group><field name="rm_receiver_summary" string="Received by"/><field name="rm_signature" widget="image"/></group>
+    </page>
+   </xpath>
+  </field>
+ </record>
+ <record id="rm_sale_handover" model="ir.ui.view"><field name="name">rm.sale.handover</field><field name="model">sale.order</field>
+  <field name="inherit_id" ref="sale.view_order_form"/><field name="arch" type="xml">
+   <xpath expr="//sheet/notebook" position="inside"><page string="Handovers" groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_delivery" invisible="not rm_handover_ids">
+    <field name="rm_handover_ids" readonly="1"><list create="0" delete="0">
+      <field name="name"/><field name="date_done"/><field name="rm_received_by" string="Received by"/>
+      <button type="object" name="action_rm_receipt" string="Receipt" icon="fa-print"/>
+    </list></field>
+   </page></xpath>
+  </field>
+ </record>
+ <record id="rm_receipt_action" model="ir.actions.report">
+  <field name="name">Rack handover receipt</field><field name="model">stock.picking</field>
+  <field name="report_type">qweb-pdf</field><field name="report_name">ribbon_medal.rm_receipt</field>
+ </record>
+ <template id="rm_receipt"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+   <div class="page"><h2>Rack handover receipt</h2>
+    <p><strong t-field="o.name"/> · <span t-field="o.origin"/> · <span t-field="o.date_done"/></p>
+    <table class="table table-sm"><thead><tr><th>Ordered for</th><th>Rack</th><th>Quantity</th></tr></thead><tbody>
+     <tr t-foreach="o.move_ids" t-as="m">
+      <t t-if="m.rm_order_line_id and m.state == 'done'">
+       <td t-out="(m.rm_order_line_id.rm_snapshot or {}).get('person_name','')"/><td t-field="m.product_id"/><td t-field="m.quantity"/>
+      </t></tr>
+    </tbody></table>
+    <h4>Received by <span t-field="o.rm_received_by"/></h4>
+    <p t-foreach="['Capacity','Rank','BP / ID','Mobile','Workplace','Designation','Delivered by']" t-as="k">
+     <t t-if="o.rm_handover.get(k)"><strong t-out="k"/> · <span t-out="o.rm_handover[k]"/></t>
+    </p><img t-if="o.rm_signature" t-att-src="image_data_uri(o.rm_signature)" alt="Recipient signature" style="max-width:220px;max-height:95px"/>
+   </div>
+ </t></t></t></template>
+</odoo>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_bulk_production_preview" model="ir.ui.view">
+        <field name="name">rm.bulk.production.preview.form</field>
+        <field name="model">rm.bulk.production.preview</field>
+        <field name="arch" type="xml">
+            <form string="Start Bulk Production">
+                <group><field name="order_id" readonly="1"/></group>
+                <field name="can_start" invisible="1"/>
+                <field name="summary" readonly="1" nolabel="1"/>
+                <p class="text-muted">Confirmation reserves matching finished racks according to the selected choice. Check the delivery for actual quantities.</p>
+                <footer>
+                    <button name="action_start" type="object" string="Start Production" class="btn-primary" invisible="not can_start"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_rm_sale_bulk_production" model="ir.ui.view">
+        <field name="name">sale.order.form.rm.bulk.production</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="ribbon_medal.view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_rm_preview_bulk_production" type="object" string="Start Bulk Production"
+                        invisible="state != 'sale' or not has_rack_lines" groups="ribbon_medal.group_rm_sales"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_rm_workbench_list" model="ir.ui.view">
+        <field name="name">rm.rack.workbench.list</field><field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="rm_status == 'cancel'" decoration-success="rm_status == 'ready'">
+                <header><button name="action_rm_start" type="object" string="Start Selected Lines" groups="ribbon_medal.group_rm_sales"/></header>
+                <field name="order_id"/><field name="person_id"/><field name="rack_type"/><field name="product_id"/>
+                <field name="product_uom_qty"/><field name="qty_delivered"/><field name="rm_supply_mode"/>
+                <field name="rm_status" widget="badge"/><button name="action_rm_open" type="object" string="Open" icon="fa-folder-open"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rm_workbench_form" model="ir.ui.view">
+        <field name="name">rm.rack.workbench.form</field><field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <form string="Rack Workbench" create="0" delete="0">
+                <header>
+                    <button name="action_rm_confirm_order" type="object" string="Confirm Sale Order" class="btn-primary" invisible="state not in ('draft', 'sent')" groups="ribbon_medal.group_rm_sales" confirm="Confirm the entire sale order and freeze its rack designs?"/>
+                    <button name="action_rm_start" type="object" string="Apply Choice / Start Production" class="btn-primary" invisible="rm_started or rm_cancelled or state != 'sale'" groups="ribbon_medal.group_rm_sales"/>
+                    <button name="action_rm_revise" type="object" string="Revise Before MO" invisible="not rm_snapshot or rm_production_ids or rm_cancelled" groups="ribbon_medal.group_rm_sales"/>
+                    <button name="action_open_person_wizard" type="object" string="Rack Preview / Stock" invisible="rm_cancelled" groups="ribbon_medal.group_rm_sales"/>
+                    <button name="action_rm_cancel" type="object" string="Cancel This Line" confirm="Cancel this rack line and its open manufacturing work?" invisible="rm_cancelled or rm_status == 'delivered'" groups="ribbon_medal.group_rm_sales"/>
+                    <field name="rm_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="rm_snapshot" invisible="1"/><field name="rm_started" invisible="1"/><field name="rm_cancelled" invisible="1"/><field name="state" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="state not in ('draft', 'sent')">Confirm the sale order before reserving stock or starting production. You can select the fulfillment choice now.</div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'sale' or rm_started or rm_cancelled">Use Apply Choice / Start Production for outstanding work. Revise before changing a reserved design.</div>
+                    <group>
+                        <group><field name="order_id" readonly="1"/><field name="person_id" readonly="1"/><field name="rack_type" readonly="1"/><field name="product_id" readonly="1"/><field name="product_uom_qty" readonly="rm_snapshot or rm_cancelled"/></group>
+                        <group><field name="company_id" readonly="1" groups="base.group_multi_company"/><field name="currency_id" invisible="1"/>
+                            <field name="price_unit" readonly="rm_snapshot or rm_cancelled"/><field name="rm_supply_mode" readonly="rm_started or rm_cancelled"/>
+                            <field name="rm_backing_id" readonly="rm_snapshot or rm_cancelled"/><field name="rm_fastening_type" readonly="1" invisible="rack_type != 'ribbon'"/>
+                            <field name="rm_pin_id" invisible="rm_fastening_type" readonly="rm_snapshot or rm_cancelled"/></group>
+                    </group>
+                    <field name="rm_instructions" readonly="rm_snapshot or rm_cancelled" placeholder="Instructions for customer quotation and production worksheet"/>
+                    <notebook>
+                        <page string="Stock Details"><button name="action_rm_review_units" type="object" string="Material Unit Review" groups="ribbon_medal.group_ribbon_medal_manager" class="me-2"/><button name="action_rm_refresh_stock" type="object" string="Refresh Availability" icon="fa-refresh"/><field name="rm_stock_details" nolabel="1"/></page>
+                        <page string="Manufacturing"><field name="rm_production_ids" readonly="1"><list><field name="name"/><field name="product_id"/><field name="product_qty"/><field name="state"/></list></field></page>
+                        <page string="Delivery and Materials"><field name="rm_move_ids" readonly="1"><list><field name="picking_id"/><field name="product_id"/><field name="product_uom_qty"/><field name="quantity"/><field name="state"/></list></field></page>
+                        <page string="Cancellation Review"><field name="rm_cancel_reason" placeholder="Manager: record materials consumed, recoverable stock and scrap decision."/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_rm_order_workflow" model="ir.ui.view">
+        <field name="name">sale.order.rm.workflow</field><field name="model">sale.order</field>
+        <field name="inherit_id" ref="ribbon_medal.view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="rm_status" optional="show" readonly="1"/>
+                <field name="rm_supply_mode" optional="show"/>
+                <field name="rm_fastening_type" optional="show" readonly="1"/>
+                <button name="action_rm_open" type="object" string="Stock / Production" icon="fa-cubes" invisible="not is_rack_line"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_rm_accessory_list" model="ir.ui.view">
+        <field name="name">rm.rack.accessory.list</field><field name="model">rm.rack.accessory</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="kind"/><field name="product_id"/><field name="quantity"/><field name="price_extra"/><field name="company_id" groups="base.group_multi_company"/></list></field>
+    </record>
+    <record id="view_rm_accessory_form" model="ir.ui.view">
+        <field name="name">rm.rack.accessory.form</field><field name="model">rm.rack.accessory</field>
+        <field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="active"/><field name="kind"/><field name="company_id"/><field name="product_id"/><field name="quantity"/><field name="replaces_product_ids" widget="many2many_tags"/><field name="price_extra"/></group></sheet></form></field>
+    </record>
+    <record id="action_rm_workbench" model="ir.actions.act_window">
+        <field name="name">Rack Sales</field><field name="res_model">sale.order.line</field>
+        <field name="view_mode">list,form</field><field name="view_id" ref="view_rm_workbench_list"/>
+        <field name="domain">[('rack_type', '!=', False)]</field>
+    </record>
+    <record id="action_rm_workbench_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field><field name="view_mode">list</field><field name="view_id" ref="view_rm_workbench_list"/><field name="act_window_id" ref="action_rm_workbench"/>
+    </record>
+    <record id="action_rm_workbench_form_view" model="ir.actions.act_window.view">
+        <field name="sequence">2</field><field name="view_mode">form</field><field name="view_id" ref="view_rm_workbench_form"/><field name="act_window_id" ref="action_rm_workbench"/>
+    </record>
+    <record id="action_rm_production_screen" model="ir.actions.act_window">
+        <field name="name">Rack Production</field><field name="res_model">mrp.production</field><field name="view_mode">list,form</field>
+        <field name="domain">[('rm_order_line_id', '!=', False)]</field>
+    </record>
+    <record id="action_rm_delivery_screen" model="ir.actions.act_window">
+        <field name="name">Rack Deliveries</field><field name="res_model">stock.picking</field><field name="view_mode">list,form</field>
+        <field name="domain">[('move_ids.rm_order_line_id', '!=', False), ('picking_type_code', '=', 'outgoing')]</field>
+    </record>
+    <record id="action_rm_accessory" model="ir.actions.act_window">
+        <field name="name">Backing and Pin Options</field><field name="res_model">rm.rack.accessory</field><field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_rm_operations_root" name="Rack Operations" parent="menu_ribbon_medal_root" sequence="21" groups="group_rm_sales,group_rm_production,group_rm_delivery"/>
+    <menuitem id="menu_rm_sales_screen" name="Sales" parent="menu_rm_operations_root" action="action_rm_workbench" groups="group_rm_sales"/>
+    <menuitem id="menu_rm_production_screen" name="Production" parent="menu_rm_operations_root" action="action_rm_production_screen" groups="group_rm_production"/>
+    <menuitem id="menu_rm_delivery_screen" name="Delivery" parent="menu_rm_operations_root" action="action_rm_delivery_screen" groups="group_rm_delivery"/>
+    <menuitem id="menu_rm_accessory" name="Backing and Pin Options" parent="menu_rm_operations_root" action="action_rm_accessory" groups="group_ribbon_medal_manager"/>
+    <record id="view_rm_product_stock_min" model="ir.ui.view">
+        <field name="name">product.template.rm.minimum</field><field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml"><xpath expr="//field[@name='categ_id']" position="after"><field name="rm_low_stock_min"/></xpath></field>
+    </record>
+    <record id="view_rm_mo_instructions" model="ir.ui.view">
+        <field name="name">mrp.production.rm.instructions</field><field name="model">mrp.production</field><field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml"><xpath expr="//sheet/group[1]" position="inside"><group><field name="rm_order_line_id" readonly="1"/><field name="rm_special_instructions" readonly="1"/></group></xpath></field>
+    </record>
+    <template id="rm_quote_instructions" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//td[@name='td_name']" position="inside">
+            <div t-if="line.rack_type and line._rm_option_label('backing')"><strong>Backing: </strong><span t-esc="line._rm_option_label('backing')"/></div>
+            <div t-if="line.rack_type and line._rm_option_label('pin')"><strong>Fastening: </strong><span t-esc="line._rm_option_label('pin')"/></div>
+            <div t-if="line.rack_type and line.rm_instructions"><strong>Special Instructions: </strong><span t-field="line.rm_instructions"/></div>
+        </xpath>
+    </template>
+</odoo>

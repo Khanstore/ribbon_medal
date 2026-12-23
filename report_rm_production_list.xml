@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_rm_production_list" model="ir.actions.report">
+        <field name="name">Rack Production and Materials</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ribbon_medal.report_rm_production_list</field>
+        <field name="report_file">ribbon_medal.report_rm_production_list</field>
+        <field name="print_report_name">'Production List - %s' % object.name</field>
+        <field name="groups_id" eval="[(4, ref('group_rm_sales'))]"/>
+    </record>
+    <record id="action_report_rm_bulk_production_list" model="ir.actions.report">
+        <field name="name">Bulk Production and Materials</field>
+        <field name="model">rm.bulk.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ribbon_medal.report_rm_bulk_production_list</field>
+        <field name="report_file">ribbon_medal.report_rm_bulk_production_list</field>
+        <field name="print_report_name">'Bulk Production List - %s' % object.name</field>
+        <field name="groups_id" eval="[(4, ref('group_rm_sales'))]"/>
+    </record>
+    <template id="report_rm_production_list">
+        <t t-call="ribbon_medal.report_rm_production_list_document"/>
+    </template>
+    <template id="report_rm_bulk_production_list">
+        <t t-call="ribbon_medal.report_rm_production_list_document"/>
+    </template>
+    <template id="report_rm_production_list_document">
+        <t t-call="web.html_container">
+            <t t-foreach="pages" t-as="page">
+                <t t-set="o" t-value="page['order']"/>
+                <t t-set="qty" t-value="page['qty']"/>
+                <t t-set="units" t-value="page['units']"/>
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:10pt;">
+                        <t t-call="ribbon_medal.rm_scan_block"><t t-set="production_header" t-value="False"/><t t-set="order" t-value="o"/></t>
+                            <h2>Production and Materials List</h2>
+                        <div t-if="page['bulk']"><strong>Bulk Order</strong> <span t-out="page['bulk'].name"/></div>
+                        <div><strong>Sale Order</strong> <span t-field="o.name"/></div>
+                        <div t-if="page['bulk']"><strong>Responsible Partner</strong> <span t-out="page['bulk'].partner_id.display_name"/></div>
+                        <div t-else=""><strong>Customer</strong> <span t-field="o.partner_id"/></div>
+                        <div><strong>Warehouse</strong> <span t-field="o.warehouse_id"/></div>
+                        <p class="text-muted mt-2" t-if="page['planning']">
+                            <span t-out="page['planning']"/> rack lines await fulfillment.
+                            Mixed choices exclude finished racks already allocated to this order.
+                        </p>
+                        <p class="text-muted" t-if="page['held'] or (page['bulk'] and page['bulk'].review_count)">
+                            Review required
+                            <span t-out="page['held'] + (page['bulk'].review_count if page['bulk'] else 0)"/>
+                            rows awaiting preparation or design confirmation.
+                        </p>
+                        <h3 class="mt-3">Finished Racks</h3>
+                        <t t-set="items" t-value="page['finished']"/>
+                        <t t-call="ribbon_medal.report_rm_production_quantities"/>
+                        <t t-if="page['assemblies']">
+                            <h3 class="mt-3" style="page-break-before:always;">Ribbon Rack Lines and Medal Parts</h3>
+                            <t t-set="items" t-value="page['assemblies']"/>
+                            <t t-call="ribbon_medal.report_rm_production_quantities"/>
+                        </t>
+                        <p class="text-muted">Finished racks from stock reflect allocated quantities. Made shows completed production, To Make shows planned or open manufacturing, and Waiting shows demand still to cover.</p>
+                        <t t-foreach="page['materials']" t-as="section">
+                            <h3 class="mt-3" t-out="section[0]"/>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Material</th><th>Unit</th>
+                                        <th class="text-end">Required</th><th class="text-end">Reserved</th>
+                                        <th class="text-end">Shortage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="section[1]" t-as="row">
+                                        <td t-out="row['name']"/><td t-out="units.get(row['uom'], '')"/>
+                                        <td class="text-end" t-out="qty(row['required'])"/>
+                                        <td class="text-end" t-out="qty(row['reserved'])"/>
+                                        <td class="text-end">
+                                            <span t-if="row['shortage'] is not None" t-out="qty(row['shortage'])"/>
+                                            <span t-else="" t-out="row['stock_note']"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="page['materials']">
+                            <p class="text-muted">Material quantities cover planned and open manufacturing work. Shortage uses free stock in this warehouse.</p>
+                        </t>
+                        <h3 class="mt-3" style="page-break-before:always;">Recipient Allocation</h3>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr><th>Rack Serial</th><th>Rack</th><th>List Serial</th><th>Recipient</th><th class="text-end">Qty</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="page['recipients']" t-as="recipient">
+                                    <td t-out="recipient['rack_serial']"/>
+                                    <td t-out="recipient['rack_name']"/>
+                                    <td t-out="recipient['serial']"/>
+                                    <td t-out="recipient['name']"/>
+                                    <td class="text-end" t-out="qty(recipient['quantity'])"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+    <template id="report_rm_production_quantities">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th t-if="items and items[0].get('serial')">SL</th><th>Design</th><th t-if="items and not items[0].get('serial')">Unit</th><th class="text-end">Required</th>
+                    <th class="text-end">From Stock</th><th class="text-end">Made</th>
+                    <th class="text-end">To Make</th><th class="text-end">Waiting</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="items" t-as="row">
+                    <td t-if="row.get('serial')" t-out="row['serial']"/>
+                    <td>
+                        <span t-out="row['name']"/>
+                        <div t-foreach="row.get('details', [])" t-as="detail">
+                            <strong style="display:inline-block;min-width:8em;" t-out="detail[0]"/> <span t-att-style="'font-size:105%' if row.get('medal_details') else ''" t-out="' · '.join(detail[1])"/>
+                        </div>
+                        <div t-if="row['instructions']" class="text-muted" t-out="row['instructions']"/>
+                    </td>
+                    <td t-if="not row.get('serial')" t-out="units.get(row['uom'], '')"/>
+                    <td class="text-end" t-out="qty(row['required'])"/>
+                    <td class="text-end" t-out="qty(row['stock'])"/>
+                    <td class="text-end" t-out="qty(row['made'])"/>
+                    <td class="text-end" t-out="qty(row['make'])"/>
+                    <td class="text-end" t-out="qty(row['waiting'])"/>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+</odoo>

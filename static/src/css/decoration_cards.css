@@ -1,0 +1,22 @@
+.o_rm_decoration_art {
+    width: 120px;
+    height: 120px;
+    overflow: hidden;
+}
+
+.o_rm_decoration_art .o_field_widget,
+.o_rm_decoration_art .o_field_image,
+.o_rm_decoration_art .o_field_image > div {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.o_rm_decoration_art img {
+    display: block;
+    width: 120px !important;
+    height: 120px !important;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain !important;
+    object-position: center;
+}

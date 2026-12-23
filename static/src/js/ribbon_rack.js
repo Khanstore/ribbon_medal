@@ -85,6 +85,7 @@ export class RibbonRackField extends Component {
             batchRules,
             excludedDecorationIds: this._ledgerState.excludedDecorationIds,
             serviceConfirmationDate: getServiceConfirmationDate(this.props.record),
+            retirementDate: this.props.record.data.retirement_date?.toISODate?.(),
         });
     }
 

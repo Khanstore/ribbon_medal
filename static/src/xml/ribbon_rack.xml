@@ -12,7 +12,7 @@
 <div t-else="" class="o_ribbon_rack_placeholder">
 <span t-esc="cell.name"/>
 </div>
-<img t-if="getDeviceImageUrl(cell)" t-att-src="getDeviceImageUrl(cell)" alt="" class="o_ribbon_rack_img"/>
+<img t-if="getImageUrl(cell) and getDeviceImageUrl(cell)" t-att-src="getDeviceImageUrl(cell)" alt="" class="o_ribbon_rack_img"/>
 </div>
 </t>
 </div>

@@ -52,10 +52,13 @@ class RmRackImageMixin(models.AbstractModel):
         (matching the widgets' `object-fit: cover`), then the
         attachment/device badge on top at the same box - matching the
         widgets' two-stacked-<img> pattern."""
-        if canvas is None:
-            return
+        if canvas is None or not decoration_image_b64:
+            return False
+        pasted = False
         left, top, width, height = box
-        for image_b64 in (decoration_image_b64, attachment_image_b64):
+        for layer, image_b64 in enumerate((decoration_image_b64, attachment_image_b64)):
+            if layer and not pasted:
+                break
             if not image_b64:
                 continue
             try:
@@ -73,7 +76,11 @@ class RmRackImageMixin(models.AbstractModel):
             crop_left = (resized.width - width) // 2
             crop_top = (resized.height - height) // 2
             cropped = resized.crop((crop_left, crop_top, crop_left + width, crop_top + height))
+            if not cropped.getbbox():
+                continue
             canvas.paste(cropped, (left, top), cropped)
+            pasted = True
+        return pasted
 
     def _rm_finalize_image(self, canvas, flatten=False):
         if canvas is None:

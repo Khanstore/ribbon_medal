@@ -8,8 +8,9 @@ class postingMissions(models.Model):
     _name = 'rm.mission.posting'
     _description = 'all Special posting and missions are listed here'
     _rec_name = 'mission_id'
-    mission_id = fields.Many2one('rm.prb',string='Award Name')
-    person_id=fields.Many2one('res.partner',string='Person', domain=[('is_person', '=', True)])
+    mission_id = fields.Many2one(
+        'rm.prb', string='Mission Name', domain=[('rule_category_id.name', '=', 'missions')])
+    person_id=fields.Many2one('res.partner',string='Person', index=True, domain=[('is_person', '=', True)])
     award_year = fields.Integer(string='Award Date')
     attachment_id = fields.Many2one('rm.attachment',string='Attachment')
     note = fields.Char(string='note')
@@ -17,6 +18,10 @@ class postingMissions(models.Model):
     add_to_ribbon = fields.Boolean(string="Tunic ribbon",default=True)
     add_to_big_medal = fields.Boolean(string="Tunic Medal",default=True)
     add_to_mini_medal = fields.Boolean(string="Mini Medal",default=True)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_check_person_access(self):
+        self.person_id.check_access('write')
 
     @api.constrains('award_year')
     def _check_award_year(self):
@@ -30,8 +35,9 @@ class personalAwards(models.Model):
     _name = 'rm.personal.awards'
     _description = 'all achievement and award listed here'
     _rec_name = 'award_id'
-    award_id = fields.Many2one('rm.prb',string='Award Name')
-    person_id=fields.Many2one('res.partner',string='Person', domain=[('is_person', '=', True)])
+    award_id = fields.Many2one(
+        'rm.prb', string='Award Name', domain=[('rule_category_id.name', '=', 'award')])
+    person_id=fields.Many2one('res.partner',string='Person', index=True, domain=[('is_person', '=', True)])
     award_year = fields.Integer(string='Award Date')
     attachment_id = fields.Many2one('rm.attachment',string='Attachment')
     note = fields.Char(string='note')
@@ -39,6 +45,10 @@ class personalAwards(models.Model):
     add_to_ribbon = fields.Boolean(string="Tunic ribbon",default=True)
     add_to_big_medal = fields.Boolean(string="Tunic Medal",default=True)
     add_to_mini_medal = fields.Boolean(string="Mini Medal",default=True)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_check_person_access(self):
+        self.person_id.check_access('write')
 
     @api.constrains('award_year')
     def _check_award_year(self):
@@ -106,26 +116,47 @@ class RmAcquisition(models.Model):
     # back to rm.prb's default only when unset - is what the rack shows.
     name = fields.Char(related='award_id.name', readonly=True)
     sequence = fields.Float(related='award_id.sequence', readonly=True)
-    is_ribbon = fields.Boolean(related='award_id.is_ribbon', readonly=True)
-    is_medal = fields.Boolean(related='award_id.is_medal', readonly=True)
+    is_ribbon = fields.Boolean(related='award_id.rm_ribbon_enabled', readonly=True)
+    is_medal = fields.Boolean(related='award_id.rm_medal_enabled', readonly=True)
     ribbon_image = fields.Binary(related='award_id.ribbon_image', readonly=True)
     medal_image = fields.Binary(related='award_id.medal_image', readonly=True)
-    ribbon_list_price = fields.Float(
-        related='award_id.ribbon_id.ribbon_product_tmpl_id.list_price', readonly=True,
-        string='Ribbon Price')
-    medal_list_price = fields.Float(
-        related='award_id.medal_id.medal_product_tmpl_id.list_price', readonly=True,
-        string='Medal Price')
+    ribbon_list_price = fields.Float(compute='_compute_ribbon_price', string='Ribbon Price')
+    medal_list_price = fields.Float(compute='_compute_tunic_price', string='Tunic Medal Price')
+    meskit_list_price = fields.Float(compute='_compute_meskit_price', string='Messkit Medal Price')
     attachment_list_price = fields.Float(
-        related='attachment_id.device_product_tmpl_id.list_price', readonly=True,
+        related='attachment_id.rm_device_rate', readonly=True,
         string='Attachment Price')
 
+    @api.depends_context('company')
+    @api.depends('award_id.rm_mini_rate', 'award_id.rm_medal_enabled')
+    def _compute_meskit_price(self):
+        prices = {award.id: award._rack_component_price('meskit_medal') for award in self.award_id}
+        for row in self:
+            row.meskit_list_price = prices.get(row.award_id.id, 0.0)
+
+    @api.depends_context('company')
+    @api.depends('award_id.rm_tunic_rate', 'award_id.rm_medal_enabled')
+    def _compute_tunic_price(self):
+        prices = {award.id: award._rack_component_price('tunic_medal') for award in self.award_id}
+        for row in self:
+            row.medal_list_price = prices.get(row.award_id.id, 0.0)
+
+    @api.depends_context('company')
+    @api.depends('award_id.rm_ribbon_rate', 'award_id.rm_ribbon_enabled')
+    def _compute_ribbon_price(self):
+        prices = {award.id: award._rack_component_price('ribbon') for award in self.award_id}
+        for row in self:
+            row.ribbon_list_price = prices.get(row.award_id.id, 0.0)
+
+    # Stable source keys replace the global WindowAgg barrier. Personnel filters
+    # can now reach all UNION branches. Derived PRBs have one rule category, so
+    # (person, PRB) is unique across both derived branches; manual IDs are positive.
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
         self.env.cr.execute("""
             CREATE OR REPLACE VIEW %(table)s AS (
                 SELECT
-                    row_number() OVER () AS id,
+                    src.ledger_id AS id,
                     src.person_id AS person_id,
                     src.award_id AS award_id,
                     src.source AS source,
@@ -143,6 +174,7 @@ class RmAcquisition(models.Model):
 
                     -- Personal Awards (individually entered).
                     SELECT
+                        (pa.id::bigint * 2) AS ledger_id,
                         pa.person_id AS person_id,
                         pa.award_id AS award_id,
                         'personal' AS source,
@@ -160,6 +192,7 @@ class RmAcquisition(models.Model):
 
                     -- Missions (individually entered).
                     SELECT
+                        (mp.id::bigint * 2 + 1) AS ledger_id,
                         mp.person_id AS person_id,
                         mp.mission_id AS award_id,
                         'mission' AS source,
@@ -181,6 +214,7 @@ class RmAcquisition(models.Model):
                     -- to hold add_to_big_medal/add_to_mini_medal, so
                     -- both default TRUE (include on every Medal Rack).
                     SELECT
+                        -(rp.id::bigint * 2147483648 + prb.id::bigint) AS ledger_id,
                         rp.id AS person_id,
                         prb.id AS award_id,
                         'seniority' AS source,
@@ -197,7 +231,7 @@ class RmAcquisition(models.Model):
                     WHERE prb.active IS TRUE
                       AND prb.service_age IS NOT NULL
                       AND rp.service_confirmation_date IS NOT NULL
-                      AND EXTRACT(YEAR FROM age(CURRENT_DATE, rp.service_confirmation_date)) >= prb.service_age
+                      AND EXTRACT(YEAR FROM age(LEAST(CURRENT_DATE, rp.retirement_date), rp.service_confirmation_date)) >= prb.service_age
 
                     UNION ALL
 
@@ -205,6 +239,7 @@ class RmAcquisition(models.Model):
                     -- is before the PRB's starting_date, within their own
                     -- force. Same TRUE/TRUE default as Seniority above.
                     SELECT
+                        -(rp.id::bigint * 2147483648 + prb.id::bigint) AS ledger_id,
                         rp.id AS person_id,
                         prb.id AS award_id,
                         'batch' AS source,
@@ -222,6 +257,7 @@ class RmAcquisition(models.Model):
                       AND prb.starting_date IS NOT NULL
                       AND rp.service_confirmation_date IS NOT NULL
                       AND rp.service_confirmation_date < prb.starting_date
+                      AND (rp.retirement_date IS NULL OR prb.starting_date <= rp.retirement_date)
 
                 ) src
                 JOIN rm_prb award_prb

@@ -34,19 +34,14 @@ import { useService } from "@web/core/utils/hooks";
  * @param {string|false} dateStr
  * @returns {number|null} null when dateStr is falsy.
  */
-export function fullYearsSince(dateStr) {
+export function fullYearsSince(dateStr, retirementDate) {
     if (!dateStr) {
         return null;
     }
-    const start = new Date(dateStr);
-    const now = new Date();
-    let years = now.getFullYear() - start.getFullYear();
-    const nowMonthDay = now.getMonth() * 100 + now.getDate();
-    const startMonthDay = start.getMonth() * 100 + start.getDate();
-    if (nowMonthDay < startMonthDay) {
-        years -= 1;
-    }
-    return years;
+    const today = new Date().toISOString().slice(0, 10);
+    const end = retirementDate && retirementDate < today ? retirementDate : today;
+    return Number(end.slice(0, 4)) - Number(dateStr.slice(0, 4))
+        - Number(end.slice(5) < dateStr.slice(5));
 }
 
 /** Many2one values on record.data are [id, label] or falsy - unwrap. */
@@ -83,7 +78,7 @@ export function many2oneId(value) {
  */
 export function computeMergedLedger({
     personalRows, missionRows, prbAttrs, seniorityRules, batchRules,
-    excludedDecorationIds, serviceConfirmationDate,
+    excludedDecorationIds, serviceConfirmationDate, retirementDate,
 }) {
     const excluded = new Set(excludedDecorationIds || []);
     const isExcluded = (attrs) =>
@@ -123,7 +118,7 @@ export function computeMergedLedger({
     pushDirectRows(personalRows, "award_id", "personal");
     pushDirectRows(missionRows, "mission_id", "mission");
 
-    const years = fullYearsSince(serviceConfirmationDate);
+    const years = fullYearsSince(serviceConfirmationDate, retirementDate);
     if (years !== null) {
         for (const rule of seniorityRules || []) {
             if (years < rule.service_age || isExcluded(rule)) {
@@ -137,7 +132,8 @@ export function computeMergedLedger({
             });
         }
         for (const rule of batchRules || []) {
-            if (serviceConfirmationDate >= rule.starting_date || isExcluded(rule)) {
+            if (serviceConfirmationDate >= rule.starting_date ||
+                (retirementDate && rule.starting_date > retirementDate) || isExcluded(rule)) {
                 continue;
             }
             rows.push({
@@ -225,6 +221,7 @@ export const RACK_LEDGER_FIELD_DEPENDENCIES = [
     },
     { name: "force_id", type: "many2one", relation: "rm.forces" },
     { name: "service_confirmation_date", type: "date" },
+    { name: "retirement_date", type: "date" },
 ];
 
 /** Shared field-reading helpers - see ribbon_rack.js / medal_rack.js. */

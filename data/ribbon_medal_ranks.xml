@@ -87,7 +87,7 @@
         </record>
         <record id="Police_ranks_PC" model="rm.ranks">
             <field name="force_id" ref="ribbon_medal.force_police"/>
-            <field name="name">Contable</field>
+            <field name="name">Constable</field>
             <field name="code">PC</field>
             <field name="seniority_level">1</field>
         </record>

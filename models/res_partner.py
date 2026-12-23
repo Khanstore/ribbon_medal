@@ -1,7 +1,17 @@
 # -*- coding: utf-8 -*-
+from datetime import date
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from datetime import date, datetime
+
+
+def _bp_year_start(id_number, offset, current_year):
+    number = (id_number or '').strip()
+    if len(number) != 10 or not number.isdecimal():
+        return False
+    year = current_year // 100 * 100 + int(number[offset:offset + 2])
+    return date(year - 100 if year > current_year else year, 1, 1)
 
 
 class ResPartner(models.Model):
@@ -19,6 +29,15 @@ class ResPartner(models.Model):
     """
     _inherit = 'res.partner'
 
+    rm_note = fields.Text(string='note saved from Access orders')
+    rm_specials = fields.Text(string='Specials from Access DB')
+
+    # Odoo 18 uses _rec_names_search for the fields searched by
+    # relational-field autocomplete. Keep this declaration on res.partner
+    # so the standard Odoo partner search can include ID Number without
+    # overriding name_search() or _search_display_name().
+    _rec_names_search = ['name', 'id_number', 'phone', 'mobile', 'email']
+
     is_person = fields.Boolean(
         string='Is Personnel', default=False, index=True,
         help='Tick to treat this Contact as a Personnel record (adds ID '
@@ -34,6 +53,37 @@ class ResPartner(models.Model):
          'the same Force.'),
     ]
 
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        details = arch.find("./sheet/notebook/page[@name='rm_contact_details']") if view_type == 'form' else None
+        if details is None:
+            return arch, view
+
+        # Move the composed group so local address fields and phone actions follow it.
+        sheet = arch.find('sheet')
+        contact_groups = set(sheet.xpath(
+            "./group[.//*[@name='address_name'] or (.//field[@name='street'] and .//field[@name='email'])]"
+        ))
+        role_fields = {'is_writer', 'is_publisher'} | {
+            name for name, field in self._fields.items() if field.string in ('Is a Writer', 'Is a Publisher')
+        }
+        for block in sheet.xpath('./group | ./div | ./field | ./label'):
+            names = {node.get('name') for node in block.iter('field')}
+            if (block in contact_groups or (names and names <= role_fields)
+                    or (block.tag == 'label' and block.get('for') in role_fields)):
+                details.append(block)
+
+        notebook = details.getparent()
+        personnel = notebook.find("page[@name='rm_personnel_workspace']")
+        notebook.insert(0, details)
+        if personnel is not None:
+            notebook.insert(0, personnel)
+        for page in notebook.iterchildren('page'):
+            if page is not personnel:
+                page.attrib.pop('autofocus', None)
+        return arch, view
+
     @api.constrains('is_person', 'id_number')
     def _check_id_number_required_for_person(self):
         for partner in self:
@@ -41,6 +91,52 @@ class ResPartner(models.Model):
                 raise ValidationError(_(
                     'ID Number is required once "Is Personnel" is ticked '
                     '(%s).') % partner.display_name)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        date_inputs = ('is_person', 'id_number', 'rank_id', 'rm_joining_date', 'service_confirmation_date')
+        defaults = self.default_get([field for field in date_inputs if any(field not in vals for vals in vals_list)])
+        values_list = []
+        for vals in vals_list:
+            values = {**defaults, **vals}
+            if values.get('is_person'):
+                rank = self.env['rm.ranks'].browse(values.get('rank_id'))
+                dates = self._rm_police_service_date_defaults(
+                    values.get('id_number'), rank, values.get('rm_joining_date'),
+                    values.get('service_confirmation_date'),
+                )
+                vals = {**vals, **dates}
+            values_list.append(vals)
+        records = super().create(values_list)
+        records.filtered('is_person')._rm_refresh_ledger()
+        return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        if set(vals).intersection(self._LEDGER_DEPENDS + self._CUSTOM_LEDGER_DEPENDS):
+            self.filtered('is_person')._rm_refresh_ledger()
+        return result
+
+    def _rm_refresh_ledger(self):
+        if not self:
+            return
+        self.flush_recordset(['is_person','force_id','rank_id','service_confirmation_date','retirement_date'])
+        for field in ('personal_award_ledger_ids','mission_ledger_ids'):
+            self.mapped(field).flush_recordset()
+        self.invalidate_recordset(['award_count','obtained_awards_ids','rack_ledger_ids','service_ledger_ids',
+            'seniority_ledger_ids','service_duration','rack_total_price','tunic_medal_rack_price',
+            'meskit_medal_rack_price','custom_ledger_display_ids'], flush=False)
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100, **kwargs):
+        args = kwargs.get('domain', args)
+        if name and self.env.context.get('rm_person_picker') and operator in ('ilike','like','='):
+            from odoo.osv import expression
+            domain = expression.OR([[(key, operator, name)] for key in (
+                'name','id_number','mobile','phone','email','rank_id.name','current_workplace.name')])
+            result = self.search(expression.AND([args or [], [('is_person','=',True)], domain]), limit=limit)
+            return [(p.id, p.display_name) for p in result]
+        return super().name_search(name, args, operator, limit)
 
     def copy(self, default=None):
         """Duplicating a Personnel record must not carry over its ID
@@ -73,7 +169,13 @@ class ResPartner(models.Model):
              "above this person's own rank, so personnel cannot be posted "
              "somewhere their rank outranks the unit's chief.")
     bcs_batch = fields.Many2one('rm.bcs.batch', string='BCS Batch')
-    service_confirmation_date = fields.Date(string='Service Confirmation Date')
+    rm_joining_date = fields.Date(
+        string='Joining Date',
+        help='For Police Personnel, a missing date can be estimated as 1 January of the BP joining year.')
+    service_confirmation_date = fields.Date(
+        string='Service Confirmation Date',
+        help='Used by the service award rules. For Police Personnel, the joining date is the initial estimate '
+             'when confirmation is blank. Enter the official confirmation date when available.')
 
     obtained_awards_ids = fields.Many2many(
         'rm.prb', string='Obtained Awards', compute='_compute_obtained_awards_ids')
@@ -93,17 +195,13 @@ class ResPartner(models.Model):
              "record, not an approximation.")
     rack_total_price = fields.Float(
         string='Ribbon Rack Price', compute='_compute_rack_total_price',
-        help='Sum of each acquired ribbon product\'s list price, plus '
-             "each acquisition's attachment device product's list price "
-             '(when one is set).')
+        help='Ribbon point rates plus the selected attachment rates.')
     tunic_medal_rack_price = fields.Float(
         string='Tunic Medal Rack Price', compute='_compute_medal_rack_prices',
-        help='Sum of the list price of every Medal + attachment device product '
-             "for this person's Tunic (large-size) medal-eligible acquisitions.")
+        help='Tunic point rates and attachments before deposit deductions.')
     meskit_medal_rack_price = fields.Float(
         string='Meskit Medal Rack Price', compute='_compute_medal_rack_prices',
-        help='Sum of the list price of every Medal + attachment device product '
-             "for this person's Meskit (small-size) medal-eligible acquisitions.")
+        help='Mini point rates and attachments before deposit deductions.')
     force_id = fields.Many2one(
         'rm.forces', string='Force', related='rank_id.force_id', store=True, readonly=True)
     name_eng = fields.Char(string='Name (English)', help='Nameplate spelling in English.')
@@ -111,6 +209,23 @@ class ResPartner(models.Model):
     birth_date = fields.Date(string="Birth Date")
     retirement_date = fields.Date(string="Retirement Date")
     age = fields.Integer(string='Age', compute='_compute_age')
+    service_duration = fields.Char(string='Service duration', compute='_compute_service_duration')
+
+    @api.depends('service_confirmation_date', 'retirement_date')
+    def _compute_service_duration(self):
+        today = fields.Date.today()
+        for person in self:
+            start = person.service_confirmation_date
+            if not start:
+                person.service_duration = False
+                continue
+            end = min(today, person.retirement_date or today)
+            duration = relativedelta(max(start, end), start)
+            person.service_duration = _('%(years)s, %(months)s, %(days)s',
+                years=_('1 year') if duration.years == 1 else _('%s years', duration.years),
+                months=_('1 month') if duration.months == 1 else _('%s months', duration.months),
+                days=_('1 day') if duration.days == 1 else _('%s days', duration.days))
+
     service_age = fields.Integer(string='Service Age', compute='_compute_service_age')
     is_retired = fields.Boolean(string='Retired', compute='_compute_is_retired')
 
@@ -169,13 +284,14 @@ class ResPartner(models.Model):
             else:
                 partner.age = 0
 
-    @api.depends('service_confirmation_date')
+    @api.depends('service_confirmation_date', 'retirement_date')
     def _compute_service_age(self):
         today = fields.Date.today()
         for partner in self:
             if partner.service_confirmation_date:
-                partner.service_age = today.year - partner.service_confirmation_date.year - (
-                        (today.month, today.day) < (partner.service_confirmation_date.month,
+                end = min(today, partner.retirement_date or today)
+                partner.service_age = end.year - partner.service_confirmation_date.year - (
+                        (end.month, end.day) < (partner.service_confirmation_date.month,
                                                     partner.service_confirmation_date.day))
             else:
                 partner.service_age = 0
@@ -194,6 +310,7 @@ class ResPartner(models.Model):
     # recompute (and the Ribbon/Medal Rack widgets refresh) whenever an
     # award is added/removed/edited, instead of only after a full reload.
     _LEDGER_DEPENDS = (
+        'rank_id', 'rm_joining_date', 'bcs_batch', 'is_person',
         'personal_award_ledger_ids', 'personal_award_ledger_ids.award_id',
         'personal_award_ledger_ids.active', 'personal_award_ledger_ids.attachment_id',
         'personal_award_ledger_ids.add_to_ribbon', 'personal_award_ledger_ids.add_to_big_medal',
@@ -202,7 +319,7 @@ class ResPartner(models.Model):
         'mission_ledger_ids.active', 'mission_ledger_ids.attachment_id',
         'mission_ledger_ids.add_to_ribbon', 'mission_ledger_ids.add_to_big_medal',
         'mission_ledger_ids.add_to_mini_medal',
-        'force_id', 'service_confirmation_date',
+        'force_id', 'service_confirmation_date', 'retirement_date',
     )
 
     # Depends list for anything that must fall back to a person's
@@ -211,32 +328,32 @@ class ResPartner(models.Model):
     # _custom_ribbon_rows/_custom_medal_rows.
     _CUSTOM_LEDGER_DEPENDS = (
         'custom_ledger_ids', 'custom_ledger_ids.award_id', 'custom_ledger_ids.sequence',
-        'custom_ledger_ids.attachment_id', 'custom_ledger_ids.is_medal',
+        'custom_ledger_ids.attachment_id', 'custom_ledger_ids.is_medal', 'custom_ledger_ids.is_ribbon',
         'custom_ledger_ids.add_to_ribbon', 'custom_ledger_ids.add_to_big_medal',
         'custom_ledger_ids.add_to_mini_medal',
     )
 
     @api.depends(*_LEDGER_DEPENDS)
     def _compute_award_count(self):
-        Acquisition = self.env['rm.acquisition']
+        counts = dict(self.env['rm.acquisition']._read_group(
+            [('person_id', 'in', self.ids)], ['person_id'], ['__count']))
         for partner in self:
-            partner.award_count = Acquisition.search_count([('person_id', '=', partner.id)])
+            partner.award_count = counts.get(partner, 0)
 
     @api.depends()
     def _compute_ordered_rack_count(self):
-        Line = self.env['sale.order.line']
+        counts = dict(self.env['sale.order.line']._read_group(
+            [('person_id', 'in', self.ids), ('rack_type', '!=', False)],
+            ['person_id'], ['__count']))
         for partner in self:
-            partner.ordered_rack_count = Line.search_count([
-                ('person_id', '=', partner.id),
-                ('rack_type', '!=', False),
-            ])
+            partner.ordered_rack_count = counts.get(partner, 0)
 
     @api.depends()
     def _compute_undelivered_rack_count(self):
         Picking = self.env['stock.picking']
         for partner in self:
             partner.undelivered_rack_count = Picking.search_count(
-                self._undelivered_picking_domain(partner.id))
+                self._undelivered_picking_domain(partner.ids[0])) if partner.ids else 0
 
     @api.model
     def _undelivered_picking_domain(self, person_id):
@@ -246,7 +363,8 @@ class ResPartner(models.Model):
         delivery address can differ from the Person themselves) - this
         is the actual delivery record, not an approximation."""
         return [
-            ('sale_id.person_id', '=', person_id),
+            '|', ('move_ids.sale_line_id.person_id', '=', person_id),
+            '&', ('move_ids.sale_line_id.person_id', '=', False), ('sale_id.person_id', '=', person_id),
             ('picking_type_id.code', '=', 'outgoing'),
             ('state', 'not in', ('done', 'cancel')),
         ]
@@ -292,51 +410,65 @@ class ResPartner(models.Model):
             'domain': self._undelivered_picking_domain(self.id),
         }
 
+    def _rm_acquisitions_by_person(self, extra_domain=None):
+        Acquisition = self.env['rm.acquisition']
+        records = Acquisition.search([('person_id', 'in', self.ids)] + (extra_domain or []))
+        ids_by_person = {}
+        for row in records:
+            ids_by_person.setdefault(row.person_id.id, []).append(row.id)
+        prefetch = records.ids
+        return {person_id: records.browse(ids).with_prefetch(prefetch)
+                for person_id, ids in ids_by_person.items()}
+
     @api.depends(*_LEDGER_DEPENDS)
     def _compute_obtained_awards_ids(self):
         Acquisition = self.env['rm.acquisition']
+        by_person = self._rm_acquisitions_by_person()
         for partner in self:
-            acquisitions = Acquisition.search([('person_id', '=', partner.id)])
+            acquisitions = by_person.get(partner.id, Acquisition)
             partner.obtained_awards_ids = acquisitions.mapped('award_id')
 
     @api.depends(*_LEDGER_DEPENDS)
     def _compute_rack_ledger_ids(self):
         Acquisition = self.env['rm.acquisition']
+        by_person = self._rm_acquisitions_by_person()
         for partner in self:
-            partner.rack_ledger_ids = Acquisition.search([('person_id', '=', partner.id)])
+            partner.rack_ledger_ids = by_person.get(partner.id, Acquisition)
 
     @api.depends(*_LEDGER_DEPENDS, *_CUSTOM_LEDGER_DEPENDS)
+    @api.depends_context('company')
     def _compute_rack_total_price(self):
         Acquisition = self.env['rm.acquisition']
+        by_person = self._rm_acquisitions_by_person()
         for partner in self:
             custom_rows = partner._custom_ribbon_rows()
             if custom_rows:
                 partner.rack_total_price = sum(
-                    partner._custom_row_ribbon_price(row) for row in custom_rows)
+                    partner._custom_row_price(row, 'ribbon') for row in custom_rows)
                 continue
-            acquisitions = Acquisition.search([('person_id', '=', partner.id)])
+            acquisitions = by_person.get(partner.id, Acquisition).filtered('is_ribbon')
             partner.rack_total_price = (
                     sum(acquisitions.mapped('ribbon_list_price'))
                     + sum(acquisitions.mapped('attachment_list_price'))
             )
 
     @api.depends(*_LEDGER_DEPENDS, *_CUSTOM_LEDGER_DEPENDS)
+    @api.depends_context('company')
     def _compute_medal_rack_prices(self):
         Acquisition = self.env['rm.acquisition']
+        by_person = self._rm_acquisitions_by_person()
         for partner in self:
             custom_tunic = partner._custom_medal_rows('l')
             if custom_tunic:
                 partner.tunic_medal_rack_price = sum(
-                    partner._custom_row_medal_price(row) for row in custom_tunic)
+                    partner._custom_row_price(row, 'tunic_medal') for row in custom_tunic)
             custom_meskit = partner._custom_medal_rows('s')
             if custom_meskit:
                 partner.meskit_medal_rack_price = sum(
-                    partner._custom_row_medal_price(row) for row in custom_meskit)
+                    partner._custom_row_price(row, 'meskit_medal') for row in custom_meskit)
             if custom_tunic and custom_meskit:
                 continue
-            medal_acquisitions = Acquisition.search([
-                ('person_id', '=', partner.id), ('is_medal', '=', True),
-            ])
+            medal_acquisitions = by_person.get(partner.id, Acquisition).filtered('is_medal')
             if not custom_tunic:
                 tunic = medal_acquisitions.filtered('add_to_big_medal')
                 partner.tunic_medal_rack_price = (
@@ -345,7 +477,7 @@ class ResPartner(models.Model):
             if not custom_meskit:
                 meskit = medal_acquisitions.filtered('add_to_mini_medal')
                 partner.meskit_medal_rack_price = (
-                        sum(meskit.mapped('medal_list_price')) + sum(meskit.mapped('attachment_list_price'))
+                        sum(meskit.mapped('meskit_list_price')) + sum(meskit.mapped('attachment_list_price'))
                 )
 
     @api.model
@@ -371,8 +503,8 @@ class ResPartner(models.Model):
                 'id': prb.id,
                 'name': prb.name,
                 'sequence': prb.sequence,
-                'is_ribbon': prb.is_ribbon,
-                'is_medal': prb.is_medal,
+                'is_ribbon': prb.rm_ribbon_enabled,
+                'is_medal': prb.rm_medal_enabled,
                 'has_ribbon_image': bool(prb.ribbon_id.ribbon_product_tmpl_id.image_1920),
                 'has_medal_image': bool(prb.medal_id.medal_product_tmpl_id.image_1920),
                 'ribbon_decoration_id': prb.ribbon_id.id or False,
@@ -413,27 +545,36 @@ class ResPartner(models.Model):
             'excluded_decoration_ids': excluded_decoration_ids,
         }
 
-    @api.onchange('id_number')
+    @api.model
+    def _rm_police_service_date_defaults(self, id_number, rank, joining_date=False, confirmation_date=False):
+        if not rank or (joining_date and confirmation_date):
+            return {}
+        police = self.env.ref('ribbon_medal.force_police', raise_if_not_found=False)
+        if not police or rank.force_id != police:
+            return {}
+
+        today = fields.Date.today()
+        dates = {}
+        if not joining_date:
+            joining_date = _bp_year_start(id_number, 2, today.year)
+            if joining_date and (not confirmation_date or joining_date <= fields.Date.to_date(confirmation_date)):
+                dates['rm_joining_date'] = joining_date
+        if not confirmation_date and joining_date and fields.Date.to_date(joining_date) <= today:
+            dates['service_confirmation_date'] = fields.Date.to_date(joining_date)
+        return dates
+
+    @api.onchange('id_number', 'rank_id', 'is_person')
     def extract_years_from_id_number(self):
+        police = self.env.ref('ribbon_medal.force_police', raise_if_not_found=False)
         for record in self:
-            force_id_record = self.env.ref('ribbon_medal.force_police', raise_if_not_found=False)
-
-            if record.id_number and len(record.id_number) == 10 and record.force_id == force_id_record:
-                current_yr = int(datetime.now().strftime('%y'))
-                birth_yr_str = record.id_number[0:2]
-                joining_yr_str = record.id_number[2:4]
-
-                birth_year_val = int(birth_yr_str)
-                joining_year_val = int(joining_yr_str)
-                birth_year = (2000 + birth_year_val) if (0 <= birth_year_val <= current_yr) else (1900 + birth_year_val)
-                joinng_year = (2000 + joining_year_val) if (0 <= joining_year_val <= current_yr) else (
-                            1900 + joining_year_val)
-
-                record.birth_date = date(birth_year, 1, 1)
-                record.service_confirmation_date = date(joinng_year, 1, 1)
-            else:
-                record.birth_date = False
-                record.service_confirmation_date = False
+            if record.is_person and police and record.rank_id.force_id == police:
+                # New contacts get service defaults from their final inputs at save.
+                if record._origin:
+                    record.update(record._rm_police_service_date_defaults(
+                        record.id_number, record.rank_id, record.rm_joining_date, record.service_confirmation_date,
+                    ))
+                if not record.birth_date:
+                    record.birth_date = _bp_year_start(record.id_number, 0, fields.Date.today().year)
 
     def get_sorted_awards(self):
         """Return obtained awards sorted for Ribbon Rack display: lowest
@@ -450,6 +591,19 @@ class ResPartner(models.Model):
             'res_model': 'rm.acquisition',
             'view_mode': 'list',
             'domain': [('person_id', '=', self.id)],
+        }
+
+    def _rm_personnel_awards_action(self, *, from_bulk=False):
+        self.ensure_one()
+        self.check_access('read')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Review Personnel Awards'),
+            'res_model': 'res.partner',
+            'res_id': self.id,
+            'views': [(self.env.ref('ribbon_medal.view_res_partner_rm_awards_dialog').id, 'form')],
+            'target': 'new',
+            'context': {'rm_awards_from_bulk': from_bulk},
         }
 
     def action_generate_ribbon_rack(self):
@@ -474,7 +628,7 @@ class ResPartner(models.Model):
         callers should fall back to the live Acquisition Ledger."""
         self.ensure_one()
         return self.custom_ledger_ids.filtered(
-            lambda row: row.add_to_ribbon and row.award_id
+            lambda row: row.add_to_ribbon and row.is_ribbon and row.award_id
         ).sorted(key=lambda row: row.sequence)
 
     def _custom_medal_rows(self, size):
@@ -488,46 +642,29 @@ class ResPartner(models.Model):
         ).sorted(key=lambda row: row.sequence)
 
     @api.model
-    def _custom_row_ribbon_price(self, row):
-        """Ribbon + attachment list price for one Customised Ledger
-        row, same arithmetic rm.acquisition's own ribbon_list_price/
-        attachment_list_price related fields use - attachment falls
-        back to the award type's own default when this row didn't set
-        one of its own, same COALESCE the SQL view applies."""
-        price = row.award_id.ribbon_id.ribbon_product_tmpl_id.list_price
+    def _custom_row_price(self, row, kind):
+        if not row.award_id._rm_rate_enabled(kind):
+            return 0.0
         attachment = row.attachment_id or row.award_id.attachment_id
-        if attachment:
-            price += attachment.device_product_tmpl_id.list_price
-        return price
-
-    @api.model
-    def _custom_row_medal_price(self, row):
-        """Medal + attachment list price for one Customised Ledger row."""
-        price = row.award_id.medal_id.medal_product_tmpl_id.list_price
-        attachment = row.attachment_id or row.award_id.attachment_id
-        if attachment:
-            price += attachment.device_product_tmpl_id.list_price
-        return price
+        return row.award_id._rack_component_price(kind) + attachment.rm_device_rate
 
     def _get_rack_rows(self):
-        """Split this person's acquired ribbons into rows, mirroring the
-        Ribbon Rack widget's own layout exactly. Uses the Customised
-        Ledger instead of the live Acquisition Ledger whenever this
-        person has one for the Ribbon Rack (see _custom_ribbon_rows) -
-        so the rack actually built for a sale order matches what the
-        Compare page's "Customised" column shows."""
+        return [self.env['rm.prb'].browse([row.award_id.id for row in group])
+                for group in self._ribbon_acquisition_layout()]
+
+    def _ribbon_acquisition_layout(self):
+        """Order acquisition rows before projecting awards, keeping each device with its occurrence."""
         self.ensure_one()
-        custom_rows = self._custom_ribbon_rows()
-        if custom_rows:
-            awards = custom_rows.mapped('award_id')
-        else:
-            acquisitions = self.env['rm.acquisition'].search([('person_id', '=', self.id)])
-            sorted_acquisitions = acquisitions.sorted(key=lambda a: a.sequence, reverse=True)
-            awards = sorted_acquisitions.mapped('award_id')
-        count = len(awards)
+        entries = self._custom_ribbon_rows()
+        if not entries:
+            self.flush_recordset(['force_id', 'service_confirmation_date', 'retirement_date', 'is_person'])
+            entries = self.env['rm.acquisition'].search([
+                ('person_id', '=', self.id), ('is_ribbon', '=', True),
+            ]).sorted(key=lambda row: row.sequence, reverse=True)
+        count = len(entries)
         if not count:
             return []
-        ascending = awards[::-1]
+        ascending = entries[::-1]
         remainder = count % self.RACK_COLUMNS
         top_row_size = remainder or self.RACK_COLUMNS
         rows = [ascending[:top_row_size]]
@@ -537,71 +674,60 @@ class ResPartner(models.Model):
             i += self.RACK_COLUMNS
         return rows
 
+    def _rm_medal_source_rows(self, size):
+        self.ensure_one()
+        custom = self._custom_medal_rows(size)
+        if custom:
+            return custom
+        for model in ('rm.personal.awards', 'rm.mission.posting', 'rm.excluded.awards', 'rm.prb', 'res.partner'):
+            self.env[model].flush_model()
+        self.env['rm.acquisition'].invalidate_model()
+        flag = 'add_to_big_medal' if size == 'l' else 'add_to_mini_medal'
+        return self.env['rm.acquisition'].search([
+            ('person_id', 'in', self.ids), ('is_medal', '=', True), (flag, '=', True)])
+
+    def _rm_medal_award_quantities(self, size):
+        self.ensure_one()
+        counts = {}
+        for row in self._rm_medal_source_rows(size):
+            if row.award_id:
+                counts[row.award_id.id] = counts.get(row.award_id.id, 0) + 1
+        return counts
+
     def _get_medal_rack_awards(self, size):
-        """Return this person's medal-eligible acquisitions for the given
-        Medal Rack size ('l' = Tunic, 's' = Meskit), ordered highest
-        precedence first. Uses the Customised Ledger instead of the
-        live Acquisition Ledger whenever this person has one for this
-        size (see _custom_medal_rows)."""
-        self.ensure_one()
-        custom_rows = self._custom_medal_rows(size)
-        if custom_rows:
-            return custom_rows.mapped('award_id')
-        flag_field = 'add_to_big_medal' if size == 'l' else 'add_to_mini_medal'
-        acquisitions = self.env['rm.acquisition'].search([
-            ('person_id', '=', self.id),
-            ('is_medal', '=', True),
-            (flag_field, '=', True),
-        ])
-        sorted_acquisitions = acquisitions.sorted(key=lambda a: a.sequence, reverse=True)
-        return sorted_acquisitions.mapped('award_id')
+        rows = self._rm_medal_source_rows(size).sorted(key=lambda row: row.sequence, reverse=True)
+        return self.env['rm.prb'].browse([row.award_id.id for row in rows if row.award_id])
 
-    def _medal_rack_price(self, size, excluded_award_ids=None):
-        """Same arithmetic as tunic_medal_rack_price/meskit_medal_rack_price
-        (sum of each medal-eligible acquisition's own medal + attachment
-        list price), but with any award in `excluded_award_ids` left out
-        of the sum - used when the customer is depositing their own
-        medal for those specific awards, so they aren't charged for
-        medals the shop isn't actually supplying. Uses the Customised
-        Ledger instead of the live Acquisition Ledger whenever this
-        person has one for this size (see _custom_medal_rows)."""
+    def _medal_rack_price(self, size, excluded_award_ids=None, deposited_award_quantities=None):
+        """Single rack estimate. A deposit reduces only its award charge."""
         self.ensure_one()
-        excluded = set(excluded_award_ids) if excluded_award_ids else set()
-        custom_rows = self._custom_medal_rows(size)
-        if custom_rows:
-            if excluded:
-                custom_rows = custom_rows.filtered(lambda row: row.award_id.id not in excluded)
-            return sum(self._custom_row_medal_price(row) for row in custom_rows)
-        flag_field = 'add_to_big_medal' if size == 'l' else 'add_to_mini_medal'
-        acquisitions = self.env['rm.acquisition'].search([
-            ('person_id', '=', self.id),
-            ('is_medal', '=', True),
-            (flag_field, '=', True),
-        ])
-        if excluded:
-            acquisitions = acquisitions.filtered(lambda a: a.award_id.id not in excluded)
-        return sum(acquisitions.mapped('medal_list_price')) + sum(acquisitions.mapped('attachment_list_price'))
+        remaining = {int(k): max(0, int(v)) for k, v in (deposited_award_quantities or {}).items()}
+        excluded = set(excluded_award_ids or [])
+        kind = 'tunic_medal' if size == 'l' else 'meskit_medal'
+        total = 0.0
+        for row in self._rm_medal_source_rows(size):
+            award = row.award_id
+            if award.id in excluded:
+                continue
+            total += self._custom_row_price(row, kind)
+            if remaining.get(award.id, 0):
+                remaining[award.id] -= 1
+                total -= award._rm_deposit_rate(kind)
+        return total
 
-    def _rack_price(self, rack_type, excluded_award_ids=None):
-        """This person's current estimated price for `rack_type`, same
-        as reading the plain rack_total_price/tunic_medal_rack_price/
-        meskit_medal_rack_price field directly - except when
-        excluded_award_ids is given (customer-deposited medals), in
-        which case those awards' own medal/attachment cost is left out
-        of the sum. Ribbon Rack has no concept of a deposited medal (no
-        medal in it), so excluded_award_ids is only meaningful for the
-        two Medal Rack types."""
+    def _rack_price(self, rack_type, excluded_award_ids=None, deposited_award_quantities=None):
+        """Return the rack estimate, keeping device charges on deposited medals."""
         self.ensure_one()
         config = self.env['sale.order']._get_rack_kind_config()
         cfg = config.get(rack_type)
         if not cfg:
             return 0.0
-        if not excluded_award_ids or rack_type == 'ribbon':
+        if not excluded_award_ids and not deposited_award_quantities or rack_type == 'ribbon':
             return self[cfg['price_field']]
         size = 'l' if rack_type == 'tunic_medal' else 's'
-        return self._medal_rack_price(size, excluded_award_ids=excluded_award_ids)
+        return self._medal_rack_price(size, excluded_award_ids=excluded_award_ids, deposited_award_quantities=deposited_award_quantities)
 
-    def _resolve_rack_variant(self, rack_type):
+    def _resolve_rack_variant(self, rack_type, rack_cache=None):
         """Resolve (find-or-create identity + product ONLY - no stock
         check, no manufacturing, nothing committed) this person's
         CURRENT specific product.product for the given rack_type,
@@ -630,6 +756,9 @@ class ResPartner(models.Model):
             rows = self._get_rack_rows()
             if not rows:
                 return self.env['product.product']
+            key = rack_type, tuple(tuple(row.ids) for row in rows)
+            if rack_cache is not None and key in rack_cache:
+                return rack_cache[key]
             RackLine = self.env['rm.rack.line']
             RackProduct = self.env['rm.rack.product']
             line_ids = []
@@ -638,19 +767,26 @@ class ResPartner(models.Model):
                 line._ensure_product()
                 line_ids.append(line.id)
             rack = RackProduct.get_or_create(line_ids)
-            rack._ensure_product()
+            rack._ensure_product(reuse_image=rack_cache is not None)
+            if rack_cache is not None:
+                rack_cache[key] = rack.product_id
             return rack.product_id
         if rack_type in ('tunic_medal', 'meskit_medal'):
             size = 'l' if rack_type == 'tunic_medal' else 's'
             awards = self._get_medal_rack_awards(size)
             if not awards:
                 return self.env['product.product']
+            key = rack_type, tuple(awards.ids)
+            if rack_cache is not None and key in rack_cache:
+                return rack_cache[key]
             MedalPart = self.env['rm.medal.part']
             MedalRack = self.env['rm.medal.rack']
             part = MedalPart.get_or_create(awards.ids, size)
             part._ensure_product()
             rack = MedalRack.get_or_create(part.id)
-            rack._ensure_product()
+            rack._ensure_product(reuse_image=rack_cache is not None)
+            if rack_cache is not None:
+                rack_cache[key] = rack.product_id
             return rack.product_id
         return self.env['product.product']
 
@@ -935,19 +1071,3 @@ class ResPartner(models.Model):
             return _('%s - %s') % (self.display_name, self.id_number)
         return self.display_name
 
-    def action_select_for_rack_wizard(self):
-        """Row button on rm.sale.line.person.wizard's result list -
-        writes this Person back onto whichever wizard opened it and
-        reopens that same wizard so the pick shows immediately."""
-        self.ensure_one()
-        wizard_id = self.env.context.get('rack_wizard_id')
-        wizard = self.env['rm.sale.line.person.wizard'].browse(wizard_id) if wizard_id else None
-        if wizard and wizard.exists():
-            wizard.person_id = self.id
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': 'rm.sale.line.person.wizard',
-            'res_id': wizard_id,
-            'view_mode': 'form',
-            'target': 'new',
-        }

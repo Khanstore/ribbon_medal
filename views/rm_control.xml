@@ -1,0 +1,118 @@
+<odoo>
+    <record id="action_rm_control" model="ir.actions.client">
+        <field name="name">Order Control Centre</field>
+        <field name="tag">ribbon_medal.control</field>
+    </record>
+    <menuitem id="menu_rm_control" name="Order Control Centre" parent="menu_ribbon_medal_root"
+              sequence="1" action="action_rm_control" groups="group_rm_sales,group_rm_delivery,group_rm_production"/>
+    <record id="view_rm_control_sale" model="ir.ui.view">
+        <field name="name">sale.order.rack.control</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_rm_control" string="Order Control Centre" type="object" icon="fa-barcode"
+                        invisible="not has_rack_lines or not id" groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_production,ribbon_medal.group_rm_delivery"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_rm_dispatch_confirm" model="ir.ui.view">
+        <field name="name">rm.dispatch.confirm.form</field>
+        <field name="model">rm.dispatch.confirm</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Confirm that production is physically complete. Completing and delivering also records the handover of every rack on this transfer.</p>
+                <group><field name="picking_id"/><field name="production_ids" widget="many2many_tags"/></group>
+                <footer>
+                    <button name="action_both" type="object" string="Complete Manufacturing &amp; Deliver" class="btn-primary"/>
+                    <button name="action_finish" type="object" string="Complete Manufacturing Only" class="btn-secondary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <template id="rm_scan_block">
+        <table t-if="production_header" class="rm-production-header table-borderless">
+            <tbody><tr>
+                <td style="width:20%;text-align:left;padding-left:4mm"><div style="display:inline-block;vertical-align:middle" t-out="order._rm_scan_url()"
+                 t-options="{'widget':'barcode','symbology':'QR','width':280,'height':280,'quiet':1,'img_style':'width:20mm;height:20mm;'}"/>
+        </td>
+                <td class="rm-head-meta"><t t-out="0"/></td>
+                <td style="width:28%;text-align:right"><div style="display:inline-block;vertical-align:middle;text-align:center">
+                <div t-out="order._rm_code()" t-options="{'widget':'barcode','symbology':'Code128','width':540,'height':105,'quiet':1,'img_style':'width:43mm;height:10mm;'}"/>
+                <div style="font-size:9pt"><strong t-out="order.name"/> · <span t-out="order._rm_code()"/></div>
+            </div>
+            </td>
+            </tr></tbody>
+        </table>
+        <div t-else="" style="float:right;white-space:nowrap;text-align:right;page-break-inside:avoid;background:white;">
+            <div style="display:inline-block;vertical-align:middle;text-align:center">
+                <div t-out="order._rm_code()" t-options="{'widget':'barcode','symbology':'Code128','width':540,'height':105,'quiet':1,'img_style':'width:46mm;height:10mm;'}"/>
+                <div style="font-size:9pt"><strong t-out="order.name"/> · <span t-out="order._rm_code()"/></div>
+            </div>
+            <div style="display:inline-block;vertical-align:middle" t-out="order._rm_scan_url()"
+                 t-options="{'widget':'barcode','symbology':'QR','width':280,'height':280,'quiet':1,'img_style':'width:20mm;height:20mm;'}"/>
+        </div>
+    </template>
+    <template id="rm_delivery_scan" inherit_id="stock.report_delivery_document">
+        <xpath expr="//div[hasclass('page')]/*[1]" position="before">
+            <t t-if="o.picking_type_code == 'outgoing' and o.move_ids.rm_order_line_id and o.sale_id and o.sale_id.rm_control_stage">
+                <t t-call="ribbon_medal.rm_scan_block"><t t-set="production_header" t-value="False"/><t t-set="order" t-value="o.sale_id"/></t>
+            </t>
+        </xpath>
+    </template>
+    <record id="action_rm_labels" model="ir.actions.report">
+        <field name="name">Rack Packaging Labels</field>
+        <field name="model">sale.order</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">ribbon_medal.report_rm_labels</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+    <template id="report_rm_labels">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page">
+                    <t t-foreach="o.order_line.filtered(lambda l: l.rack_type and not l.rm_cancelled)" t-as="l">
+                        <div t-foreach="range(int(l.product_uom_qty))" t-as="n" style="border:1px dashed #777;padding:4mm;min-height:31mm;page-break-inside:avoid;overflow:hidden;">
+                            <t t-call="ribbon_medal.rm_scan_block"><t t-set="production_header" t-value="False"/><t t-set="order" t-value="o"/></t>
+                            <strong t-out="(l.rm_snapshot or {}).get('person_name') or l.person_id.display_name"/>
+                            <div t-out="l.product_id.display_name"/>
+                            <span t-out="l._rm_option_label('pin')"/> · <span t-out="n+1"/> / <span t-out="int(l.product_uom_qty)"/>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+    <record id="view_rm_control_shortage" model="ir.ui.view">
+        <field name="name">rm.control.shortage.form</field>
+        <field name="model">rm.control.shortage</field>
+        <field name="arch" type="xml">
+            <form string="Review Material Availability" create="0" edit="0">
+                <group>
+                    <field name="order_id" options="{'no_open':True}"/>
+                    <field name="operation"/>
+                    <field name="production_ids" widget="many2many_tags"/>
+                    <field name="transfer_ids" widget="many2many_tags" invisible="operation != 'both'"/>
+                    <field name="can_force" invisible="1"/>
+                </group>
+                <separator string="Shortages before supporting orders finish"/>
+                <field name="details" nolabel="1"/>
+                <div class="alert alert-warning" role="alert">
+                    Supporting orders finish first. Forcing records full material consumption and may make stock negative.
+                    Lot and serial numbers must be entered on the manufacturing orders.
+                    <strong invisible="operation != 'both'"> Next, record the recipient. Only confirming handover validates delivery.</strong>
+                </div>
+                <footer>
+                    <button name="action_retry" string="Check Availability &amp; Retry" type="object" class="btn-primary"/>
+                    <button name="action_force" string="Force Availability &amp; Complete" type="object" class="btn-danger"
+                            invisible="not can_force or operation != 'finish'"
+                            confirm="Record full consumption despite shortages and complete production? This can make stock negative."/>
+                    <button name="action_force" string="Force Availability &amp; Confirm Delivery" type="object" class="btn-danger"
+                            invisible="not can_force or operation != 'both'"
+                            confirm="Record full consumption despite shortages, complete production and open the handover form? This can make stock negative."/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

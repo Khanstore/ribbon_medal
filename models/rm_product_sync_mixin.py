@@ -4,6 +4,8 @@ import re
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from .image_library import SLOTS, source_path
+from .workflow_units import inventory_quantity
 
 _logger = logging.getLogger(__name__)
 
@@ -15,6 +17,13 @@ class RmProductSyncMixin(models.AbstractModel):
     and rm.attachment (its own active state)."""
     _name = 'rm.product.sync.mixin'
     _description = 'Auto-managed Product Sync Mixin'
+
+    @staticmethod
+    def _rm_inventory_quantity(product, quantity, uom):
+        try:
+            return inventory_quantity(product, quantity, uom)
+        except ValueError as error:
+            raise UserError(str(error)) from error
 
     def _get_size_attribute_and_values(self):
         """Return the shared 'Size' product.attribute and its S/L values,
@@ -44,6 +53,11 @@ class RmProductSyncMixin(models.AbstractModel):
                     'name': 'Size',
                     'create_variant': 'always',
                 })
+        # Size must create real product.product records: a legacy/manual
+        # change to Dynamic or Never would otherwise leave the Size L/S
+        # attribute values present while the required variants do not exist.
+        if attribute.create_variant != 'always':
+            attribute.write({'create_variant': 'always'})
         values = attribute.value_ids.filtered(lambda v: v.name in ('S', 'L'))
         missing = [name for name in ('S', 'L') if name not in values.mapped('name')]
         if missing:
@@ -83,17 +97,54 @@ class RmProductSyncMixin(models.AbstractModel):
         return vals
 
     def _get_size_variant(self, product_tmpl, size):
-        """Return the `size` ('S' or 'L') product.product variant of
-        `product_tmpl`. Shared by every model that needs a specific-size
-        variant of an auto-managed product (Rack Lines, Set Orders,
-        Medal Parts, Medal Racks) so the lookup logic lives in one
-        place instead of being duplicated per model."""
-        if not product_tmpl:
-            return self.env['product.product']
-        return product_tmpl.product_variant_ids.filtered(
-            lambda p: size in p.product_template_attribute_value_ids.mapped(
-                'product_attribute_value_id.name')
-        )[:1]
+        """Resolve a size variant and repair missing Size values on legacy
+        templates where safe. This prevents an old/manual product-template
+        edit from blocking order confirmation with a missing Size L/S medal.
+        Existing templates and unrelated attribute lines are preserved."""
+        Product = self.env['product.product']
+        if not product_tmpl or size not in ('S', 'L'):
+            return Product
+        template = product_tmpl.exists()
+        if not template:
+            return Product
+        size_line = template.attribute_line_ids.filtered(
+            lambda line: line.attribute_id.name == 'Size')[:1]
+        if not size_line:
+            attribute, values = self._get_size_attribute_and_values()
+            value = values.filtered(lambda item: item.name == size)[:1]
+            if not value:
+                value = self.env['product.attribute.value'].create({
+                    'name': size, 'attribute_id': attribute.id,
+                })
+            self.env['product.template.attribute.line'].create({
+                'product_tmpl_id': template.id,
+                'attribute_id': attribute.id,
+                'value_ids': [(6, 0, [value.id])],
+            })
+        else:
+            attribute = size_line.attribute_id
+            if attribute.create_variant != 'always':
+                attribute.write({'create_variant': 'always'})
+            value = attribute.value_ids.filtered(lambda item: item.name == size)[:1]
+            if not value:
+                value = self.env['product.attribute.value'].create({
+                    'name': size, 'attribute_id': attribute.id,
+                })
+            if value.id not in size_line.value_ids.ids:
+                size_line.write({'value_ids': [(4, value.id)]})
+        template.invalidate_recordset(['product_variant_ids'])
+        variants = template.product_variant_ids.filtered(
+            lambda product: size in product.product_template_attribute_value_ids.filtered(
+                lambda ptav: ptav.attribute_id.name == 'Size'
+            ).mapped('product_attribute_value_id.name')
+        )
+        if variants:
+            return variants[:1]
+        raise UserError(_(
+            'Could not resolve the Size %s variant for product "%s". '
+            'Check that its Size attribute uses "Always" variant creation '
+            'and that the attribute line contains this value.'
+        ) % (size, template.display_name))
 
     def _zero_value_for_field(self, field):
         """A conservative, inoffensive default for a field we don't
@@ -297,6 +348,12 @@ class RmProductSyncMixin(models.AbstractModel):
                 if initial_image:
                     vals['image_1920'] = initial_image
                 new_tmpl = self._create_product_resilient(vals)
+                # During data loading the XML IDs are assigned after create().
+                # The final data function handles those in one pass.
+                if not initial_image and tmpl_field in SLOTS and not self.env.context.get('install_mode'):
+                    key = self.get_external_id().get(self.id) or ''
+                    xmlid = key.partition('.')[2] if key.startswith('ribbon_medal.') else ''
+                    new_tmpl._rm_load_artwork(source_path(tmpl_field, xmlid))
                 self.sudo().write({tmpl_field: new_tmpl.id})
         else:
             if tmpl and tmpl.active:

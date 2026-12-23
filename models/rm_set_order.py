@@ -184,8 +184,9 @@ class RmSetOrder(models.Model):
             if not product:
                 return
             uom = rule.uom_id or product.uom_id
-            key = (product.id, uom.id)
-            totals[key] = totals.get(key, 0.0) + rule.quantity
+            qty = self.env['rm.product.sync.mixin']._rm_inventory_quantity(product, rule.quantity, uom)
+            key = (product.id, product.uom_id.id)
+            totals[key] = totals.get(key, 0.0) + qty
 
         per_cell_rules = rules.filtered(lambda r: r.scope == 'per_cell')
         per_attachment_rules = rules.filtered(lambda r: r.scope == 'per_attachment')
@@ -291,16 +292,3 @@ class RmSetOrder(models.Model):
             'domain': [('rm_set_order_id', '=', self.id)],
         }
 
-
-class RmSetOrderMoWizard(models.TransientModel):
-    _name = 'rm.set.order.mo.wizard'
-    _description = 'Generate Manufacturing Order for a Ribbon Rack Set Order'
-
-    order_id = fields.Many2one('rm.set.order', required=True, ondelete='cascade')
-    quantity = fields.Float(string='Quantity', default=1.0, required=True)
-
-    def action_confirm(self):
-        self.ensure_one()
-        if self.quantity <= 0:
-            raise UserError(_('Quantity must be greater than zero.'))
-        return self.order_id.action_create_mo(quantity=self.quantity)

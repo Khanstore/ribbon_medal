@@ -1,0 +1,132 @@
+﻿Sample,Name,External ID,Ribbon or product,Medal
+1,Seniority1,ribbon_medal_decoration_jesthata_1,ribbons/jesthata_1.png,medals/jesthata_1.png
+2,seniority2,ribbon_medal_decoration_jesthata_2,ribbons/jesthata_2.png,medals/jesthata_2.png
+3,Seniority3,ribbon_medal_decoration_jesthata_3,ribbons/jesthata_3.png,medals/jesthata_3.png
+4,Election1991,ribbon_medal_decoration_1991_election,ribbons/1991_election.png,medals/1991_election.png
+5,Election2001,ribbon_medal_decoration_2001_election,ribbons/2001_election.png,medals/2001_election.png
+6,Election1996,ribbon_medal_decoration_1996_election,ribbons/1996_election.png,medals/1996_election.png
+7,Shadhinota,ribbon_medal_decoration_shadhinata,ribbons/shadhinata.png,medals/shadhinata.png
+8,BPM (sheba),ribbon_medal_decoration_bpm_sheba,ribbons/bpm_sheba.png,medals/bpm_sheba.png
+9,BPM,ribbon_medal_decoration_bpm,ribbons/bpm.png,medals/bpm.png
+10,PPM (Sheba),ribbon_medal_decoration_ppm_sheba,ribbons/ppm_sheba.png,medals/ppm_sheba.png
+11,IG Badge A,ribbon_medal_decoration_ig-a,ribbons/ig-a.png,
+12,IG Badge B,ribbon_medal_decoration_ig-b,ribbons/ig-b.png,
+13,IG Badge C,ribbon_medal_decoration_ig-c,ribbons/ig-c.png,
+14,IG Badge D,ribbon_medal_decoration_ig-d,ribbons/ig-d.png,
+15,IG Badge E,ribbon_medal_decoration_ig-e,ribbons/ig-e.png,
+16,IG Badge F,ribbon_medal_decoration_ig-f,ribbons/ig-f.png,
+17,PPM,ribbon_medal_decoration_ppm,ribbons/ppm.png,medals/ppm.png
+18,Rajat Jayanti,ribbon_medal_decoration_rajat_jayanti,ribbons/rajat_jayanti.png,medals/rajat_jayanti.png
+19,Plabon 1988,ribbon_medal_decoration_plabon_1988,ribbons/plabon_1988.png,medals/plabon_1988.png
+20,Bijoy Padak  1971,ribbon_medal_decoration_bijoy_padak__1971,ribbons/bijoy_padak__1971.png,medals/bijoy_padak__1971.png
+21,Shongbidhan,ribbon_medal_decoration_shongbidhan,ribbons/shongbidhan.png,medals/shongbidhan.png
+22,Nirapotta,ribbon_medal_decoration_nirapotta,ribbons/nirapotta.png,medals/nirapotta.png
+23,Haiti,ribbon_medal_decoration_unmih,ribbons/unmih.png,medals/unmih.png
+24,Rono taroka,ribbon_medal_decoration_rono_taroka,ribbons/rono_taroka.png,medals/rono_taroka.png
+25,mukti Taroka,ribbon_medal_decoration_mukti_taroka,ribbons/mukti_taroka.png,medals/mukti_taroka.png
+26,sarada,ribbon_medal_decoration_sarada,ribbons/sarada.png,medals/sarada.png
+27,kosovo,ribbon_medal_decoration_unmik,ribbons/unmik.png,medals/unmik.png
+28,Angola,ribbon_medal_decoration_monua,ribbons/monua.png,medals/monua.png
+29,Bosnia Harjegovina,ribbon_medal_decoration_unmibh,ribbons/unmibh.png,medals/unmibh.png
+30,Cambodia 91-92,ribbon_medal_decoration_unamic,ribbons/unamic.png,medals/unamic.png
+31,Cambodia 92-93,ribbon_medal_decoration_untac,ribbons/untac.png,medals/untac.png
+32,Congo,ribbon_medal_decoration_monusco,ribbons/monusco.png,medals/monusco.png
+33,Croatia,ribbon_medal_decoration_uncro,ribbons/uncro.png,medals/uncro.png
+34,Darfur,ribbon_medal_decoration_unamid,ribbons/unamid.png,medals/unamid.png
+35,El Salvador,ribbon_medal_decoration_onusal,ribbons/onusal.png,medals/onusal.png
+36,Eritria,ribbon_medal_decoration_unmee_eritria,ribbons/unmee_eritria.png,medals/unmee_eritria.png
+37,Ethiopia,ribbon_medal_decoration_unmee,ribbons/unmee.png,medals/unmee.png
+38,Georzia,ribbon_medal_decoration_unomig,ribbons/unomig.png,medals/unomig.png
+39,Guatemala,ribbon_medal_decoration_mingua,ribbons/mingua.png,medals/mingua.png
+40,Haiti,ribbon_medal_decoration_minustah,ribbons/minustah.png,medals/minustah.png
+41,Iran Irak,ribbon_medal_decoration_unimog_iran_irak,ribbons/unimog_iran_irak.png,medals/unimog_iran_irak.png
+42,Irak Iran,ribbon_medal_decoration_unimog,ribbons/unimog.png,medals/unimog.png
+43,Kuwait,ribbon_medal_decoration_unikom,ribbons/unikom.png,medals/unikom.png
+44,Lebanon,ribbon_medal_decoration_unifil,ribbons/unifil.png,medals/unifil.png
+45,Liberia,ribbon_medal_decoration_unomil,ribbons/unomil.png,medals/unomil.png
+46,Mozambik,ribbon_medal_decoration_onumoz,ribbons/onumoz.png,medals/onumoz.png
+47,Namibia,ribbon_medal_decoration_untag,ribbons/untag.png,medals/untag.png
+48,Ruanda,ribbon_medal_decoration_unamir,ribbons/unamir.png,medals/unamir.png
+49,Sieralion,ribbon_medal_decoration_unomsil,ribbons/unomsil.png,medals/unomsil.png
+50,Somalia,ribbon_medal_decoration_unosom_ii,ribbons/unosom_ii.png,medals/unosom_ii.png
+51,Sudan,ribbon_medal_decoration_unmis,ribbons/unmis.png,medals/unmis.png
+52,Tajikistan,ribbon_medal_decoration_unmot,ribbons/unmot.png,medals/unmot.png
+53,East Timore,ribbon_medal_decoration_unmit,ribbons/unmit.png,medals/unmit.png
+54,East Timore,ribbon_medal_decoration_untaet,ribbons/untaet.png,medals/untaet.png
+55,Uganda,ribbon_medal_decoration_unomur_uganda,ribbons/unomur_uganda.png,medals/unomur_uganda.png
+56,west Shahara,ribbon_medal_decoration_minurso,ribbons/minurso.png,medals/minurso.png
+57,Yugoslavia,ribbon_medal_decoration_untaes_yugoslavia,ribbons/untaes_yugoslavia.png,medals/untaes_yugoslavia.png
+58,Ivoricoast,ribbon_medal_decoration_unoci,ribbons/unoci.png,medals/unoci.png
+59,Croatia,ribbon_medal_decoration_untaes,ribbons/untaes.png,medals/untaes.png
+60,Croatia,ribbon_medal_decoration_unmop,ribbons/unmop.png,medals/unmop.png
+61,Rwanda,ribbon_medal_decoration_unomur,ribbons/unomur.png,medals/unomur.png
+62,Mali,ribbon_medal_decoration_minusma,ribbons/minusma.png,medals/minusma.png
+63,Rwanda,ribbon_medal_decoration_unimir,ribbons/unimir.png,medals/unimir.png
+64,Haiti,ribbon_medal_decoration_unsmih,ribbons/unsmih.png,medals/unsmih.png
+65,Haiti,ribbon_medal_decoration_untmih,ribbons/untmih.png,medals/untmih.png
+66,Haiti,ribbon_medal_decoration_miponuh,ribbons/miponuh.png,medals/miponuh.png
+67,Haiti,ribbon_medal_decoration_micah,ribbons/micah.png,medals/micah.png
+68,UN Head Quarter,ribbon_medal_decoration_unhq,ribbons/unhq.png,medals/unhq.png
+69,South Sudan,ribbon_medal_decoration_unmiss,ribbons/unmiss.png,medals/unmiss.png
+70,Sudan,ribbon_medal_decoration_unisfa,ribbons/unisfa.png,medals/unisfa.png
+71,Liberia,ribbon_medal_decoration_unmil,ribbons/unmil.png,medals/unmil.png
+72,East Timore,ribbon_medal_decoration_unamet,ribbons/unamet.png,medals/unamet.png
+73,East Timore,ribbon_medal_decoration_unmiset,ribbons/unmiset.png,medals/unmiset.png
+74,PAM Shahashikata,ribbon_medal_decoration_president_ansar_medal_shahashikata,ribbons/president_ansar_medal_shahashikata.png,medals/president_ansar_medal_shahashikata.png
+75,Samor Padak,ribbon_medal_decoration_samor_padak,ribbons/samor_padak.png,medals/samor_padak.png
+76,Congo,ribbon_medal_decoration_monuc,ribbons/monuc.png,medals/monuc.png
+77,Timore Leste Soliderity Medal,ribbon_medal_decoration_president_timore_medal,ribbons/president_timore_medal.png,medals/president_timore_medal.png
+78,Yougoslavia,ribbon_medal_decoration_unprofor,ribbons/unprofor.png,medals/unprofor.png
+79,Afganistan,ribbon_medal_decoration_afghanistan,ribbons/afghanistan.png,medals/afghanistan.png
+80,Dabanal,ribbon_medal_decoration_dabanal,ribbons/dabanal.png,medals/dabanal.png
+81,Uttaran,ribbon_medal_decoration_uttaran,ribbons/uttaran.png,medals/uttaran.png
+82,Plabon 1998,ribbon_medal_decoration_98_plabon,ribbons/98_plabon.png,medals/98_plabon.png
+83,Cyclone 91,ribbon_medal_decoration_91_ghurnijhar,ribbons/91_ghurnijhar.png,medals/91_ghurnijhar.png
+84,PSC,ribbon_medal_decoration_police_staff_college,ribbons/police_staff_college.png,medals/police_staff_college.png
+85,Golden Jubilee,ribbon_medal_decoration_50_years_of_east_bengal,ribbons/50_years_of_east_bengal.png,medals/50_years_of_east_bengal.png
+86,BGB Medal,ribbon_medal_decoration_bgb_service_medal,ribbons/bgb_service_medal.png,medals/bgb_service_medal.png
+87,200 Years Of BGB,ribbon_medal_decoration_200_years_of_bgb,ribbons/200_years_of_bgb.png,medals/200_years_of_bgb.png
+88,Punargthan BGB,ribbon_medal_decoration_bgb_punargathan,ribbons/bgb_punargathan.png,medals/bgb_punargathan.png
+89,Shimanto,ribbon_medal_decoration_shimanto,ribbons/shimanto.png,medals/shimanto.png
+90,President VDP Medal Seba,ribbon_medal_decoration_pvm_seba,ribbons/pvm_seba.png,medals/pvm_seba.png
+91,Minujusth,ribbon_medal_decoration_minujusth,ribbons/minujusth.png,medals/minujusth.png
+92,United Nations Special Service Mission,ribbon_medal_decoration_unssm,ribbons/unssm.png,medals/unssm.png
+93,Medal Of Merit,ribbon_medal_decoration_medal_of_merit,ribbons/medal_of_merit.png,medals/medal_of_merit.png
+94,BMM,ribbon_medal_decoration_bar_to_the_medal_of_merit,ribbons/bar_to_the_medal_of_merit.png,medals/bar_to_the_medal_of_merit.png
+95,CNC,ribbon_medal_decoration_chief_national_comisioner,ribbons/chief_national_comisioner.png,medals/chief_national_comisioner.png
+96,Shavapati,ribbon_medal_decoration_shavapati,ribbons/shavapati.png,medals/shavapati.png
+97,Dankon March,ribbon_medal_decoration_dankon_march,ribbons/dankon_march.png,medals/dankon_march.png
+98,BVM Shahshikata,ribbon_medal_decoration_bangladesh_ansar_vdp_medal_shashikata,ribbons/bangladesh_ansar_vdp_medal_shashikata.png,medals/bangladesh_ansar_vdp_medal_shashikata.png
+99,United Nations Mission to Support the Hudaydah Agreement in Yemen,ribbon_medal_decoration_unmha,ribbons/unmha.png,medals/unmha.png
+100,Election2008,ribbon_medal_decoration_2008_election,ribbons/2008_election.png,medals/2008_election.png
+101,Election2014,ribbon_medal_decoration_2014_election,ribbons/2014_election.png,medals/2014_election.png
+102,Election2018,ribbon_medal_decoration_2018_election,ribbons/2018_election.png,medals/2018_election.png
+103,Norcon March,ribbon_medal_decoration_norcon_march,ribbons/norcon_march.png,medals/norcon_march.png
+104,Bangabandhu Award,ribbon_medal_decoration_bangabandhu_award,ribbons/bangabandhu_award.png,medals/bangabandhu_award.png
+105,Bangabandhu Janma Shatabarshiki,ribbon_medal_decoration_janma_shata_barshiki,ribbons/janma_shata_barshiki.png,medals/janma_shata_barshiki.png
+106,Golden Jubilee Of Independence,ribbon_medal_decoration_shadhinata_100,ribbons/shadhinata_100.png,medals/shadhinata_100.png
+107,PAM Sheba,ribbon_medal_decoration_president_ansar_medal_sheba,ribbons/president_ansar_medal_sheba.png,medals/president_ansar_medal_sheba.png
+108,PAM Gallantry,ribbon_medal_decoration_president_ansar_medal_gallantry,ribbons/president_ansar_medal_gallantry.png,medals/president_ansar_medal_gallantry.png
+109,Election2024,ribbon_medal_decoration_2024_election,ribbons/2024_election.png,medals/2024_election.png
+110,Bangladesh Ansar Medal Gallantry,ribbon_medal_decoration_bam_galantry,ribbons/bam_galantry.png,medals/bam_galantry.png
+111,Central African republic,ribbon_medal_decoration_minusca,ribbons/minusca.png,medals/minusca.png
+112,Libia,ribbon_medal_decoration_unsmil,ribbons/unsmil.png,medals/unsmil.png
+113,Cyprus,ribbon_medal_decoration_unficyp,ribbons/unficyp.png,medals/unficyp.png
+,2,attachment_2,attachments/2.png,
+,3,attachment_3,attachments/3.png,
+,4,attachment_4,attachments/4.png,
+,5,attachment_5,attachments/5.png,
+,6,attachment_6,attachments/6.png,
+,Club,attachment_club,attachments/club.png,
+,Sword,attachment_sword,attachments/sword.png,
+,Velcro 0.75″,product_velcro_075,accessories/velcro_075.png,
+,Velcro 1.5″,product_velcro_150,accessories/velcro_150.png,
+,Velcro 4″,product_velcro_400,accessories/velcro_400.png,
+,Ribbon Kathi (Mounting Bar),product_ribbon_kathi,accessories/ribbon_kathi.png,
+,Ribbon Rack,product_ribbon_rack,accessories/ribbon_rack.png,
+,Tunic Medal Rack,product_tunic_medal_rack,accessories/tunic_medal_rack.png,
+,Meskit Medal Rack,product_meskit_medal_rack,accessories/meskit_medal_rack.png,
+,Medal Rack Backing Board,product_medal_set_backing,accessories/medal_set_backing.png,
+,Gum / Adhesive Portion,product_set_gum,accessories/set_gum.png,
+,Rexcin For Ribbon,product_rexcin_for_ribbon,accessories/rexcin_for_ribbon.png,
+,Packaging Box,product_set_packaging_box,accessories/set_packaging_box.png,

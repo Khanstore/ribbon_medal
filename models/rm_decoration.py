@@ -2,7 +2,7 @@
 import logging
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -103,6 +103,10 @@ class RmDecoration(models.Model):
         return records
 
     def write(self, vals):
+        # Blank seed columns must not clear manually maintained product artwork.
+        if self.env.context.get('install_mode'):
+            vals = {key: value for key, value in vals.items()
+                    if key not in ('ribbon_image', 'medal_image') or value}
         res = super().write(vals)
         if 'is_ribbon' in vals:
             image = {r.id: vals['ribbon_image'] for r in self} if vals.get('ribbon_image') else {}
@@ -111,6 +115,40 @@ class RmDecoration(models.Model):
             image = {r.id: vals['medal_image'] for r in self} if vals.get('medal_image') else {}
             self._sync_award_product('is_medal', 'medal_product_tmpl_id', 'Medal', image)
         return res
+
+    def _ensure_medal_product_template(self):
+        """Ensure this medal decoration has an active, usable product template.
+
+        Older databases can contain a valid medal decoration whose linked
+        product template was never created (the original sync hook logs and
+        skips product-creation failures so CSV imports can continue).  BOM
+        generation is a hard manufacturing boundary, so retry the sync here
+        and fail with a precise message if it still cannot be repaired.
+        """
+        self.ensure_one()
+        if not self.is_medal:
+            raise UserError(_(
+                'Award "%s" is not flagged as a Medal. Enable Is Medal on '
+                'the Decoration before building a Medal Rack.'
+            ) % self.display_name)
+        template = self.medal_product_tmpl_id
+        if not template or not template.exists() or not template.active:
+            uom = self.env.ref('uom.product_uom_unit', raise_if_not_found=False)
+            self._sync_single_product(
+                True, 'medal_product_tmpl_id',
+                '%s - Medal' % self.decoration_name,
+                uom_id=uom.id if uom else None,
+            )
+            template = self.medal_product_tmpl_id
+        if not template or not template.exists():
+            raise UserError(_(
+                'The medal product for "%s" could not be created. '
+                'Open the Decoration record, verify its Is Medal setting, '
+                'and check the server log for product-creation errors.'
+            ) % self.display_name)
+        if not template.active:
+            template.sudo().active = True
+        return template
 
     def action_view_ribbon_product(self):
         self.ensure_one()

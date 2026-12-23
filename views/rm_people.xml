@@ -1,0 +1,50 @@
+<odoo>
+ <record id="rm_feedback_company" model="ir.rule">
+  <field name="name">Internal feedback by company</field><field name="model_id" ref="model_rm_behaviour_review"/>
+  <field name="domain_force">[('company_id','in', company_ids)]</field>
+ </record>
+ <record id="rm_review_form" model="ir.ui.view">
+  <field name="name">rm.feedback.form</field><field name="model">rm.behaviour.review</field>
+  <field name="arch" type="xml"><form string="Internal review"><group>
+    <field name="partner_id" readonly="1" force_save="1"/><field name="order_id" domain="[('partner_id','=',partner_id)]"/>
+    <field name="score" groups="ribbon_medal.group_ribbon_medal_manager"/>
+    <field name="comment" placeholder="Describe what happened during this interaction."/>
+  </group><footer><button special="save" string="Save review" class="btn-primary"/><button special="cancel" string="Cancel"/></footer></form></field>
+ </record>
+ <record id="rm_partner_feedback" model="ir.ui.view">
+  <field name="name">rm.partner.feedback</field><field name="model">res.partner</field>
+  <field name="inherit_id" ref="view_partner_form_rm_is_person"/>
+  <field name="arch" type="xml">
+   <xpath expr="//sheet/notebook[1]" position="before">
+    <div groups="ribbon_medal.group_rm_sales" class="d-flex align-items-center gap-2 mb-2" invisible="not id">
+      <field name="rm_review_badge" widget="html" readonly="1" class="oe_inline"/>
+      <field name="rm_latest_comment" class="text-truncate oe_inline" readonly="1"/>
+      <button name="action_rm_review_customer" type="object" class="btn btn-secondary ms-auto" string="Review Customer"/>
+    </div>
+   </xpath>
+   <xpath expr="//page[@name='personnel_service_info']" position="inside">
+    <group string="Fastening history" groups="ribbon_medal.group_rm_sales"><field name="rm_pin_preference"/><field name="rm_history_note" readonly="1"/></group>
+   </xpath>
+   <xpath expr="//sheet/notebook[1]" position="inside">
+    <page string="Internal Reviews" groups="ribbon_medal.group_rm_sales">
+      <field name="rm_review_ids" readonly="1"><list create="0" edit="0" delete="0">
+        <field name="create_date"/><field name="create_uid"/><field name="score"/><field name="comment"/><field name="order_id"/>
+      </list></field>
+    </page>
+   </xpath>
+  </field>
+ </record>
+ <record id="rm_company_fastener" model="ir.ui.view"><field name="name">rm.company.fastener</field><field name="model">res.company</field>
+  <field name="inherit_id" ref="base.view_company_form"/><field name="arch" type="xml"><xpath expr="//sheet" position="inside"><group string="Ribbon racks"><field name="rm_default_fastener"/></group></xpath></field>
+ </record>
+ <record id="rm_sale_feedback" model="ir.ui.view">
+  <field name="name">rm.sale.feedback</field><field name="model">sale.order</field><field name="inherit_id" ref="sale.view_order_form"/>
+  <field name="arch" type="xml"><xpath expr="//sheet/notebook[1]" position="before">
+    <div groups="ribbon_medal.group_rm_sales" class="d-flex align-items-center gap-2 mb-2" invisible="not id or not partner_id">
+      <field name="rm_review_badge" widget="html" readonly="1" class="oe_inline"/>
+      <field name="rm_latest_comment" class="oe_inline text-truncate" readonly="1"/>
+      <button name="action_rm_review_customer" type="object" class="btn btn-secondary ms-auto" string="Review Customer"/>
+    </div>
+  </xpath></field>
+ </record>
+</odoo>

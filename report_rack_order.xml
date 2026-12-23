@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_rack_order" model="ir.actions.report">
+        <field name="name">Special Rack Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ribbon_medal.report_rack_order_document</field>
+        <field name="report_file">ribbon_medal.report_rack_order_document</field>
+        <field name="print_report_name">'Rack Report - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="rm_rack_copy_heading">
+        <h2>RIBBON / MEDAL RACK ORDER</h2>
+        <h3 t-if="customer_copy">CUSTOMER COPY</h3>
+        <h3 t-else="">PRODUCTION COPY</h3>
+        <div class="meta"><strong>Sale Order:</strong> <span t-field="order.name"/> &#160;
+            <strong t-if="customer_copy">Customer:</strong><strong t-else="">Customer / reference:</strong>
+            <span t-field="order.partner_id.name"/>
+        </div>
+        <div class="meta">
+            <t t-if="customer_copy"><strong>Phone:</strong> <span t-out="order.partner_id.phone or order.partner_id.mobile or '-'"/> &#160; <strong>Delivery date:</strong></t>
+            <strong t-else="">Required delivery date:</strong>
+            <span t-out="order.commitment_date and order.commitment_date.strftime('%d/%m/%Y') or '-'"/>
+        </div>
+    </template>
+    <template id="report_rack_order_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <style>
+                        @page { size: A4 portrait; margin: 8mm; }
+                        .rack-copy { box-sizing: border-box; padding: 3mm 7mm; font-size: 10pt; }
+                        .rack-half { min-height: 128mm; }
+                        .rack-new-page { page-break-before: always; }
+                        .rack-copy thead { display: table-header-group; }
+                        .rack-copy h2 { font-size: 17pt; margin: 0 0 3mm 0; }
+                        .rack-copy h3 { font-size: 12pt; margin: 2mm 0; }
+                        .rack-copy table { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+                        .rack-copy th, .rack-copy td { border: 1px solid #777; padding: 3px 5px; }
+                        .rack-copy .meta { margin: 1.5mm 0; }
+                        .cut-line { border-top: 1px dashed #444; text-align: center; height: 4mm; margin: 0; font-size: 8pt; }
+                        .rack-number { vertical-align: bottom; text-align: right; white-space: nowrap; }
+                        .rack-copy table.rm-production-header { table-layout: fixed; margin: 0; border: 0 !important; page-break-inside: avoid; page-break-after: avoid; }
+                        .rm-production-header tr, .rm-production-header td { border: 0 !important; vertical-align: middle; padding: 0; }
+                        .rm-production-header .rm-head-meta h2 { font-size: 14pt; }
+                        .rm-production-header .rm-head-meta { padding: 0 2mm; word-wrap: break-word; overflow-wrap: anywhere; text-align: left; }
+                        .rack-copy .rm-production-header h2 { font-weight: bold; margin: 0 0 1.5mm; }
+                        .rack-copy .rm-production-header h3, .rack-copy .rm-production-header .meta { margin: 1mm 0; }
+                        .rack-production .rm-component { border-top: 0 !important; border-bottom: 0 !important; }
+                        .rack-production td.rm-no-top { border-top: 0 !important; }
+                        .rack-production td.rm-no-bottom { border-bottom: 0 !important; }
+                        .rack-copy .rm-money { white-space: nowrap; text-align: right; }
+                        .rack-copy tbody.rm-totals, .rack-copy.rm-compact-production { page-break-inside: avoid; }
+                        .rack-production tr { page-break-inside: avoid; }
+                        .rack-production .rm-row-label { width: 13%; white-space: nowrap; }
+                        .rack-production .rm-award-names { text-align: center; vertical-align: middle; line-height: 1.4; word-wrap: break-word; }
+                        .rack-production .rm-medals { font-size: 105%; }
+                        .rack-production th { text-align: center; }
+                        .muted { color: #555; }
+                    </style>
+                    <t t-set="rack_lines" t-value="o.order_line.filtered(lambda l: not l.display_type and l.is_rack_line)"/>
+                    <t t-set="details" t-value="[line._rm_print_rack_details() for line in rack_lines]"/>
+                    <t t-set="extras" t-value="[(line._rm_option_label('backing'), line._rm_option_label('pin'), line._rm_deposited_awards_display()) for line in rack_lines]"/>
+                    <t t-set="split_copies" t-value="rack_lines._rm_rack_report_split_copies(details, extras)"/>
+                    <t t-set="posted_invoices" t-value="o.invoice_ids.filtered(lambda inv: inv.state == 'posted' and inv.move_type == 'out_invoice')"/>
+                    <t t-set="paid_amount" t-value="sum([(inv.amount_total - inv.amount_residual) for inv in posted_invoices])"/>
+                    <t t-set="due_amount" t-value="max(o.amount_total - paid_amount, 0.0)"/>
+                    <div class="page">
+                        <div t-att-class="'rack-copy' if split_copies else 'rack-copy rack-half'">
+                            <t t-call="ribbon_medal.rm_scan_block">
+                                <t t-set="order" t-value="o"/>
+                                <t t-set="production_header" t-value="True"/>
+                                <t t-call="ribbon_medal.rm_rack_copy_heading">
+                                    <t t-set="customer_copy" t-value="True"/>
+                                </t>
+                            </t>
+                            <table>
+                                <thead><tr><th>Ribbon / Medal Combination</th><th style="width:12%">Qty</th><th style="width:20%">Line Total (<span t-out="o.currency_id.name"/>)</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="rack_lines" t-as="line">
+                                        <td>
+                                            <span t-field="line.name" t-if="line.rack_type == 'ribbon'"/>
+                                            <span t-esc="line.name" t-if="line.rack_type != 'ribbon'"/>
+                                            <br/>
+                                            <div t-if="extras[line_index][0]"><strong>Backing: </strong><span t-esc="extras[line_index][0]"/></div>
+                                            <div t-if="extras[line_index][1]"><strong>Fastening: </strong><span t-esc="extras[line_index][1]"/></div>
+                                            <div t-if="line.rm_instructions"><strong>Special Instructions: </strong><span t-field="line.rm_instructions"/></div><small><strong>Deposited medals:</strong> <span t-esc="extras[line_index][2]"/></small>
+                                        </td>
+                                        <td class="text-center"><span t-field="line.product_uom_qty"/></td>
+                                        <td class="rm-money"><span t-field="line.price_subtotal" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table>
+                                <tbody class="rm-totals">
+                                    <tr><td><strong>Order Total (<span t-out="o.currency_id.name"/>)</strong></td><td class="rm-money"><span t-field="o.amount_total" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td></tr>
+                                    <tr><td><strong>Paid (<span t-out="o.currency_id.name"/>)</strong></td><td class="rm-money"><span t-esc="paid_amount" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td></tr>
+                                    <tr><td><strong>Due (<span t-out="o.currency_id.name"/>)</strong></td><td class="rm-money"><span t-esc="due_amount" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td></tr>
+                                </tbody>
+                            </table>
+                            <div class="meta" style="margin-top:5mm"><strong>Customer signature:</strong> ______________________________</div>
+                        </div>
+                        <div t-if="not split_copies" class="cut-line">CUT HERE — CUSTOMER / PRODUCTION</div>
+                        <div t-att-class="'rack-copy rack-new-page' if split_copies else 'rack-copy rm-compact-production'">
+                            <t t-call="ribbon_medal.rm_scan_block">
+                                <t t-set="order" t-value="o"/>
+                                <t t-set="production_header" t-value="True"/>
+                                <t t-call="ribbon_medal.rm_rack_copy_heading">
+                                    <t t-set="customer_copy" t-value="False"/>
+                                </t>
+                            </t>
+                            <table class="rack-production">
+                                <thead><tr><th>SL</th><th colspan="2">Rack / Ribbon / Medal Combination &amp; Deposits</th><th>Qty</th><th>Rate</th><th>Price</th></tr></thead>
+                                <tbody t-foreach="rack_lines" t-as="line">
+                                    <t t-set="components" t-value="details[line_index]"/>
+                                    <t t-set="medal_stock" t-value="line._rm_medal_rack_stock_info()"/>
+                                    <t t-set="span" t-value="2 + len(components) + (1 if medal_stock else 0)"/>
+                                    <tr>
+                                        <td t-att-rowspan="span" class="rack-number"><span t-out="line_index + 1"/></td>
+                                        <td colspan="2">
+                                            <span t-out="' '.join((line.name or '').splitlines())"/>
+                                            <div t-if="extras[line_index][0]"><strong>Backing: </strong><span t-out="extras[line_index][0]"/></div>
+                                            <div t-if="extras[line_index][1]"><strong>Fastening: </strong><span t-out="extras[line_index][1]"/></div>
+                                            <div t-if="line.rm_instructions"><strong>Special Instructions: </strong><span t-field="line.rm_instructions"/></div>
+                                        </td>
+                                        <td t-att-rowspan="span" class="rack-number"><span t-field="line.product_uom_qty"/></td>
+                                        <td t-att-rowspan="span" class="rack-number"><span t-field="line.price_unit" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td>
+                                        <td t-att-rowspan="span" class="rack-number"><span t-field="line.price_subtotal" t-options="{'widget':'float', 'precision':o.currency_id.decimal_places}"/></td>
+                                    </tr>
+                                    <tr><td colspan="2">Deposited medals: <span t-out="extras[line_index][2]"/></td></tr>
+                                    <tr t-foreach="components" t-as="component" class="rm-component">
+                                        <td class="rm-row-label" t-out="component[0]"/>
+                                        <td t-att-class="'rm-award-names' + (' rm-no-top' if not component_first else '') + (' rm-no-bottom' if not component_last else '')">
+                                            <span t-if="line.rack_type in ('tunic_medal', 'meskit_medal')" class="rm-medals" t-out="' · '.join(component[1])"/>
+                                            <span t-else="" t-out="' · '.join(component[1])"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="medal_stock"><td colspan="2">
+                                        <strong>Medal Part Stock</strong> <span t-out="medal_stock['part_stock']"/>
+                                        · <strong>Medal Rack Stock</strong> <span t-out="medal_stock['rack_stock']"/>
+                                    </td></tr>
+                                </tbody>
+                                <tbody class="rm-totals">
+                                    <tr><td rowspan="2"/><th colspan="2" rowspan="2">Order Total (<span t-out="o.currency_id.name"/>)</th><th>Total</th><th>Paid</th><th>Due</th></tr>
+                                    <tr class="text-end">
+                                        <td><span t-field="o.amount_total" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td>
+                                        <td><span t-out="paid_amount" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td>
+                                        <td><span t-out="due_amount" t-options="{'widget':'float','precision':o.currency_id.decimal_places}"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -94,6 +94,7 @@ export class MedalRackField extends Component {
             batchRules,
             excludedDecorationIds: this._ledgerState.excludedDecorationIds,
             serviceConfirmationDate: getServiceConfirmationDate(this.props.record),
+            retirementDate: this.props.record.data.retirement_date?.toISODate?.(),
         });
     }
 
@@ -149,17 +150,6 @@ export class MedalRackField extends Component {
             return false;
         }
         return `/web/image/rm.prb/${cell.award_id}/medal_image`;
-    }
-
-    getDeviceImageUrl(cell) {
-        // Same device/attachment badge concept as the ribbon rack (e.g.
-        // a repeat-award numeral or clasp worn on the medal's own
-        // suspension ribbon) - sourced from this acquisition's
-        // attachment_id.
-        if (!cell || !cell.attachment_id) {
-            return false;
-        }
-        return `/web/image/rm.attachment/${cell.attachment_id}/image`;
     }
 }
 
