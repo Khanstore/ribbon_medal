@@ -37,6 +37,22 @@ class ProfileOffline(TestCase):
         self.assertIsNotNone(body.find(".//button[@class='rmp_compare']"))
         self.assertIsNotNone(body.find(".//button[@class='rmp_art']"))
 
+    def test_personal_details_and_notes_reuse_existing_fields(self):
+        doc = ET.parse(ROOT / 'views/res_partner_dashboard_views.xml')
+        overview = doc.find(".//page[@name='overview']")
+        details = overview.find(".//group[@string='Personal details']")
+        self.assertEqual(details.find("field[@name='name_eng']").get('string'), 'Nameplate (English)')
+        self.assertEqual(details.find("field[@name='name_bng']").get('string'), 'Nameplate (Bengali)')
+        for name in ('rm_cap_size', 'rm_belt_size'):
+            self.assertEqual(details.find(f"field[@name='{name}']").get('groups'), 'ribbon_medal.group_rm_sales')
+            self.assertEqual(len(overview.findall(f".//field[@name='{name}']")), 1)
+        for name in ('birth_date', 'rm_blood_group', 'phone', 'email'):
+            self.assertIsNotNone(details.find(f"field[@name='{name}']"))
+        notes = doc.find(".//page[@name='notes']")
+        for name in ('rm_note', 'comment'):
+            self.assertIsNotNone(overview.find(f".//field[@name='{name}']"))
+            self.assertIsNotNone(notes.find(f".//field[@name='{name}']"))
+
     def test_combined_draft_only(self):
         quote = method(MODEL, 'action_rm_profile_quote')
         sale = Mock()

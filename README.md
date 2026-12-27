@@ -1,4 +1,8 @@
-# Ribbon Medal · Odoo 18 · 18.0.2.8.0
+# Ribbon Medal · Odoo 18 · 18.0.2.8.1
+## Personnel Overview ও Access Sync
+
+Overview → Personal Details-এ Nameplate (English), Nameplate (Bengali), Cap Size এবং Belt Size পাওয়া যাবে। একই Overview-তে Internal Notes ও Notes from Access রয়েছে; Notes ট্যাবও আগের মতো আছে। Rack Sales অনুমতি থাকলে Cap ও Belt আপডেট করা যায়। Access-এর তথ্য সরাসরি সংশ্লিষ্ট ফিল্ডে পাঠাতে Ribbon Access Sync 18.0.1.1.5 ব্যবহার করুন। [ব্যবহার নির্দেশিকা](docs/USER_MANUAL.md)।
+
 ## সম্মিলিত উৎপাদন ও আংশিক ডেলিভারি
 
 [Rack Operations-এর নতুন ব্যবহারবিধি](docs/PRODUCTION_100_BN.md) — একাধিক confirmed order গ্রুপ করা, Make Now, Finished Rack MOs, স্বয়ংক্রিয় supporting MO, delivery backorder ও packaging। [Developer Manual](docs/DEVELOPER_MANUAL.md)।

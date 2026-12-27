@@ -1,3 +1,7 @@
+# 18.0.2.8.1 · Personnel measurements and Access notes
+
+Personnel → Overview now labels the existing English and Bengali nameplate fields clearly, moves cap and belt sizes into Personal Details, and displays Internal Notes and Notes from Access. The Notes tab, existing field permissions, and Rack estimates default are retained. Pair with Ribbon Access Sync 18.0.1.1.5 to fill the measurement fields from Access. No new database fields or migration are needed.
+
 # 18.0.2.8.0 · Combined production and partial delivery
 
 Warehouse-scoped combined planning for confirmed individual and bulk orders, exact recipe groups, earliest delivery priority, smaller runs and optional extra stock. Finished-rack-only operations menu, retained supporting work, automatic dependency-first completion and shortage review. Shared MO links, separate recipient allocations, native partial delivery/backorders and handover history. Combined packing labels, two comparison controls and compact rack report spacing. See docs/PRODUCTION_100_BN.md and docs/DEVELOPER_MANUAL.md.

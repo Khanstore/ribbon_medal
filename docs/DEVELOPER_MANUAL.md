@@ -1,6 +1,15 @@
-# Developer manual — Ribbon Medal 18.0.2.8.0
+# Developer manual — Ribbon Medal 18.0.2.8.1
 
-The historical developer manual is in archive/DEVELOPER_MANUAL.md. This section records the current production cycle changes.
+## Personnel Overview (18.0.2.8.1)
+
+- views/res_partner_dashboard_views.xml: the overview page inside view_rm_profile reuses name_eng and name_bng with nameplate-specific view labels; rm_cap_size and rm_belt_size move from Preferences to Personal Details. Both keep the previously applied Rack Sales view restriction. rm_note and comment are exposed on Overview and the existing Notes page; one field each in storage.
+- models/res_partner.py and models/res_partner_dashboard.py: the field declarations remain unchanged, with no new SQL columns, constraints, compute work or data conversion.
+- Companion ribbon_access_sync 18.0.1.1.5 uses personnel_text_values in policy.py from the existing _access_one method. _describe includes both sizes in the normal preview snapshot. The legacy VBA payload already sends the four values; its wire format is unchanged. Reimport to populate existing records. No contact-matching or acquisition behavior changes.
+- tests/test_personnel_dashboard_standalone.py verifies the view locations, labels, access groups, retention of existing tabs and shared notes. Offline tests do not validate the full Odoo UI. On Odoo 18, verify a Rack Sales user and a basic personnel user, edit/save the fields in Overview, and confirm changes in Notes. Test companion browser preview, applying, repeat export and preservation of saved values when incoming measurements are blank.
+
+## 18.0.2.8.0 production cycle
+
+The historical developer manual is in archive/DEVELOPER_MANUAL.md. The following section records the production cycle changes from 18.0.2.8.0.
 
 ## Source map
 - models/sale_order_workflow.py: per-order fulfillment, combined-planner entry and delivery creation.

@@ -61,10 +61,12 @@
                   <field name="retirement_date"/>
                 </group>
                 <group string="Personal details">
-                  <field name="name_eng"/>
-                  <field name="name_bng"/>
+                  <field name="name_eng" string="Nameplate (English)"/>
+                  <field name="name_bng" string="Nameplate (Bengali)"/>
                   <field name="birth_date"/>
                   <field name="rm_blood_group" string="Blood group"/>
+                  <field name="rm_cap_size" string="Cap Size" groups="ribbon_medal.group_rm_sales" placeholder="e.g. 56 cm"/>
+                  <field name="rm_belt_size" string="Belt Size" groups="ribbon_medal.group_rm_sales" placeholder="e.g. 34 in"/>
                   <field name="phone" widget="phone"/>
                   <field name="email" widget="email"/>
                 </group>
@@ -74,8 +76,6 @@
                   <field name="rm_pin_preference" placeholder="Auto from history"/>
                   <field name="rm_history_note" readonly="1"/>
                   <field name="rm_delivery_preference"/>
-                  <field name="rm_cap_size"/>
-                  <field name="rm_belt_size"/>
                 </group>
                 <group string="Address">
                   <field name="street"/>
@@ -83,6 +83,14 @@
                   <field name="city"/>
                   <field name="zip"/>
                   <field name="country_id"/>
+                </group>
+              </group>
+              <group>
+                <group string="Internal Notes" col="1">
+                  <field name="comment" nolabel="1" widget="html"/>
+                </group>
+                <group string="Notes from Access" col="1">
+                  <field name="rm_note" nolabel="1" placeholder="Imported order history and other information"/>
                 </group>
               </group>
             </page>

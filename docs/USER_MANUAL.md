@@ -1,3 +1,13 @@
+# 18.0.2.8.1 — Personnel nameplates, measurements and notes
+
+1. Open **Personnel**, choose an individual and select **Overview**. The first tab remains Rack estimates.
+2. In Personal Details, enter the exact Nameplate (English) and Nameplate (Bengali) spellings separately from the contact name. Cap Size and Belt Size are text fields, so enter actual units or size notation, e.g. 56 cm, M or 34 1/2 in. The existing Rack Sales permission still controls visibility of these measurement fields.
+3. Save the person. Internal Notes and Notes from Access are now accessible on Overview; the Notes tab is also retained. Both displays use the same existing records, not duplicate storage.
+4. For Access data, upgrade both modules (Ribbon Medal 18.0.2.8.1 and Ribbon Access Sync 18.0.1.1.5). If your VBA was already updated to 18.0.1.1.4, no VBA replacement is required. The ZIP also includes the current compatible BAS file.
+5. Close previously opened sync previews. Run `PreviewHolder <holder ID>` in Access. Inspect both nameplates, cap and belt sizes, and imported notes; apply only after reviewing the correct contact. Repeat for a small group before a larger export.
+6. Nonblank source values update the mapped data; blank values keep the Odoo values. Access notes retain the history block and manual text outside it. Internal Notes are not written by the sync. Existing records previously imported with sizes only in Notes can be updated by re-exporting those holders. Upgrading alone does not import data.
+7. Save/back up the database and filestore before upgrading. On a test database use `-u ribbon_medal,ribbon_access_sync --stop-after-init` if both modules are installed. Restart Odoo and refresh the browser. The sale, bulk order, production and delivery workflow remains unchanged.
+
 # 18.0.2.8.0 — New production cycle
 
 Start with [Combined Production Planner and Partial Handover (Bengali)](PRODUCTION_100_BN.md). That chapter supersedes the older delivery/production descriptions where they differ; the previous quotation, acquisition, price and bulk import rules are unchanged.

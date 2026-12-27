@@ -1,6 +1,6 @@
 {
     'name': 'Ribbon Medal - Personnel Decorations',
-    'version': '18.0.2.8.0',
+    'version': '18.0.2.8.1',
     'category': 'Human Resources',
     'summary': 'Professional personnel awards, ribbon and medal rack design, production and fulfillment',
     'description': """
