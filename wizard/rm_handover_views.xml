@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_handover_form" model="ir.ui.view">
+  <field name="name">rm.handover.form</field><field name="model">rm.handover</field>
+  <field name="arch" type="xml"><form string="Rack handover">
+    <group><field name="picking_ids" widget="many2many_tags" readonly="1"/>
+     <field name="kind" widget="radio" options="{'horizontal':True}" string="Received by"/>
+     <field name="contact_id" string="Existing contact" readonly="kind == 'self'" force_save="1"/>
+    </group>
+    <group><group string="Recipient"><field name="name" required="1"/><field name="mobile" required="kind != 'self'"/>
+     <field name="rank"/><field name="bp"/><field name="relationship"/><field name="workplace"/></group>
+     <group string="Handover"><field name="notes"/><field name="sign" widget="signature"/></group></group>
+    <separator string="Quantities to deliver"/>
+    <field name="item_ids" nolabel="1">
+        <list editable="bottom" create="0" delete="0">
+            <field name="person_id"/><field name="product_id"/>
+            <field name="ordered"/><field name="reserved"/><field name="quantity"/>
+        </list>
+    </field>
+    <div class="text-muted">Remaining sets stay on a backorder. Only the quantities handed over now are recorded on this receipt.</div>
+    <footer><button type="object" name="action_deliver" string="Confirm Handover &amp; Deliver" class="btn-primary"/>
+     <button special="cancel" string="Cancel"/></footer>
+  </form></field>
+ </record>
+</odoo>

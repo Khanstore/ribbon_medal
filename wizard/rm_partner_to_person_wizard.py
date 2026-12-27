@@ -13,11 +13,11 @@ class RmPartnerToPersonWizard(models.TransientModel):
     simpler: for each selected Contact not already Personnel (and not a
     Company), tick is_person and fill in ID Number/Rank.
     """
+
     _name = 'rm.partner.to.person.wizard'
     _description = 'Mark Contacts as Personnel'
 
-    line_ids = fields.One2many(
-        'rm.partner.to.person.wizard.line', 'wizard_id', string='Partners')
+    line_ids = fields.One2many('rm.partner.to.person.wizard.line', 'wizard_id', string='Partners')
     convertible_count = fields.Integer(compute='_compute_counts')
     skipped_count = fields.Integer(compute='_compute_counts')
 
@@ -35,12 +35,18 @@ class RmPartnerToPersonWizard(models.TransientModel):
         lines = []
         for partner in partners:
             is_company = partner.company_type == 'company'
-            lines.append((0, 0, {
-                'partner_id': partner.id,
-                'already_person': partner.is_person,
-                'is_company': is_company,
-                'skip': partner.is_person or is_company,
-            }))
+            lines.append(
+                (
+                    0,
+                    0,
+                    {
+                        'partner_id': partner.id,
+                        'already_person': partner.is_person,
+                        'is_company': is_company,
+                        'skip': partner.is_person or is_company,
+                    },
+                )
+            )
         vals['line_ids'] = lines
         return vals
 
@@ -48,16 +54,19 @@ class RmPartnerToPersonWizard(models.TransientModel):
         to_convert = self.line_ids.filtered(lambda l: not l.skip)
         already_have = to_convert.filtered('already_person')
         if already_have:
-            raise UserError(_(
-                'These are already Personnel - tick Skip for them instead: %s'
-            ) % ', '.join(already_have.mapped('partner_id.display_name')))
+            raise UserError(
+                _('These are already Personnel - tick Skip for them instead: %s')
+                % ', '.join(already_have.mapped('partner_id.display_name'))
+            )
         converted = self.env['res.partner']
         for line in to_convert:
-            line.partner_id.write({
-                'is_person': True,
-                'id_number': line.id_number or False,
-                'rank_id': line.rank_id.id if line.rank_id else False,
-            })
+            line.partner_id.write(
+                {
+                    'is_person': True,
+                    'id_number': line.id_number or False,
+                    'rank_id': line.rank_id.id if line.rank_id else False,
+                }
+            )
             converted |= line.partner_id
         if not converted:
             return {'type': 'ir.actions.act_window_close'}
@@ -81,8 +90,9 @@ class RmPartnerToPersonWizardLine(models.TransientModel):
     skip = fields.Boolean(
         default=False,
         help='Ticked automatically for partners that are already '
-             'Personnel, or are a Company rather than an individual - '
-             'untick only if you\'re sure. You can also tick this '
-             "yourself to skip any other partner in this batch.")
+        'Personnel, or are a Company rather than an individual - '
+        'untick only if you\'re sure. You can also tick this '
+        "yourself to skip any other partner in this batch.",
+    )
     id_number = fields.Char(string='ID Number')
     rank_id = fields.Many2one('rm.ranks', string='Rank')

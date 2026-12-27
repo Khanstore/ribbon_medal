@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_rate_wizard" model="ir.ui.view">
+        <field name="name">rm.point.rate.wizard.form</field>
+        <field name="model">rm.point.rate.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Only active rates shared by the source and each target will change. Inactive rates stay saved. Zero is a valid price.</p>
+                <group>
+                    <field name="rm_ribbon_enabled" invisible="1"/>
+                    <field name="rm_medal_enabled" invisible="1"/>
+                    <field name="award_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="source_id" options="{'no_create': True}"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="rm_ribbon_rate" invisible="not rm_ribbon_enabled" readonly="not rm_ribbon_enabled"/>
+                    <field name="rm_tunic_rate" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_mini_rate" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_tunic_deduction" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="rm_mini_deduction" invisible="not rm_medal_enabled" readonly="not rm_medal_enabled"/>
+                    <field name="use_defaults"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply Rates" class="btn-primary" confirm="Replace applicable rates for the selected awards?"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

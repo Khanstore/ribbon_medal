@@ -18,6 +18,7 @@ class RmRackLine(models.Model):
     trim only, never a middle removal). A trim always fully consumes
     the source unit - the trimmed-off ribbons are scrap.
     """
+
     _name = 'rm.rack.line'
     _inherit = ['rm.product.sync.mixin']
     _description = 'Rack Line (assembled row of ribbons)'
@@ -25,35 +26,53 @@ class RmRackLine(models.Model):
 
     identity_key = fields.Char(index=True, readonly=True, copy=False)
     item_ids = fields.One2many('rm.rack.line.item', 'line_id', string='Ribbons', readonly=True)
-    display_identity = fields.Char(
-        compute='_compute_display_identity', store=True, string='Ribbons')
+    display_identity = fields.Char(compute='_compute_display_identity', store=True, string='Ribbons')
     product_id = fields.Many2one(
-        'product.product', readonly=True, copy=False,
+        'product.product',
+        index=True,
+        readonly=True,
+        copy=False,
         help="This Line's own variant of the shared 'Rack Line' "
-             "product.template - see _ensure_product below.")
+        "product.template - see _ensure_product below.",
+    )
     bom_id = fields.Many2one('mrp.bom', readonly=True, copy=False)
     use_count = fields.Integer(default=0, readonly=True)
     last_used_date = fields.Datetime(readonly=True)
     unit_ids = fields.One2many('rm.rack.line.unit', 'line_id', string='Units')
     stock_count = fields.Integer(compute='_compute_stock_count', string='In Stock')
     bom_incomplete = fields.Boolean(
-        readonly=True, copy=False,
+        readonly=True,
+        copy=False,
         help='True if this Line\'s BOM could not fully auto-resolve (e.g. '
-             'a "User Picks Product" category other than RIBBON, such as '
-             'BACKING, has no way to be chosen automatically while a Line '
-             'is being created deep inside the allocation cascade). '
-             "Review and complete this Line's BOM manually.")
+        'a "User Picks Product" category other than RIBBON, such as '
+        'BACKING, has no way to be chosen automatically while a Line '
+        'is being created deep inside the allocation cascade). '
+        "Review and complete this Line's BOM manually.",
+    )
 
     _sql_constraints = [
-        ('identity_key_unique', 'unique(identity_key)',
-         'A Line with this exact ribbon sequence already exists.'),
+        (
+            'identity_key_unique',
+            'unique(identity_key)',
+            'A Line with this exact ribbon sequence already exists.',
+        ),
     ]
+
+    @api.model
+    def _find_exact_line_ids(self, rows):
+        """Preserve row order and repeated keys. A partial rack needs the fallback."""
+        keys = [self._key_for_award_ids(row.ids) for row in rows]
+        matches = self.search_fetch(
+            [('identity_key', 'in', list(dict.fromkeys(keys)))],
+            ['identity_key'],
+        )
+        by_key = {line.identity_key: line.id for line in matches}
+        return [by_key[key] for key in keys] if all(key in by_key for key in keys) else []
 
     @api.depends('item_ids.sequence', 'item_ids.award_id.name')
     def _compute_display_identity(self):
         for line in self:
-            line.display_identity = ' + '.join(
-                line.item_ids.sorted('sequence').mapped('award_id.name'))
+            line.display_identity = ' + '.join(line.item_ids.sorted('sequence').mapped('award_id.name'))
 
     def _compute_stock_count(self):
         """Compute the actual product stock quantity for this line."""
@@ -80,17 +99,19 @@ class RmRackLine(models.Model):
         line = self.search([('identity_key', '=', key)], limit=1)
         if line:
             return line
-        return self.create({
-            'identity_key': key,
-            'item_ids': [(0, 0, {'sequence': idx, 'award_id': aid})
-                         for idx, aid in enumerate(award_ids)],
-        })
+        return self.create(
+            {
+                'identity_key': key,
+                'item_ids': [(0, 0, {'sequence': idx, 'award_id': aid}) for idx, aid in enumerate(award_ids)],
+            }
+        )
 
     def _ensure_product(self):
         self.ensure_one()
         if not self.product_id:
             self.product_id = self._ensure_rm_variant(
-                'Rack Line', 'Rack Line Combination', f'Rack Line: {self.display_identity}').id
+                'Rack Line', 'Rack Line Combination', f'Rack Line: {self.display_identity}'
+            ).id
 
     def _ensure_product_and_bom(self):
         self.ensure_one()
@@ -143,16 +164,27 @@ class RmRackLine(models.Model):
                     # time. Flag for manual review rather than blocking.
                     incomplete = True
 
-        bom = self.env['mrp.bom'].create({
-            'product_tmpl_id': self.product_id.product_tmpl_id.id,
-            'product_id': self.product_id.id,
-            'product_qty': 1.0,
-            'type': 'normal',
-            'code': f'LINE-{self.identity_key}',
-            'bom_line_ids': [(0, 0, {
-                'product_id': pid, 'product_qty': qty, 'product_uom_id': uid,
-            }) for (pid, uid), qty in totals.items()],
-        })
+        bom = self.env['mrp.bom'].create(
+            {
+                'product_tmpl_id': self.product_id.product_tmpl_id.id,
+                'product_id': self.product_id.id,
+                'product_qty': 1.0,
+                'type': 'normal',
+                'code': f'LINE-{self.identity_key}',
+                'bom_line_ids': [
+                    (
+                        0,
+                        0,
+                        {
+                            'product_id': pid,
+                            'product_qty': qty,
+                            'product_uom_id': uid,
+                        },
+                    )
+                    for (pid, uid), qty in totals.items()
+                ],
+            }
+        )
         self.write({'bom_id': bom.id, 'bom_incomplete': incomplete})
         return bom
 
@@ -187,10 +219,9 @@ class RmRackLine(models.Model):
             return self.env['rm.rack.line.unit']
 
         # Get the line units that are in stock
-        return self.env['rm.rack.line.unit'].search([
-            ('line_id', '=', self.id),
-            ('state', '=', 'in_stock')
-        ], limit=int(quantity))
+        return self.env['rm.rack.line.unit'].search(
+            [('line_id', '=', self.id), ('state', '=', 'in_stock')], limit=int(quantity)
+        )
 
     def consume_stock_units(self, quantity, person_name):
         """Consume `quantity` units from stock for this line.
@@ -199,10 +230,12 @@ class RmRackLine(models.Model):
         units = self.get_stock_units(quantity)
         consumed = 0
         for unit in units:
-            unit.write({
-                'state': 'consumed',
-                'consumed_note': _('Used for %s') % person_name,
-            })
+            unit.write(
+                {
+                    'state': 'consumed',
+                    'consumed_note': _('Used for %s') % person_name,
+                }
+            )
             consumed += 1
         return consumed
 
@@ -235,27 +268,35 @@ class RmRackLine(models.Model):
         self._ensure_product_and_bom()
         product = self.product_id
         Production = self.env['mrp.production']
-        pending = Production.search([
-            ('product_id', '=', product.id),
-            ('bom_id', '=', self.bom_id.id),
-            ('state', '=', 'confirmed'),
-        ], order='id', limit=1)
+        pending = Production.search(
+            [
+                ('product_id', '=', product.id),
+                ('bom_id', '=', self.bom_id.id),
+                ('state', '=', 'confirmed'),
+            ],
+            order='id',
+            limit=1,
+        )
         if pending:
             production = pending.rm_add_quantity(1.0, extra_origin=self.display_identity)
         else:
-            production = Production.create({
-                'product_id': product.id,
-                'product_qty': 1.0,
-                'product_uom_id': self.product_id.uom_id.id,
-                'bom_id': self.bom_id.id,
-                'origin': self.display_identity,
-            })
+            production = Production.create(
+                {
+                    'product_id': product.id,
+                    'product_qty': 1.0,
+                    'product_uom_id': self.product_id.uom_id.id,
+                    'bom_id': self.bom_id.id,
+                    'origin': self.display_identity,
+                }
+            )
             production.action_confirm()
-        return self.env['rm.rack.line.unit'].create({
-            'line_id': self.id,
-            'state': 'in_stock',
-            'mrp_production_id': production.id,
-        })
+        return self.env['rm.rack.line.unit'].create(
+            {
+                'line_id': self.id,
+                'state': 'in_stock',
+                'mrp_production_id': production.id,
+            }
+        )
 
     @staticmethod
     def _contains_contiguous(sequence, needed):
@@ -263,7 +304,7 @@ class RmRackLine(models.Model):
         if m > n:
             return False
         for start in range(0, n - m + 1):
-            if sequence[start:start + m] == needed:
+            if sequence[start : start + m] == needed:
                 return True
         return False
 
@@ -279,7 +320,8 @@ class RmRackLine(models.Model):
         exact = self.search([('identity_key', '=', key)], limit=1)
         if exact:
             unit = self.env['rm.rack.line.unit'].search(
-                [('line_id', '=', exact.id), ('state', '=', 'in_stock')], limit=1, order='id')
+                [('line_id', '=', exact.id), ('state', '=', 'in_stock')], limit=1, order='id'
+            )
             if unit:
                 return exact, unit
 
@@ -303,10 +345,12 @@ class RmRackLineUnit(models.Model):
 
     line_id = fields.Many2one('rm.rack.line', required=True, ondelete='cascade')
     state = fields.Selection(
-        [('in_stock', 'In Stock'), ('consumed', 'Consumed')], default='in_stock', required=True)
+        [('in_stock', 'In Stock'), ('consumed', 'Consumed')], default='in_stock', required=True
+    )
     mrp_production_id = fields.Many2one('mrp.production', readonly=True)
     mo_state = fields.Selection(related='mrp_production_id.state', string='MO Status')
     consumed_note = fields.Char(
         readonly=True,
         help='What this unit was consumed for (e.g. used directly, or '
-             'trimmed to fulfil a shorter Line requirement).')
+        'trimmed to fulfil a shorter Line requirement).',
+    )

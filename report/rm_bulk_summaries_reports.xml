@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_bulk_points" model="ir.actions.report">
+        <field name="name">Points</field><field name="model">rm.bulk.order</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">ribbon_medal.report_bulk_points</field>
+        <field name="binding_model_id" ref="model_rm_bulk_order"/><field name="binding_type">report</field>
+        <field name="print_report_name">'Points - %s' % object.name</field>
+    </record>
+
+    <record id="action_report_bulk_rates" model="ir.actions.report">
+        <field name="name">Products and Rates</field><field name="model">rm.bulk.order</field>
+        <field name="report_type">qweb-pdf</field><field name="report_name">ribbon_medal.report_bulk_rates</field>
+        <field name="binding_model_id" ref="model_rm_bulk_order"/><field name="binding_type">report</field>
+        <field name="print_report_name">'Products and Rates - %s' % object.name</field>
+    </record>
+</odoo>

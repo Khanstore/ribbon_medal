@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_control_shortage" model="ir.ui.view">
+        <field name="name">rm.control.shortage.form</field>
+        <field name="model">rm.control.shortage</field>
+        <field name="arch" type="xml">
+            <form string="Review Material Availability" create="0" edit="0">
+                <group>
+                    <field name="order_id" options="{'no_open':True}"/>
+                    <field name="operation"/>
+                    <field name="production_ids" widget="many2many_tags"/>
+                    <field name="transfer_ids" widget="many2many_tags" invisible="operation != 'both'"/>
+                    <field name="can_force" invisible="1"/>
+                </group>
+                <separator string="Shortages before supporting orders finish"/>
+                <field name="details" nolabel="1"/>
+                <div class="alert alert-warning" role="alert">
+                    Supporting orders finish first. Forcing records full material consumption and may make stock negative.
+                    Lot and serial numbers must be entered on the manufacturing orders.
+                    <strong invisible="operation != 'both'"> Next, record the recipient. Only confirming handover validates delivery.</strong>
+                </div>
+                <footer>
+                    <button name="action_retry" string="Check Availability &amp; Retry" type="object" class="btn-primary"/>
+                    <button name="action_force" string="Force Availability &amp; Complete" type="object" class="btn-danger" invisible="not can_force or operation != 'finish'" confirm="Record full consumption despite shortages and complete production? This can make stock negative."/>
+                    <button name="action_force" string="Force Availability &amp; Confirm Delivery" type="object" class="btn-danger" invisible="not can_force or operation != 'both'" confirm="Record full consumption despite shortages, complete production and open the handover form? This can make stock negative."/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

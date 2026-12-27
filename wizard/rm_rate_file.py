@@ -1,47 +1,11 @@
 import csv
 from base64 import b64decode, b64encode
-from io import StringIO
-from math import isfinite
-from pathlib import Path
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
-from ..models.rm_point_rates import RATE_FIELDS, check_manager, eligible_values
 
-TEMPLATE = Path(__file__).resolve().parents[1] / 'data' / 'point_rates.csv'
-HEADERS = ('External ID', 'Award', 'Ribbon', 'Tunic', 'Mini', 'Tunic deduction', 'Mini deduction')
-
-
-def parse_rates(raw):
-    if len(raw) > 2_000_000:
-        raise ValueError('CSV exceeds 2 MB')
-    text = raw.decode('utf-8-sig')
-    sep = ';' if text.partition('\n')[0].count(';') > 0 else ','
-    reader = csv.reader(StringIO(text, newline=''), delimiter=sep, strict=True)
-    if tuple(next(reader, ())) != HEADERS:
-        raise ValueError('Keep the original seven CSV column headings and order.')
-    result = {}
-    for line, row in enumerate(reader, 2):
-        if not any(cell.strip() for cell in row):
-            continue
-        if len(row) != len(HEADERS):
-            raise ValueError('Line %s needs seven columns.' % line)
-        key = row[0].strip()
-        if not key.startswith('ribbon_medal.ribbon_medal_prb_') or key in result:
-            raise ValueError('Missing, invalid or repeated External ID on line %s.' % line)
-        values = {}
-        for field, cell in zip(RATE_FIELDS, row[2:]):
-            if not cell.strip():
-                continue
-            try:
-                value = float(cell.strip())
-                if not isfinite(value) or value < 0:
-                    raise ValueError()
-            except ValueError:
-                raise ValueError('Invalid amount on line %s. Use a nonnegative number without currency symbols.' % line)
-            values[field] = value
-        result[key] = values
-    return result
+from ..tools.point_rates import RATE_FIELDS, check_manager, eligible_values
+from ..tools.rate_file import HEADERS, TEMPLATE, parse_rates
 
 
 class RateFile(models.TransientModel):
@@ -50,7 +14,9 @@ class RateFile(models.TransientModel):
 
     company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
     template_name = fields.Char(default='point_rates.csv')
-    template = fields.Binary(string='CSV template', attachment=False, default=lambda self: b64encode(TEMPLATE.read_bytes()))
+    template = fields.Binary(
+        string='CSV template', attachment=False, default=lambda self: b64encode(TEMPLATE.read_bytes())
+    )
     filename = fields.Char()
     upload = fields.Binary(string='Edited CSV', attachment=False)
     preview = fields.Text()
@@ -93,8 +59,14 @@ class RateFile(models.TransientModel):
     def action_preview(self):
         updates, preview = self._changes()
         self.write({'preview': preview, 'has_changes': bool(updates)})
-        return dict(type='ir.actions.act_window', name=_('Review Point Rates'), res_model=self._name,
-                    res_id=self.id, target='new', views=[(False, 'form')])
+        return dict(
+            type='ir.actions.act_window',
+            name=_('Review Point Rates'),
+            res_model=self._name,
+            res_id=self.id,
+            target='new',
+            views=[(False, 'form')],
+        )
 
     def action_apply(self):
         updates, preview = self._changes()

@@ -8,13 +8,16 @@ class RmComponentCategory(models.Model):
     of one specific fixed product - the actual product is then either
     fixed on the template rule (default_product_id) or picked by the
     user at BOM-generation time (see rm.set.template.component)."""
+
     _name = 'rm.component.category'
     _description = 'Component Category'
     _order = 'code'
 
     code = fields.Char(
-        required=True, string='Category Code',
-        help='e.g. RIBBON, GUM, BACKING, FASTENER, PACKAGING, ATTACHMENT')
+        required=True,
+        string='Category Code',
+        help='e.g. RIBBON, GUM, BACKING, FASTENER, PACKAGING, ATTACHMENT',
+    )
     name = fields.Char(required=True, string='Display Name')
 
     _sql_constraints = [

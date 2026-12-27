@@ -1,3 +1,7 @@
+# 18.0.2.8.0 — New production cycle
+
+Start with [Combined Production Planner and Partial Handover (Bengali)](PRODUCTION_100_BN.md). That chapter supersedes the older delivery/production descriptions where they differ; the previous quotation, acquisition, price and bulk import rules are unchanged.
+
 # 18.0.2.7.83 · Rack printing
 
 Both copies share the QR and barcode layout. Award row dividers, currency labels, medal order and page breaks have been updated. See RELEASE_83.md for the upgrade and print checklist.

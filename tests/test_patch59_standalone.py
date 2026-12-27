@@ -38,7 +38,7 @@ class TestPatch59(unittest.TestCase):
     def test_no_global_window_barrier(self):
         source = (ROOT/'models/rm_acquisition.py').read_text()
         self.assertNotIn('row_number() OVER', source)
-        self.assertEqual(source.count('AS ledger_id,'), 4)
+        self.assertEqual(source.count('AS ledger_id,'), 3)
         self.assertIn('src.ledger_id AS id', source)
 
 if __name__ == '__main__':

@@ -1,0 +1,17 @@
+<templates xml:space="preserve">
+    <t t-name="ribbon_medal.ReviewPalette">
+        <table class="table table-sm align-middle" style="max-width:34rem">
+            <thead><tr><th>Preview</th><th>Background</th><th>Text</th></tr></thead>
+            <tbody>
+                <tr t-foreach="Object.keys(colors)" t-as="score" t-key="score">
+                    <td><span class="d-inline-block rounded p-2 fw-bold" t-att-style="'background-color:'+colors[score][0]+';color:'+colors[score][1]"><t t-esc="score"/>/10</span></td>
+                    <td t-foreach="[0, 1]" t-as="idx" t-key="idx">
+                        <input type="color" class="form-control form-control-color" t-att-disabled="props.readonly"
+                               t-att-aria-label="score + (idx ? ' text' : ' background')"
+                               t-att-value="colors[score][idx]" t-on-change="(ev) => this.update(score, idx, ev)"/>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </t>
+</templates>

@@ -24,14 +24,16 @@ class RmPersonSearchWizard(models.TransientModel):
     confirmed rack line, so staff get a
     chance to review price/details first.
     """
+
     _name = 'rm.person.search.wizard'
     _description = 'Find or Create Person - Ribbon Rack Order'
 
     deep_search = fields.Boolean(
         string='Deep Search',
         help='Off: one simple search box, checked against every field. '
-             'On: search each field (Name/ID/Phone/Mobile/Email/Rank/'
-             'Unit) independently.')
+        'On: search each field (Name/ID/Phone/Mobile/Email/Rank/'
+        'Unit) independently.',
+    )
     search_term = fields.Char(string='Search')
     search_name = fields.Char(string='Search by Name')
     search_id_number = fields.Char(string='Search by ID Number')
@@ -40,18 +42,28 @@ class RmPersonSearchWizard(models.TransientModel):
     search_email = fields.Char(string='Search by Email')
     search_rank_id = fields.Many2one('rm.ranks', string='Search by Rank')
     search_unit_id = fields.Many2one('rm.unit', string='Search by Unit')
-    result_person_ids = fields.Many2many(
-        'res.partner', string='Matches', compute='_compute_results')
+    result_person_ids = fields.Many2many('res.partner', string='Matches', compute='_compute_results')
     person_id = fields.Many2one(
-        'res.partner', string='Selected Person', domain=[('is_person', '=', True)],
+        'res.partner',
+        string='Selected Person',
+        domain=[('is_person', '=', True)],
         help='Pick the matching person from the results above, or type '
-             'a name/ID/phone/mobile/email directly into this field to '
-             'search - or leave blank and use "No Match - Create New '
-             'Person" instead.')
+        'a name/ID/phone/mobile/email directly into this field to '
+        'search - or leave blank and use "No Match - Create New '
+        'Person" instead.',
+    )
 
-    @api.depends('deep_search', 'search_term', 'search_name', 'search_id_number',
-                 'search_phone', 'search_mobile', 'search_email',
-                 'search_rank_id', 'search_unit_id')
+    @api.depends(
+        'deep_search',
+        'search_term',
+        'search_name',
+        'search_id_number',
+        'search_phone',
+        'search_mobile',
+        'search_email',
+        'search_rank_id',
+        'search_unit_id',
+    )
     def _compute_results(self):
         Person = self.env['res.partner']
         for wizard in self:
@@ -73,22 +85,27 @@ class RmPersonSearchWizard(models.TransientModel):
                     clauses.append(('current_workplace', '=', wizard.search_unit_id.id))
             else:
                 term = wizard.search_term
-                clauses = [
-                    ('name', 'ilike', term),
-                    ('id_number', 'ilike', term),
-                    ('phone', 'ilike', term),
-                    ('mobile', 'ilike', term),
-                    ('email', 'ilike', term),
-                    ('rank_id.name', 'ilike', term),
-                    ('current_workplace.name', 'ilike', term),
-                ] if term else []
+                clauses = (
+                    [
+                        ('name', 'ilike', term),
+                        ('id_number', 'ilike', term),
+                        ('rm_phone_mobile_search', 'ilike', term),
+                        ('email', 'ilike', term),
+                        ('rank_id.name', 'ilike', term),
+                        ('current_workplace.name', 'ilike', term),
+                    ]
+                    if term
+                    else []
+                )
             if not clauses:
                 wizard.result_person_ids = Person
                 continue
-            domain = expression.AND([
-                [('is_person', '=', True)],
-                expression.OR([[c] for c in clauses]),
-            ])
+            domain = expression.AND(
+                [
+                    [('is_person', '=', True)],
+                    expression.OR([[c] for c in clauses]),
+                ]
+            )
             wizard.result_person_ids = Person.search(domain, limit=20)
 
     def action_create_new_person(self):
@@ -113,21 +130,30 @@ class RmPersonSearchWizard(models.TransientModel):
             raise UserError(_('Select a person first (or create a new one).'))
         variant = self.person_id._resolve_rack_variant('ribbon')
         if not variant:
-            raise UserError(_(
-                '%s has no acquisitions on the Acquisition Ledger yet to build '
-                'a Ribbon Rack for.') % self.person_id.display_name)
-        order = self.env['sale.order'].create({
-            'partner_id': self.person_id.id,
-            'person_id': self.person_id.id,
-            'order_line': [(0, 0, {
-                'product_id': variant.id,
-                'rack_type': 'ribbon',
-                'product_uom_qty': 1,
-                'price_unit': self.person_id.rack_total_price,
+            raise UserError(
+                _('%s has no acquisitions on the Acquisition Ledger yet to build a Ribbon Rack for.')
+                % self.person_id.display_name
+            )
+        order = self.env['sale.order'].create(
+            {
+                'partner_id': self.person_id.id,
                 'person_id': self.person_id.id,
-                'name': _('%s\n(For: %s)') % (variant.name, self.person_id.rm_rack_label()),
-            })],
-        })
+                'order_line': [
+                    (
+                        0,
+                        0,
+                        {
+                            'product_id': variant.id,
+                            'rack_type': 'ribbon',
+                            'product_uom_qty': 1,
+                            'price_unit': self.person_id.rack_total_price,
+                            'person_id': self.person_id.id,
+                            'name': _('%s\n(For: %s)') % (variant.name, self.person_id.rm_rack_label()),
+                        },
+                    )
+                ],
+            }
+        )
         return {
             'type': 'ir.actions.act_window',
             'name': _('Sale Order'),

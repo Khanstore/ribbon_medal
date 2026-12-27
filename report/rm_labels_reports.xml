@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_rm_labels" model="ir.actions.report">
+        <field name="name">Rack Packaging Labels</field>
+        <field name="model">sale.order</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">ribbon_medal.report_rm_labels</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+</odoo>

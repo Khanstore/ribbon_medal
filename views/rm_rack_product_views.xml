@@ -7,10 +7,11 @@
             <list string="Rack Products">
                 <field name="name"/>
                 <field name="display_identity"/>
-                <field name="stock_count"/>
-                <field name="available_stock_count"/>
+                <field name="stock_count" string="Base On Hand"/>
+                <field name="available_stock_count" string="Base Available"/>
                 <field name="use_count"/>
                 <field name="last_used_date"/>
+                <button type="object" name="action_rm_fit_stock" string="Fastening Stock" icon="fa-exchange" groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_production"/>
             </list>
         </field>
     </record>
@@ -20,6 +21,7 @@
         <field name="model">rm.rack.product</field>
         <field name="arch" type="xml">
             <form string="Rack Product">
+                <header><button type="object" name="action_manufacture_stock" string="Manufacture for Stock" groups="ribbon_medal.group_rm_production" class="btn-primary" invisible="not id"/><button type="object" name="action_rm_fit_stock" string="Fastening Stock" icon="fa-exchange" groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_production"/></header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Alias"/>
@@ -34,8 +36,8 @@
                             <field name="bom_id" readonly="1"/>
                         </group>
                         <group>
-                            <field name="stock_count" readonly="1"/>
-                            <field name="available_stock_count" readonly="1"/>
+                            <field name="stock_count" string="Base On Hand" readonly="1"/>
+                            <field name="available_stock_count" string="Base Available" readonly="1"/>
                             <field name="use_count" readonly="1"/>
                             <field name="last_used_date" readonly="1"/>
                         </group>
@@ -58,12 +60,8 @@
                                     <field name="delivery_date"/>
                                     <field name="mrp_production_id"/>
                                     <field name="mo_state"/>
-                                    <button name="action_deliver" type="object"
-                                            string="Mark as Delivered" class="btn-primary"
-                                            invisible="state != 'in_stock'"/>
-                                    <button name="action_release_reservation" type="object"
-                                            string="Release Reservation" class="btn-secondary"
-                                            invisible="state != 'in_stock' or not reserved_person_id"/>
+                                    <button name="action_deliver" type="object" string="Mark as Delivered" class="btn-primary" invisible="state != 'in_stock'"/>
+                                    <button name="action_release_reservation" type="object" string="Release Reservation" class="btn-secondary" invisible="state != 'in_stock' or not reserved_person_id"/>
                                 </list>
                             </field>
                         </page>
@@ -81,38 +79,6 @@
             <p class="o_view_nocontent_smiling_face">
                 Rack Products appear here automatically as new full-rack
                 combinations get built
-            </p>
-        </field>
-    </record>
-
-    <!-- Pending Deliveries: every reserved-but-not-yet-delivered Rack
-         unit, across all Rack Products, in one place. -->
-    <record id="view_rm_rack_unit_pending_list" model="ir.ui.view">
-        <field name="name">rm.rack.unit.pending.list</field>
-        <field name="model">rm.rack.unit</field>
-        <field name="arch" type="xml">
-            <list string="Pending Deliveries" create="false">
-                <field name="rack_id"/>
-                <field name="reserved_person_id"/>
-                <field name="mrp_production_id"/>
-                <field name="mo_state"/>
-                <button name="action_deliver" type="object"
-                        string="Mark as Delivered" class="btn-primary"/>
-                <button name="action_release_reservation" type="object"
-                        string="Release Reservation" class="btn-secondary"/>
-            </list>
-        </field>
-    </record>
-
-    <record id="action_rm_rack_unit_pending" model="ir.actions.act_window">
-        <field name="name">Pending Deliveries</field>
-        <field name="res_model">rm.rack.unit</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('state', '=', 'in_stock'), ('reserved_person_id', '!=', False)]</field>
-        <field name="view_id" ref="view_rm_rack_unit_pending_list"/>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Nothing waiting on delivery right now
             </p>
         </field>
     </record>

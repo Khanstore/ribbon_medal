@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_dispatch_confirm" model="ir.ui.view">
+        <field name="name">rm.dispatch.confirm.form</field>
+        <field name="model">rm.dispatch.confirm</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Confirm that production is physically complete. Completing and delivering also records the handover of every rack on this transfer.</p>
+                <group><field name="picking_id"/><field name="production_ids" widget="many2many_tags"/></group>
+                <footer>
+                    <button name="action_both" type="object" string="Complete Manufacturing &amp; Deliver" class="btn-primary"/>
+                    <button name="action_finish" type="object" string="Complete Manufacturing Only" class="btn-secondary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

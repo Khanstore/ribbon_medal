@@ -19,9 +19,7 @@
             <form string="Attachment">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_device_product" type="object"
-                                class="oe_stat_button" icon="fa-tag"
-                                invisible="not device_product_tmpl_id">
+                        <button name="action_view_device_product" type="object" class="oe_stat_button" icon="fa-tag" invisible="not device_product_tmpl_id">
                             <div class="o_form_field o_stat_info">
                                 <span class="o_stat_text">Device Product</span>
                             </div>

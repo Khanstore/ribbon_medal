@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_rm_control" model="ir.actions.client">
+        <field name="name">Order Control Centre</field>
+        <field name="tag">ribbon_medal.control</field>
+    </record>
+
+    <record id="view_rm_control_sale" model="ir.ui.view">
+        <field name="name">sale.order.rack.control</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_rm_control" string="Order Control Centre" type="object" icon="fa-barcode" invisible="not has_rack_lines or not id" groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_production,ribbon_medal.group_rm_delivery"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

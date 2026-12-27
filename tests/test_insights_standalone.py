@@ -1,7 +1,7 @@
 import unittest,runpy
 from pathlib import Path
 
-lib=runpy.run_path(str(Path(__file__).resolve().parents[1]/'wizard/planning.py'))
+lib=runpy.run_path(str(Path(__file__).resolve().parents[1]/'tools/planning.py'))
 
 class TestPlan(unittest.TestCase):
     def test_intent(self):

@@ -61,10 +61,10 @@ export function many2oneId(value) {
  *
  * @param {Object} params
  * @param {Array} params.personalRows - raw .data of each
- *   personal_award_ledger_ids record (award_id, award_year,
+ *   personal_award_ledger_ids record (prb_id, award_year,
  *   attachment_id, active, add_to_big_medal, add_to_mini_medal).
- * @param {Array} params.missionRows - same shape, keyed by mission_id
- *   instead of award_id.
+ * @param {Array} params.missionRows - same shape, keyed by prb_id
+
  * @param {Object} params.prbAttrs - {prbId: {...display attrs...}},
  *   from get_rack_widget_context.
  * @param {Array} params.seniorityRules - from get_rack_widget_context.
@@ -92,11 +92,11 @@ export function computeMergedLedger({
     const pushDirectRows = (sourceRows, awardField, source) => {
         for (const row of sourceRows || []) {
             if (row.active === false) {
-                continue; // WHERE pa.active IS TRUE / mp.active IS TRUE
+                continue; // WHERE pa.active IS TRUE
             }
             const awardId = many2oneId(row[awardField]);
             if (!awardId) {
-                continue; // WHERE pa.award_id IS NOT NULL / mp.mission_id IS NOT NULL
+                continue; // WHERE pa.prb_id IS NOT NULL
             }
             const attrs = prbAttrs[awardId];
             if (!attrs || isExcluded(attrs)) {
@@ -108,6 +108,7 @@ export function computeMergedLedger({
                 note: row.note || false,
                 attachment_id: many2oneId(row.attachment_id) || attrs.default_attachment_id || false,
                 // COALESCE(..., TRUE): an unset/false value still defaults to TRUE.
+                add_to_ribbon: row.add_to_ribbon !== false,
                 add_to_big_medal: row.add_to_big_medal !== false,
                 add_to_mini_medal: row.add_to_mini_medal !== false,
                 ...attrs,
@@ -115,8 +116,8 @@ export function computeMergedLedger({
             });
         }
     };
-    pushDirectRows(personalRows, "award_id", "personal");
-    pushDirectRows(missionRows, "mission_id", "mission");
+    pushDirectRows(personalRows, "prb_id", "personal");
+    pushDirectRows(missionRows, "prb_id", "mission");
 
     const years = fullYearsSince(serviceConfirmationDate, retirementDate);
     if (years !== null) {
@@ -196,25 +197,27 @@ export function useRackLedgerContext(getPersonId, getForceId, getPrbIds) {
 /** Shared fieldDependencies declaration - see ribbon_rack.js / medal_rack.js. */
 export const RACK_LEDGER_FIELD_DEPENDENCIES = [
     {
-        name: "personal_award_ledger_ids", type: "one2many", relation: "rm.personal.awards",
+        name: "personal_award_ledger_ids", type: "one2many", relation: "rm.personal.acquisition",
         fields: [
-            { name: "award_id", type: "many2one", relation: "rm.prb" },
+            { name: "prb_id", type: "many2one", relation: "rm.prb" },
             { name: "award_year", type: "integer" },
             { name: "note", type: "char" },
             { name: "attachment_id", type: "many2one", relation: "rm.attachment" },
             { name: "active", type: "boolean" },
+            { name: "add_to_ribbon", type: "boolean" },
             { name: "add_to_big_medal", type: "boolean" },
             { name: "add_to_mini_medal", type: "boolean" },
         ],
     },
     {
-        name: "mission_ledger_ids", type: "one2many", relation: "rm.mission.posting",
+        name: "mission_ledger_ids", type: "one2many", relation: "rm.personal.acquisition",
         fields: [
-            { name: "mission_id", type: "many2one", relation: "rm.prb" },
+            { name: "prb_id", type: "many2one", relation: "rm.prb" },
             { name: "award_year", type: "integer" },
             { name: "note", type: "char" },
             { name: "attachment_id", type: "many2one", relation: "rm.attachment" },
             { name: "active", type: "boolean" },
+            { name: "add_to_ribbon", type: "boolean" },
             { name: "add_to_big_medal", type: "boolean" },
             { name: "add_to_mini_medal", type: "boolean" },
         ],
@@ -239,13 +242,13 @@ export function getServiceConfirmationDate(record) {
 export function getReferencedPrbIds(personalRows, missionRows) {
     const ids = new Set();
     for (const row of personalRows) {
-        const id = many2oneId(row.award_id);
+        const id = many2oneId(row.prb_id);
         if (id) {
             ids.add(id);
         }
     }
     for (const row of missionRows) {
-        const id = many2oneId(row.mission_id);
+        const id = many2oneId(row.prb_id);
         if (id) {
             ids.add(id);
         }

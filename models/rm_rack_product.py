@@ -21,6 +21,7 @@ class RmRackProduct(models.Model):
     locked to them until delivered (or their order is cancelled, which
     releases it back to general stock).
     """
+
     _name = 'rm.rack.product'
     _inherit = ['rm.product.sync.mixin', 'rm.rack.image.mixin']
     _description = 'Rack Product (locked-identity combination of Lines)'
@@ -29,43 +30,51 @@ class RmRackProduct(models.Model):
     name = fields.Char(
         string='Alias',
         help='Optional human-friendly name. The underlying identity '
-             '(its exact row sequence) is locked and never changes, '
-             'regardless of this alias.')
+        '(its exact row sequence) is locked and never changes, '
+        'regardless of this alias.',
+    )
     identity_key = fields.Char(index=True, readonly=True, copy=False)
-    display_identity = fields.Char(
-        compute='_compute_display_identity', store=True, string='Rows')
-    rack_line_ids = fields.One2many(
-        'rm.rack.product.line', 'rack_id', string='Rows', readonly=True)
+    display_identity = fields.Char(compute='_compute_display_identity', store=True, string='Rows')
+    rack_line_ids = fields.One2many('rm.rack.product.line', 'rack_id', string='Rows', readonly=True)
     product_id = fields.Many2one(
-        'product.product', readonly=True, copy=False,
+        'product.product',
+        index=True,
+        readonly=True,
+        copy=False,
         help="This Rack's own variant of the shared 'Ribbon Rack' "
-             "product.template - see _ensure_product below.")
+        "product.template - see _ensure_product below.",
+    )
     product_label = fields.Char(
-        readonly=True, copy=False,
+        readonly=True,
+        copy=False,
         help='This Rack\'s own short label (e.g. "Rack #6") - kept as '
-             "a plain field since, unlike before, the product's own "
-             "template name is now shared across every Rack (it no "
-             "longer distinguishes this one) - used as the sale/"
-             "delivery/MO product's own name (product_id.name), so all "
-             "three naturally show the same specific label.")
+        "a plain field since, unlike before, the product's own "
+        "template name is now shared across every Rack (it no "
+        "longer distinguishes this one) - used as the sale/"
+        "delivery/MO product's own name (product_id.name), so all "
+        "three naturally show the same specific label.",
+    )
     bom_id = fields.Many2one('mrp.bom', readonly=True, copy=False)
     use_count = fields.Integer(default=0, readonly=True)
     last_used_date = fields.Datetime(readonly=True)
     unit_ids = fields.One2many('rm.rack.unit', 'rack_id', string='Units')
     stock_count = fields.Integer(compute='_compute_stock_counts', string='In Stock')
-    available_stock_count = fields.Integer(
-        compute='_compute_stock_counts', string='Unreserved In Stock')
+    available_stock_count = fields.Integer(compute='_compute_stock_counts', string='Unreserved In Stock')
 
     _sql_constraints = [
-        ('identity_key_unique', 'unique(identity_key)',
-         'A Rack Product with this exact row sequence already exists.'),
+        (
+            'identity_key_unique',
+            'unique(identity_key)',
+            'A Rack Product with this exact row sequence already exists.',
+        ),
     ]
 
     @api.depends('rack_line_ids.sequence', 'rack_line_ids.line_id.display_identity')
     def _compute_display_identity(self):
         for rack in self:
             rack.display_identity = ' | '.join(
-                rack.rack_line_ids.sorted('sequence').mapped('line_id.display_identity'))
+                rack.rack_line_ids.sorted('sequence').mapped('line_id.display_identity')
+            )
 
     def _compute_stock_counts(self):
         for rack in self:
@@ -87,19 +96,20 @@ class RmRackProduct(models.Model):
         rack = self.search([('identity_key', '=', key)], limit=1)
         if rack:
             return rack
-        return self.create({
-            'identity_key': key,
-            'rack_line_ids': [(0, 0, {'sequence': idx, 'line_id': lid})
-                              for idx, lid in enumerate(line_ids)],
-        })
+        return self.create(
+            {
+                'identity_key': key,
+                'rack_line_ids': [
+                    (0, 0, {'sequence': idx, 'line_id': lid}) for idx, lid in enumerate(line_ids)
+                ],
+            }
+        )
 
     def _ensure_product(self, reuse_image=False):
         self.ensure_one()
         if not self.product_id:
             label = self.name or f'Rack #{self.id}'
-            variant = self._ensure_rm_variant(
-                'Ribbon Rack', 'Ribbon Rack Combination', label,
-                extra_template_vals={'rm_is_finished_rack': True})
+            variant = self._rm_base_variant(label)
             self.write({'product_id': variant.id, 'product_label': label})
         if not reuse_image or not self.product_id.image_variant_1920:
             self._generate_rack_image()
@@ -117,8 +127,12 @@ class RmRackProduct(models.Model):
         Rack's fixed, own composition rather than a person's live,
         changing acquisitions."""
         self.ensure_one()
-        return [self.env['rm.prb'].browse([item.award_id.id for item in prod_line.line_id.item_ids.sorted('sequence')])
-                for prod_line in self.rack_line_ids.sorted('sequence')]
+        return [
+            self.env['rm.prb'].browse(
+                [item.award_id.id for item in prod_line.line_id.item_ids.sorted('sequence')]
+            )
+            for prod_line in self.rack_line_ids.sorted('sequence')
+        ]
 
     def _generate_rack_image(self):
         """Store the composition on this rack's product variant."""
@@ -135,7 +149,8 @@ class RmRackProduct(models.Model):
             return False
         n_cols = max(len(row) for row in rows)
         canvas = self._rm_new_canvas(
-            n_cols * self._RIBBON_CELL_W, len(rows) * self._RIBBON_CELL_H, self._RIBBON_BG)
+            n_cols * self._RIBBON_CELL_W, len(rows) * self._RIBBON_CELL_H, self._RIBBON_BG
+        )
         pasted = False
         for row_idx, row in enumerate(rows):
             x_offset = (canvas.width - len(row) * self._RIBBON_CELL_W) // 2
@@ -143,11 +158,15 @@ class RmRackProduct(models.Model):
             for col_idx, prb in enumerate(row):
                 left = x_offset + col_idx * self._RIBBON_CELL_W
                 device = attachments[row_idx][col_idx] if attachments is not None else prb.attachment_id
-                pasted = self._rm_paste_cell(
-                    canvas,
-                    prb.ribbon_id.ribbon_product_tmpl_id.image_1920,
-                    device.image,
-                    (left, top, self._RIBBON_CELL_W, self._RIBBON_CELL_H)) or pasted
+                pasted = (
+                    self._rm_paste_cell(
+                        canvas,
+                        prb.ribbon_id.ribbon_product_tmpl_id.image_1920,
+                        device.image,
+                        (left, top, self._RIBBON_CELL_W, self._RIBBON_CELL_H),
+                    )
+                    or pasted
+                )
         return self._rm_finalize_image(canvas, flatten=True) if pasted else False
 
     def _build_bom(self):
@@ -186,16 +205,27 @@ class RmRackProduct(models.Model):
         if missing:
             raise UserError(_('Missing product selection(s):\n- %s') % '\n- '.join(missing))
 
-        bom = self.env['mrp.bom'].create({
-            'product_tmpl_id': self.product_id.product_tmpl_id.id,
-            'product_id': self.product_id.id,
-            'product_qty': 1.0,
-            'type': 'normal',
-            'code': f'RACK-{self.id}',
-            'bom_line_ids': [(0, 0, {
-                'product_id': pid, 'product_qty': qty, 'product_uom_id': uid,
-            }) for (pid, uid), qty in totals.items()],
-        })
+        bom = self.env['mrp.bom'].create(
+            {
+                'product_tmpl_id': self.product_id.product_tmpl_id.id,
+                'product_id': self.product_id.id,
+                'product_qty': 1.0,
+                'type': 'normal',
+                'code': f'RACK-{self.id}',
+                'bom_line_ids': [
+                    (
+                        0,
+                        0,
+                        {
+                            'product_id': pid,
+                            'product_qty': qty,
+                            'product_uom_id': uid,
+                        },
+                    )
+                    for (pid, uid), qty in totals.items()
+                ],
+            }
+        )
         self.bom_id = bom.id
         return bom
 
@@ -223,11 +253,10 @@ class RmRackProduct(models.Model):
             return self.env['rm.rack.unit']
 
         # Get the rack units that are in stock and not reserved
-        return self.env['rm.rack.unit'].search([
-            ('rack_id', '=', self.id),
-            ('state', '=', 'in_stock'),
-            ('reserved_person_id', '=', False)
-        ], limit=int(quantity))
+        return self.env['rm.rack.unit'].search(
+            [('rack_id', '=', self.id), ('state', '=', 'in_stock'), ('reserved_person_id', '=', False)],
+            limit=int(quantity),
+        )
 
     def manufacture_units(self, quantity, reserved_person_id=False, component_productions=None):
         """Manufacture `quantity` units of this rack. Returns list of created units."""
@@ -235,7 +264,8 @@ class RmRackProduct(models.Model):
         created_units = self.env['rm.rack.unit']
         for _ in range(int(quantity)):
             unit = self.manufacture_unit(
-                reserved_person_id=reserved_person_id, component_productions=component_productions)
+                reserved_person_id=reserved_person_id, component_productions=component_productions
+            )
             created_units |= unit
         return created_units
 
@@ -265,30 +295,38 @@ class RmRackProduct(models.Model):
             self._build_bom()
         product = self.product_id
         Production = self.env['mrp.production']
-        pending = Production.search([
-            ('product_id', '=', product.id),
-            ('bom_id', '=', self.bom_id.id),
-            ('state', '=', 'confirmed'),
-        ], order='id', limit=1)
+        pending = Production.search(
+            [
+                ('product_id', '=', product.id),
+                ('bom_id', '=', self.bom_id.id),
+                ('state', '=', 'confirmed'),
+            ],
+            order='id',
+            limit=1,
+        )
         if pending:
             production = pending.rm_add_quantity(1.0, extra_origin=self.display_identity)
         else:
-            production = Production.create({
-                'product_id': product.id,
-                'product_qty': 1.0,
-                'product_uom_id': self.product_id.uom_id.id,
-                'bom_id': self.bom_id.id,
-                'origin': self.display_identity,
-            })
+            production = Production.create(
+                {
+                    'product_id': product.id,
+                    'product_qty': 1.0,
+                    'product_uom_id': self.product_id.uom_id.id,
+                    'bom_id': self.bom_id.id,
+                    'origin': self.display_identity,
+                }
+            )
             production.action_confirm()
         if component_productions:
             self._rm_link_component_productions(production, component_productions)
-        return self.env['rm.rack.unit'].create({
-            'rack_id': self.id,
-            'state': 'in_stock',
-            'reserved_person_id': reserved_person_id,
-            'mrp_production_id': production.id,
-        })
+        return self.env['rm.rack.unit'].create(
+            {
+                'rack_id': self.id,
+                'state': 'in_stock',
+                'reserved_person_id': reserved_person_id,
+                'mrp_production_id': production.id,
+            }
+        )
 
 
 class RmRackProductLine(models.Model):
@@ -308,17 +346,20 @@ class RmRackUnit(models.Model):
 
     rack_id = fields.Many2one('rm.rack.product', required=True, ondelete='cascade')
     state = fields.Selection(
-        [('in_stock', 'In Stock'), ('delivered', 'Delivered')], default='in_stock', required=True)
+        [('in_stock', 'In Stock'), ('delivered', 'Delivered')], default='in_stock', required=True
+    )
     reserved_person_id = fields.Many2one(
-        'res.partner', string='Reserved For', domain=[('is_person', '=', True)],
+        'res.partner',
+        string='Reserved For',
+        domain=[('is_person', '=', True)],
         help='Set only when this unit was manufactured specifically '
-             'because this person needed one - it stays locked to them '
-             'until delivered. Empty = general stock, available to '
-             'anyone with a matching need.')
+        'because this person needed one - it stays locked to them '
+        'until delivered. Empty = general stock, available to '
+        'anyone with a matching need.',
+    )
     mrp_production_id = fields.Many2one('mrp.production', readonly=True)
     mo_state = fields.Selection(related='mrp_production_id.state', string='MO Status')
-    delivered_to_person_id = fields.Many2one(
-        'res.partner', readonly=True, domain=[('is_person', '=', True)])
+    delivered_to_person_id = fields.Many2one('res.partner', readonly=True, domain=[('is_person', '=', True)])
     delivery_date = fields.Datetime(readonly=True)
 
     def action_deliver(self, person_id=None):
@@ -326,11 +367,13 @@ class RmRackUnit(models.Model):
         target = person_id or (self.reserved_person_id.id if self.reserved_person_id else False)
         if not target:
             raise UserError(_('No person specified to deliver this rack to.'))
-        self.write({
-            'state': 'delivered',
-            'delivered_to_person_id': target,
-            'delivery_date': fields.Datetime.now(),
-        })
+        self.write(
+            {
+                'state': 'delivered',
+                'delivered_to_person_id': target,
+                'delivery_date': fields.Datetime.now(),
+            }
+        )
 
     def action_release_reservation(self):
         """Call when a person's order is cancelled - the unit falls back

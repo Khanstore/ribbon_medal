@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_point_rates" model="ir.ui.view">
+        <field name="name">rm.prb.point.rates</field>
+        <field name="model">rm.prb</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0" open_form_view="1" decoration-warning="(rm_ribbon_enabled and not rm_ribbon_rate) or (rm_medal_enabled and (not rm_tunic_rate or not rm_mini_rate))">
+                <header>
+                    <button name="%(action_rm_rate_file)d" type="action" string="Update from CSV" display="always"/>
+                    <button name="action_rm_copy_rates" type="object" string="Set / Copy Rates"/>
+                </header>
+                <field name="name" string="Award / Mission" readonly="1"/>
+                <field name="force_id" readonly="1" optional="show"/>
+                <field name="mission_name" optional="hide" readonly="1"/>
+                <field name="rm_ribbon_enabled" column_invisible="1"/>
+                <field name="rm_medal_enabled" column_invisible="1"/>
+                <field name="rate_currency_id" column_invisible="1"/>
+                    <field name="rm_ribbon_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_ribbon_enabled" decoration-muted="not rm_ribbon_enabled"/>
+                    <field name="rm_tunic_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+                    <field name="rm_mini_rate" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+                    <field name="rm_tunic_deduction" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+                    <field name="rm_mini_deduction" widget="monetary" options="{'currency_field': 'rate_currency_id'}" readonly="not rm_medal_enabled" decoration-muted="not rm_medal_enabled"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rm_point_rates" model="ir.actions.act_window">
+        <field name="name">Point Rates</field>
+        <field name="res_model">rm.prb</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_rm_point_rates"/>
+    </record>
+</odoo>

@@ -1,7 +1,7 @@
 // Run with node tests/control_client.mjs. Exercise the client with stubbed Odoo services.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const src=readFileSync(new URL("../static/src/js/rm_control.js",import.meta.url),"utf8")
+const src=readFileSync(new URL("../static/src/components/rm_control/rm_control.js",import.meta.url),"utf8")
     .replace(/^import .*;$/gm,"").replace("export class","class").split("registry.category")[0];
 const Control=new Function("Component","ConfirmationDialog",src+"\nreturn OrderControl;")(class {}, class {});
 const c=new Control();

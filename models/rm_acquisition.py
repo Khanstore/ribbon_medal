@@ -1,68 +1,12 @@
-# -*- coding: utf-8 -*-
-from odoo import fields, models,  api,tools
-from datetime import date, datetime
-from odoo.exceptions import ValidationError
+from odoo import api, fields, models, tools
 
-class postingMissions(models.Model):
-    """Mission record record."""
-    _name = 'rm.mission.posting'
-    _description = 'all Special posting and missions are listed here'
-    _rec_name = 'mission_id'
-    mission_id = fields.Many2one(
-        'rm.prb', string='Mission Name', domain=[('rule_category_id.name', '=', 'missions')])
-    person_id=fields.Many2one('res.partner',string='Person', index=True, domain=[('is_person', '=', True)])
-    award_year = fields.Integer(string='Award Date')
-    attachment_id = fields.Many2one('rm.attachment',string='Attachment')
-    note = fields.Char(string='note')
-    active = fields.Boolean(default=True)
-    add_to_ribbon = fields.Boolean(string="Tunic ribbon",default=True)
-    add_to_big_medal = fields.Boolean(string="Tunic Medal",default=True)
-    add_to_mini_medal = fields.Boolean(string="Mini Medal",default=True)
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_check_person_access(self):
-        self.person_id.check_access('write')
-
-    @api.constrains('award_year')
-    def _check_award_year(self):
-        current_year = date.today().year
-        for record in self:
-            if record.award_year and (record.award_year < 1900 or record.award_year > current_year):
-                raise ValidationError(f"The year must be between 1900 and {current_year}.")
-
-class personalAwards(models.Model):
-    """Award record record."""
-    _name = 'rm.personal.awards'
-    _description = 'all achievement and award listed here'
-    _rec_name = 'award_id'
-    award_id = fields.Many2one(
-        'rm.prb', string='Award Name', domain=[('rule_category_id.name', '=', 'award')])
-    person_id=fields.Many2one('res.partner',string='Person', index=True, domain=[('is_person', '=', True)])
-    award_year = fields.Integer(string='Award Date')
-    attachment_id = fields.Many2one('rm.attachment',string='Attachment')
-    note = fields.Char(string='note')
-    active = fields.Boolean(default=True)
-    add_to_ribbon = fields.Boolean(string="Tunic ribbon",default=True)
-    add_to_big_medal = fields.Boolean(string="Tunic Medal",default=True)
-    add_to_mini_medal = fields.Boolean(string="Mini Medal",default=True)
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_check_person_access(self):
-        self.person_id.check_access('write')
-
-    @api.constrains('award_year')
-    def _check_award_year(self):
-        current_year = date.today().year
-        for record in self:
-            if record.award_year and (record.award_year < 1900 or record.award_year > current_year):
-                raise ValidationError(f"The year must be between 1900 and {current_year}.")
 
 class RmAcquisition(models.Model):
     """Read-only, consolidated ledger of every award a person has actually
     acquired, combining four sources:
 
-    * Personal Awards (`rm.personal.awards`) - individually entered.
-    * Missions (`rm.mission.posting`) - individually entered.
+    * Personal Awards (`rm.personal.acquisition`) - individually entered.
+    * Missions (`rm.personal.acquisition`) - individually entered.
     * Seniority (derived): any `rm.prb` whose `rule_category_id` is
       'seniority', for the person's own force, where the PRB's required
       `service_age` is at or below the person's actual years of service
@@ -94,6 +38,15 @@ class RmAcquisition(models.Model):
     _name = 'rm.acquisition'
     _description = 'Consolidated Award Acquisition Ledger'
     _auto = False
+    _depends = {
+        'rm.personal.acquisition': ['person_id', 'prb_id', 'acquisition_type', 'award_year',
+                                    'note', 'active', 'attachment_id', 'add_to_ribbon', 'add_to_big_medal', 'add_to_mini_medal'],
+        'res.partner': ['force_id', 'is_person', 'service_confirmation_date', 'retirement_date'],
+        'rm.prb': ['force_id', 'rule_category_id', 'service_age', 'starting_date', 'active',
+                   'attachment_id', 'medal_id', 'ribbon_id'],
+        'rm.rules.category': ['name'],
+        'rm.excluded.awards': ['person_id', 'active', 'decoration_name'],
+    }
     _order = 'person_id asc, source asc, year desc'
 
     person_id = fields.Many2one('res.partner', string='Person', readonly=True, domain=[('is_person', '=', True)])
@@ -107,6 +60,7 @@ class RmAcquisition(models.Model):
     year = fields.Integer(string='Year', readonly=True)
     note = fields.Char(string='Note', readonly=True)
     attachment_id = fields.Many2one('rm.attachment', string='Attachment', readonly=True)
+    add_to_ribbon = fields.Boolean(string='Tunic Ribbon', readonly=True)
     add_to_big_medal = fields.Boolean(string='Tunic Medal', readonly=True)
     add_to_mini_medal = fields.Boolean(string='Mini/Meskit Medal', readonly=True)
 
@@ -168,43 +122,27 @@ class RmAcquisition(models.Model):
                     -- covers Personal Awards/Missions left blank, and
                     -- Seniority/Batch which never have a per-instance one.
                     COALESCE(src.attachment_id, award_prb.attachment_id) AS attachment_id,
+                    src.add_to_ribbon AS add_to_ribbon,
                     src.add_to_big_medal AS add_to_big_medal,
                     src.add_to_mini_medal AS add_to_mini_medal
                 FROM (
 
-                    -- Personal Awards (individually entered).
+                    -- The migrated primary key already equals the historical ledger key.
                     SELECT
-                        (pa.id::bigint * 2) AS ledger_id,
+                        pa.id::bigint AS ledger_id,
                         pa.person_id AS person_id,
-                        pa.award_id AS award_id,
-                        'personal' AS source,
+                        pa.prb_id AS award_id,
+                        CASE pa.acquisition_type WHEN 'mission' THEN 'mission'
+                             ELSE 'personal' END AS source,
                         pa.award_year AS year,
                         pa.note AS note,
                         pa.attachment_id AS attachment_id,
+                        COALESCE(pa.add_to_ribbon, TRUE) AS add_to_ribbon,
                         COALESCE(pa.add_to_big_medal, TRUE) AS add_to_big_medal,
                         COALESCE(pa.add_to_mini_medal, TRUE) AS add_to_mini_medal
-                    FROM rm_personal_awards pa
-                    WHERE pa.person_id IS NOT NULL
-                      AND pa.award_id IS NOT NULL
-                      AND pa.active IS TRUE
-
-                    UNION ALL
-
-                    -- Missions (individually entered).
-                    SELECT
-                        (mp.id::bigint * 2 + 1) AS ledger_id,
-                        mp.person_id AS person_id,
-                        mp.mission_id AS award_id,
-                        'mission' AS source,
-                        mp.award_year AS year,
-                        mp.note AS note,
-                        mp.attachment_id AS attachment_id,
-                        COALESCE(mp.add_to_big_medal, TRUE) AS add_to_big_medal,
-                        COALESCE(mp.add_to_mini_medal, TRUE) AS add_to_mini_medal
-                    FROM rm_mission_posting mp
-                    WHERE mp.person_id IS NOT NULL
-                      AND mp.mission_id IS NOT NULL
-                      AND mp.active IS TRUE
+                    FROM rm_personal_acquisition pa
+                    WHERE pa.person_id IS NOT NULL AND pa.prb_id IS NOT NULL
+                      AND pa.acquisition_type IN ('award', 'mission') AND pa.active IS TRUE
 
                     UNION ALL
 
@@ -221,6 +159,7 @@ class RmAcquisition(models.Model):
                         NULL::integer AS year,
                         NULL::varchar AS note,
                         NULL::integer AS attachment_id,
+                        TRUE AS add_to_ribbon,
                         TRUE AS add_to_big_medal,
                         TRUE AS add_to_mini_medal
                     FROM rm_prb prb
@@ -246,6 +185,7 @@ class RmAcquisition(models.Model):
                         NULL::integer AS year,
                         NULL::varchar AS note,
                         NULL::integer AS attachment_id,
+                        TRUE AS add_to_ribbon,
                         TRUE AS add_to_big_medal,
                         TRUE AS add_to_mini_medal
                     FROM rm_prb prb

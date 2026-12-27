@@ -71,6 +71,7 @@ export class RibbonRackField extends Component {
                 name: r.data.name,
                 sequence: r.data.sequence,
                 is_ribbon: r.data.is_ribbon,
+                add_to_ribbon: r.data.add_to_ribbon,
                 is_medal: r.data.is_medal,
                 has_ribbon_image: !!r.data.ribbon_image,
                 has_medal_image: !!r.data.medal_image,
@@ -94,7 +95,7 @@ export class RibbonRackField extends Component {
      * (highest sequence = highest precedence, first in array).
      */
     get sortedAwards() {
-        return [...this._ledgerRows].sort((a, b) => (b.sequence || 0) - (a.sequence || 0));
+        return this._ledgerRows.filter((r) => r.is_ribbon && r.add_to_ribbon !== false).sort((a, b) => (b.sequence || 0) - (a.sequence || 0));
     }
 
     /**
@@ -145,6 +146,7 @@ export const ribbonRackField = {
         { name: "name", type: "char" },
         { name: "sequence", type: "float" },
         { name: "is_ribbon", type: "boolean" },
+        { name: "add_to_ribbon", type: "boolean" },
         { name: "is_medal", type: "boolean" },
         { name: "ribbon_image", type: "binary" },
         { name: "medal_image", type: "binary" },

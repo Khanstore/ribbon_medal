@@ -19,24 +19,34 @@ class RmDecoration(models.Model):
     is_ribbon = fields.Boolean(string='Is Ribbon')
     is_medal = fields.Boolean(string='Is Medal')
     ribbon_image = fields.Binary(
-        string='Ribbon Image', compute='_compute_award_images', inverse='_inverse_ribbon_image')
+        string='Ribbon Image', compute='_compute_award_images', inverse='_inverse_ribbon_image'
+    )
     medal_image = fields.Binary(
-        string='Medal Image', compute='_compute_award_images', inverse='_inverse_medal_image')
+        string='Medal Image', compute='_compute_award_images', inverse='_inverse_medal_image'
+    )
     mission_name = fields.Char(string='Mission Name')
     active = fields.Boolean(default=True)
 
     ribbon_product_tmpl_id = fields.Many2one(
-        'product.template', string='Ribbon Product', readonly=True, copy=False,
+        'product.template',
+        string='Ribbon Product',
+        readonly=True,
+        copy=False,
         help='Sellable product auto-managed to match the "Is Ribbon" flag: '
-             'created (with Small/Large size variants) the first time "Is '
-             'Ribbon" is checked, archived when it is unchecked, and '
-             're-activated if it is checked again later.')
+        'created (with Small/Large size variants) the first time "Is '
+        'Ribbon" is checked, archived when it is unchecked, and '
+        're-activated if it is checked again later.',
+    )
     medal_product_tmpl_id = fields.Many2one(
-        'product.template', string='Medal Product', readonly=True, copy=False,
+        'product.template',
+        string='Medal Product',
+        readonly=True,
+        copy=False,
         help='Sellable product auto-managed to match the "Is Medal" flag: '
-             'created (with Small/Large size variants) the first time "Is '
-             'Medal" is checked, archived when it is unchecked, and '
-             're-activated if it is checked again later.')
+        'created (with Small/Large size variants) the first time "Is '
+        'Medal" is checked, archived when it is unchecked, and '
+        're-activated if it is checked again later.',
+    )
 
     @api.constrains('is_ribbon', 'is_medal')
     def _check_award_type(self):
@@ -44,7 +54,8 @@ class RmDecoration(models.Model):
             if not record.is_ribbon and not record.is_medal:
                 raise ValidationError(
                     _('The award "%s" must be flagged as at least a Ribbon or a Medal.')
-                    % record.decoration_name)
+                    % record.decoration_name
+                )
 
     def _compute_award_images(self):
         for record in self:
@@ -76,28 +87,38 @@ class RmDecoration(models.Model):
         retroactively to a product that already exists."""
         initial_image = initial_image or {}
         uom = self.env.ref(
-            'uom.product_uom_meter' if label == 'Ribbon' else 'uom.product_uom_unit',
-            raise_if_not_found=False)
+            'uom.product_uom_meter' if label == 'Ribbon' else 'uom.product_uom_unit', raise_if_not_found=False
+        )
         for record in self:
             try:
                 with self.env.cr.savepoint():
                     record._sync_single_product(
-                        record[flag_field], tmpl_field,
+                        record[flag_field],
+                        tmpl_field,
                         f'{record.decoration_name} - {label}',
                         initial_image.get(record.id),
-                        uom_id=uom.id if uom else None)
+                        uom_id=uom.id if uom else None,
+                    )
             except Exception:
                 _logger.exception(
                     "Failed to sync %s product for decoration %r (id %s) - "
                     "skipping it so the rest of the data load can continue. "
                     "Fix and re-sync it manually (toggle Is %s off/on).",
-                    label, record.decoration_name, record.id, label)
+                    label,
+                    record.decoration_name,
+                    record.id,
+                    label,
+                )
 
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        ribbon_images = {r.id: v.get('ribbon_image') for r, v in zip(records, vals_list) if v.get('ribbon_image')}
-        medal_images = {r.id: v.get('medal_image') for r, v in zip(records, vals_list) if v.get('medal_image')}
+        ribbon_images = {
+            r.id: v.get('ribbon_image') for r, v in zip(records, vals_list) if v.get('ribbon_image')
+        }
+        medal_images = {
+            r.id: v.get('medal_image') for r, v in zip(records, vals_list) if v.get('medal_image')
+        }
         records._sync_award_product('is_ribbon', 'ribbon_product_tmpl_id', 'Ribbon', ribbon_images)
         records._sync_award_product('is_medal', 'medal_product_tmpl_id', 'Medal', medal_images)
         return records
@@ -105,8 +126,11 @@ class RmDecoration(models.Model):
     def write(self, vals):
         # Blank seed columns must not clear manually maintained product artwork.
         if self.env.context.get('install_mode'):
-            vals = {key: value for key, value in vals.items()
-                    if key not in ('ribbon_image', 'medal_image') or value}
+            vals = {
+                key: value
+                for key, value in vals.items()
+                if key not in ('ribbon_image', 'medal_image') or value
+            }
         res = super().write(vals)
         if 'is_ribbon' in vals:
             image = {r.id: vals['ribbon_image'] for r in self} if vals.get('ribbon_image') else {}
@@ -127,25 +151,32 @@ class RmDecoration(models.Model):
         """
         self.ensure_one()
         if not self.is_medal:
-            raise UserError(_(
-                'Award "%s" is not flagged as a Medal. Enable Is Medal on '
-                'the Decoration before building a Medal Rack.'
-            ) % self.display_name)
+            raise UserError(
+                _(
+                    'Award "%s" is not flagged as a Medal. Enable Is Medal on '
+                    'the Decoration before building a Medal Rack.'
+                )
+                % self.display_name
+            )
         template = self.medal_product_tmpl_id
         if not template or not template.exists() or not template.active:
             uom = self.env.ref('uom.product_uom_unit', raise_if_not_found=False)
             self._sync_single_product(
-                True, 'medal_product_tmpl_id',
+                True,
+                'medal_product_tmpl_id',
                 '%s - Medal' % self.decoration_name,
                 uom_id=uom.id if uom else None,
             )
             template = self.medal_product_tmpl_id
         if not template or not template.exists():
-            raise UserError(_(
-                'The medal product for "%s" could not be created. '
-                'Open the Decoration record, verify its Is Medal setting, '
-                'and check the server log for product-creation errors.'
-            ) % self.display_name)
+            raise UserError(
+                _(
+                    'The medal product for "%s" could not be created. '
+                    'Open the Decoration record, verify its Is Medal setting, '
+                    'and check the server log for product-creation errors.'
+                )
+                % self.display_name
+            )
         if not template.active:
             template.sudo().active = True
         return template
@@ -190,23 +221,44 @@ class RmDecoration(models.Model):
         for an existing combination, never happens automatically).
         """
         self.ensure_one()
-        prb_ids = self.env['rm.prb'].search([
-            '|', ('ribbon_id', '=', self.id), ('medal_id', '=', self.id),
-        ]).ids
-        racks = self.env['rm.rack.product'].search([
-            ('rack_line_ids.line_id.item_ids.award_id', 'in', prb_ids),
-            ('product_id', '!=', False),
-        ]) if prb_ids else self.env['rm.rack.product']
-        medal_racks = self.env['rm.medal.rack'].search([
-            ('part_award_ids.award_id', 'in', prb_ids),
-            ('product_id', '!=', False),
-        ]) if prb_ids else self.env['rm.medal.rack']
+        prb_ids = (
+            self.env['rm.prb']
+            .search(
+                [
+                    '|',
+                    ('ribbon_id', '=', self.id),
+                    ('medal_id', '=', self.id),
+                ]
+            )
+            .ids
+        )
+        racks = (
+            self.env['rm.rack.product'].search(
+                [
+                    ('rack_line_ids.line_id.item_ids.award_id', 'in', prb_ids),
+                    ('product_id', '!=', False),
+                ]
+            )
+            if prb_ids
+            else self.env['rm.rack.product']
+        )
+        medal_racks = (
+            self.env['rm.medal.rack'].search(
+                [
+                    ('part_award_ids.award_id', 'in', prb_ids),
+                    ('product_id', '!=', False),
+                ]
+            )
+            if prb_ids
+            else self.env['rm.medal.rack']
+        )
         for rack in racks:
             rack._generate_rack_image()
         for medal_rack in medal_racks:
             medal_rack._generate_rack_image()
-        message = _('Regenerated %(ribbon_count)s Ribbon Rack image(s) and '
-                    '%(medal_count)s Medal Rack image(s).')
+        message = _(
+            'Regenerated %(ribbon_count)s Ribbon Rack image(s) and %(medal_count)s Medal Rack image(s).'
+        )
         message = message % {'ribbon_count': len(racks), 'medal_count': len(medal_racks)}
         return {
             'type': 'ir.actions.client',

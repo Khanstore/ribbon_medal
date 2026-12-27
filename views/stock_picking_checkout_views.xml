@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_pick_handover" model="ir.ui.view"><field name="name">rm.pick.handover</field><field name="model">stock.picking</field>
+  <field name="inherit_id" ref="stock.view_picking_form"/><field name="arch" type="xml">
+   <xpath expr="//sheet/notebook" position="inside">
+    <page string="Handover" groups="ribbon_medal.group_rm_delivery,ribbon_medal.group_rm_sales" invisible="not rm_received_by">
+      <field name="rm_received_by" invisible="1"/><button name="action_rm_receipt" type="object" string="Print Handover Receipt" class="btn-primary"/>
+      <group><field name="rm_receiver_summary" string="Received by"/><field name="rm_signature" widget="image"/></group>
+    </page>
+   </xpath>
+  </field>
+ </record>
+</odoo>

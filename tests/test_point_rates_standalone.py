@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 scope = dict(Counter=Counter, fields=NS(Date=NS(to_date=lambda d:d)), isfinite=isfinite,
              UserError=ValueError, ValidationError=ValueError, _=lambda t:t)
-for filename in ['rm_point_rates','prb','res_partner','rm_order_workflow','rm_bulk_order']:
+for filename in ['../tools/point_rates','rm_prb_rates','../wizard/rm_point_rate_wizard','rm_prb','res_partner','sale_order_line_workflow','../tools/bulk_order']:
     tree = ast.parse((ROOT/'models'/(filename+'.py')).read_text())
     for fn in ast.walk(tree):
         if isinstance(fn,ast.Assign) and getattr(fn.targets[0],'id','') == 'RATE_FIELDS':
@@ -138,10 +138,10 @@ class PriceTests(unittest.TestCase):
             scope['_eligible_index'](self.env,index,True)
 
     def test_active_rate_controls(self):
-        rates=ET.parse(ROOT/'views/rm_point_rates.xml')
-        form=ET.parse(ROOT/'views/prb.xml')
+        rates=ET.parse(ROOT/'views/rm_prb_rates_views.xml')
+        form=ET.parse(ROOT/'views/rm_prb_views.xml')
         table=rates.find('.//list')
-        wizard=rates.find(".//record[@id='view_rm_rate_wizard']//form")
+        wizard=ET.parse(ROOT/'wizard/rm_point_rate_wizard_views.xml').find(".//record[@id='view_rm_rate_wizard']//form")
         for name in scope['RATE_FIELDS']:
             flag='rm_ribbon_enabled' if name=='rm_ribbon_rate' else 'rm_medal_enabled'
             path=f".//field[@name='{name}']"

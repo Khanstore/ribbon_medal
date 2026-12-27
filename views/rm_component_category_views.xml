@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Component Categories -->
+
+    <record id="view_rm_component_category_list" model="ir.ui.view">
+        <field name="name">rm.component.category.list</field>
+        <field name="model">rm.component.category</field>
+        <field name="arch" type="xml">
+            <list string="Component Categories" editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rm_component_category" model="ir.actions.act_window">
+        <field name="name">Component Categories</field>
+        <field name="res_model">rm.component.category</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

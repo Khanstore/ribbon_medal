@@ -21,21 +21,14 @@
         <field name="arch" type="xml">
             <form string="Ribbon Rack Set Order">
                 <header>
-                    <button name="action_open_mo_wizard" type="object"
-                            string="Generate Manufacturing Order" class="btn-primary"/>
-                    <button name="action_rebuild_bom" type="object"
-                            string="Rebuild BOM from Ledger"
-                            invisible="not bom_id" class="btn-secondary"/>
-                    <button name="action_prepare_selection_lines" type="object"
-                            string="Prepare Cell Selections" class="btn-secondary"/>
+                    <button name="action_open_mo_wizard" type="object" string="Generate Manufacturing Order" class="btn-primary"/>
+                    <button name="action_rebuild_bom" type="object" string="Rebuild BOM from Ledger" invisible="not bom_id" class="btn-secondary"/>
+                    <button name="action_prepare_selection_lines" type="object" string="Prepare Cell Selections" class="btn-secondary"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_mrp_productions" type="object"
-                                class="oe_stat_button" icon="fa-flask"
-                                invisible="mrp_production_count == 0">
-                            <field name="mrp_production_count" widget="statinfo"
-                                   string="Manufacturing Orders"/>
+                        <button name="action_view_mrp_productions" type="object" class="oe_stat_button" icon="fa-flask" invisible="mrp_production_count == 0">
+                            <field name="mrp_production_count" widget="statinfo" string="Manufacturing Orders"/>
                         </button>
                     </div>
                     <div class="oe_title">
@@ -78,8 +71,7 @@
                 <field name="name"/>
                 <field name="person_id"/>
                 <group expand="0" string="Group By">
-                    <filter name="groupby_person" string="Person"
-                            context="{'group_by': 'person_id'}"/>
+                    <filter name="groupby_person" string="Person" context="{'group_by': 'person_id'}"/>
                 </group>
             </search>
         </field>
@@ -95,6 +87,7 @@
             </p>
         </field>
     </record>
+<<<<<<< Updated upstream
 
     <record id="view_rm_set_order_mo_wizard_form" model="ir.ui.view">
         <field name="name">rm.set.order.mo.wizard.form</field>
@@ -113,4 +106,6 @@
             </form>
         </field>
     </record>
+=======
+>>>>>>> Stashed changes
 </odoo>

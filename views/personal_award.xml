@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_personal_awards_list" model="ir.ui.view">
-        <field name="name">rm.personal.awards</field>
-        <field name="model">rm.personal.awards</field>
+        <field name="name">rm.personal.acquisition</field>
+        <field name="model">rm.personal.acquisition</field>
         <field name="arch" type="xml">
-            <list string="Personal Awards" sample="1">
-                <field name="award_id"/>
-                <field name="person_id"/>
+            <list string="Personal Acquisitions" sample="1">
+                <field name="prb_id" required="1" domain="[('rule_category_id.name','in',[context.get('personal_category')]) ] if context.get('personal_category') else [('rule_category_id.name','in',['award','missions'])]"/>
+                <field name="person_id" required="1"/>
+                <field name="acquisition_type" readonly="1"/>
                 <field name="award_year"/>
                 <field name="attachment_id" optional="show"/>
                 <field name="add_to_ribbon"/>
@@ -18,15 +19,16 @@
     </record>
 
     <record id="view_personal_awards_form" model="ir.ui.view">
-        <field name="name">rm.personal.awards.form</field>
-        <field name="model">rm.personal.awards</field>
+        <field name="name">rm.personal.acquisition.form</field>
+        <field name="model">rm.personal.acquisition</field>
         <field name="arch" type="xml">
-            <form string="Personal Award">
+            <form string="Personal Acquisition">
                 <sheet>
                     <group>
-                        <field name="award_id"/>
-                        <field name="person_id"/>
-                        <field name="award_year"/>
+                        <field name="prb_id" required="1" domain="[('rule_category_id.name','in',[context.get('personal_category')]) ] if context.get('personal_category') else [('rule_category_id.name','in',['award','missions'])]"/>
+                        <field name="person_id" required="1"/>
+                        <field name="acquisition_type" readonly="1"/>
+                <field name="award_year"/>
                         <field name="attachment_id"/>
                         <field name="add_to_ribbon"/>
                         <field name="add_to_big_medal"/>
@@ -44,11 +46,13 @@
 
     <record id="action_personal_awards_acton" model="ir.actions.act_window">
         <field name="name">Personal Awards</field>
-        <field name="res_model">rm.personal.awards</field>
+        <field name="res_model">rm.personal.acquisition</field>
         <field name="view_mode">list,form</field>
+        <field name="domain">[('acquisition_type','=','award')]</field>
+        <field name="context">{'personal_category': 'award'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Create a personal award</p>
-            <p>Record of personal aawards</p>
+            <p>Record of personal awards</p>
         </field>
     </record>
 </odoo>

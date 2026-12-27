@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="rm_receipt"><t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+   <div class="page"><h2>Rack handover receipt</h2>
+    <p><strong t-field="o.name"/> · <span t-field="o.origin"/> · <span t-field="o.date_done"/></p>
+    <table class="table table-sm"><thead><tr><th>Ordered for</th><th>Rack</th><th>Quantity</th></tr></thead><tbody>
+     <tr t-foreach="o.move_ids" t-as="m">
+      <t t-if="m.rm_order_line_id and m.state == 'done'">
+       <td t-out="(m.rm_order_line_id.rm_snapshot or {}).get('person_name','')"/><td t-field="m.product_id"/><td t-field="m.quantity"/>
+      </t></tr>
+    </tbody></table>
+    <h4>Received by <span t-field="o.rm_received_by"/></h4>
+    <p t-foreach="['Capacity','Rank','BP / ID','Mobile','Workplace','Designation','Delivered by']" t-as="k">
+     <t t-if="o.rm_handover.get(k)"><strong t-out="k"/> · <span t-out="o.rm_handover[k]"/></t>
+    </p><img t-if="o.rm_signature" t-att-src="image_data_uri(o.rm_signature)" alt="Recipient signature" style="max-width:220px;max-height:95px"/>
+   </div>
+ </t></t></t></template>
+</odoo>

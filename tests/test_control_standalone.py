@@ -7,9 +7,9 @@ from urllib.parse import urlsplit, parse_qs
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-source = ast.parse((ROOT / 'models/rm_control.py').read_text())
+source = ast.parse((ROOT / 'models/sale_order_control.py').read_text())
 helpers = dict(re=re, urlsplit=urlsplit, parse_qs=parse_qs)
-for f in source.body:
+for f in ast.parse((ROOT / 'tools/order_control.py').read_text()).body:
     if isinstance(f, ast.FunctionDef):
         exec(compile(ast.Module(body=[f], type_ignores=[]), f.name, 'exec'), helpers)
 stage = helpers['order_stage']
@@ -45,9 +45,9 @@ class TestOrderControl(unittest.TestCase):
         self.assertEqual(stage('cancel',['production']),'cancel')
 
     def test_labels(self):
-        for file, count in [('report_rack_order.xml',2),('report_rm_production_list.xml',1),('views/rm_control.xml',2)]:
+        for file, count in [('report/rack_order_templates.xml',2),('report/rm_production_list_templates.xml',1),('report/rm_labels_templates.xml',1)]:
             self.assertEqual(len(ET.parse(ROOT/file).findall(".//t[@t-call='ribbon_medal.rm_scan_block']")),count)
-        options = [x.get('t-options') for x in ET.parse(ROOT/'views/rm_control.xml').iter() if x.get('t-options')]
+        options = [x.get('t-options') for x in ET.parse(ROOT/'report/rm_labels_templates.xml').iter() if x.get('t-options')]
         self.assertEqual({ast.literal_eval(o)['symbology'] for o in options},{'QR','Code128'})
 
     def test_read_only_lookup(self):

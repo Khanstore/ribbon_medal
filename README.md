@@ -1,130 +1,106 @@
-# 18.0.2.7.83 · Rack printing
+# Ribbon Medal · Odoo 18 · 18.0.2.8.0
+## সম্মিলিত উৎপাদন ও আংশিক ডেলিভারি
 
-Both copies share the QR and barcode layout. Award row dividers, currency labels, medal order and page breaks have been updated. See docs/RELEASE_83.md for the upgrade and print checklist.
+[Rack Operations-এর নতুন ব্যবহারবিধি](docs/PRODUCTION_100_BN.md) — একাধিক confirmed order গ্রুপ করা, Make Now, Finished Rack MOs, স্বয়ংক্রিয় supporting MO, delivery backorder ও packaging। [Developer Manual](docs/DEVELOPER_MANUAL.md)।
 
-# 18.0.2.7.82 · Bulk review, delivery and production printing
+Personnel ফর্মের প্রথম ট্যাব এখন **Rack estimates**। ওয়্যারহাউসের নাম ট্যাবের উপরে ডানে থাকবে। অন্য ট্যাবে গেলে ছবির কার্ড ও কোটেশনের বোতাম সরে যাবে। আগের নির্দেশিকায় Rack Display বলতে এখন Rack estimates বোঝায়।
 
-See docs/RELEASE_82.md for upgrade instructions, daily operation and testing.
+[18.0.2.7.98 · নতুন র‍্যাক ভ্যারিয়েন্ট ও আপগ্রেড পরীক্ষা](docs/RIBBON_VARIANTS_98_BN.md)
 
-# 18.0.2.7.81 · Police units, award selection and adhesive stock
+[কাস্টম র‍্যাক, বিকল্প স্টক ও ফাস্টেনিং পরিবর্তন](docs/FASTENING_97_BN.md)
 
-The uploaded directory contains 749 police units. Personal Awards and Missions now use separate category filters. Adhesive stock, purchasing and recipes use grams. Rack Insights adds workshop closure days and optional labour estimates. See docs/RELEASE_81.md for upgrade steps and stock checks.
+[Personnel Dashboard ব্যবহারবিধি](docs/PERSONNEL_96_BN.md)
 
-# 18.0.2.7.80 · Awards
+[বাংলা ফাইল সূচি](docs/RibbonMedal_Index_BN.html) ব্রাউজারে খুলুন। মডেল, মেথড, ফিল্ড, XML ID, ফাইলের পুরোনো নাম বা কাজের বাংলা নাম দিয়ে খুঁজুন। PyCharm-এ Ctrl+Shift+N দিয়ে ফাইলের পথ পেস্ট করুন। Mac-এ ⌘⇧O ব্যবহার করুন।
 
-The former Special category now appears as Awards. All 37 affected PRB entries use ribbon_medal.rule_category_award. The stored selection value is award. Back up your database and upgrade ribbon_medal so the migration can rename the category in place. Update any external custom filters that use the old selection value. If both CSV identifiers already exist, review the categories manually because the upgrade keeps both records.
+## 18.0.2.7.95
 
-# 18.0.2.7.79 · BCS batches
+[Ready Stock ও Extra Production-এর বাংলা নির্দেশিকা](docs/READY_STOCK_95_BN.md)
 
-The manifest loads data/rm_bcs_batch_data.xml once. Its 41 records have ordinal names and numeric descriptions. Dates follow the supplied table. Fifteen dates are left open on new installations. Later upgrades preserve edits to these records.
+## 18.0.2.7.94
 
-Upgrading from 18.0.2.7.78 maps the matching CSV identifiers to record_bcs_N in place. Supplied dates replace previous defaults where applicable. Existing dates are retained for blank entries and dates that differ from prior defaults are preserved. Batches omitted from the XML remain available on existing installations. Review manually imported duplicates separately. Back up before upgrading. No separate import is needed.
+Bulk Production, BOM Preview, স্টক প্যানেল ও Delivery Move-এর পুনরাবৃত্ত কাজ কমানো হয়েছে। [পরীক্ষার ফল ও যাচাইয়ের ধাপ](docs/PERFORMANCE_94_BN.md) দেখুন।
 
-# 18.0.2.7.78 · BCS batch reference data
+## 18.0.2.7.93
 
-The module loads data/rm.bcs.batch.csv for the 1st through 51st BCS. See docs/BCS_SOURCES.md for sources and limitations. Verify a person's actual joining date separately. This update does not write personnel service dates.
+Bulk Order-এ একই দামের হিসাব ও একই ধরনের Quantity আপডেট একসঙ্গে করা হয়। [পরীক্ষার ফল ও যাচাইয়ের ধাপ](docs/PERFORMANCE_93_BN.md) দেখুন।
 
-Before upgrading, back up the database and export existing batches. Match existing rows to the new external IDs ribbon_medal.bcs_batch_01 through ribbon_medal.bcs_batch_51 to avoid duplicates. The sample's exported ID and future first-batch date were omitted. Upgrading can overwrite manual edits to seeded dates. Keep verified corrections in your source CSV. No separate CSV import is needed.
+## 18.0.2.7.92
 
-# 18.0.2.7.77 · Rule categories from CSV
+Bulk Order, BOM, Delivery এবং Rack Report-এর পুনরাবৃত্ত কাজ কমানো হয়েছে। [পরীক্ষার ফল ও নির্দেশনা](docs/PERFORMANCE_92_BN.md) দেখুন। আগের মতোই Ribbon Medal মডিউল আপগ্রেড করুন। নতুন ডেটাবেসে সরাসরি ইনস্টল করতে পারেন। VBA পরিবর্তন লাগবে না।
 
-The manifest loads the four categories from data/rm.rules.category.csv before data/rm.prb.csv. The legacy data/ribbon_medal_data.xml entry is commented out. All 113 supplied PRB records reference the CSV identifiers. Earlier installations may retain the XML categories because they were marked noupdate. This release leaves existing records and custom references intact.
+## 18.0.2.7.91
 
-# Ribbon Medal · 18.0.2.7.76
+নতুন ফোল্ডারে দেওয়া ১১২টি ছবি যুক্ত হয়েছে। আগের সংস্করণ থেকে ২৪টি ফাইল বদলেছে। unhq, unomur, unsmil ও untaes ছবির মূল পিক্সেল অক্ষুণ্ণ রেখে PNG করা হয়েছে। Yugoslavia-এর আলাদা ছবি untaes_yugoslavia.png আগেরটি রাখা হয়েছে।
 
-Rack insights, grouped bulk contact checks, warehouse count review and a signed-in customer order status page. The optional local assistant adds multi-row image comparison, medal suggestions, on-device dictation where available and WhatsApp drafts. See docs/ROADMAP.md for outstanding tests.
+ডেটাবেস ও filestore ব্যাকআপ নিয়ে টেস্ট কপিতে ribbon_medal ফোল্ডার বদলান। Odoo পুনরায় চালিয়ে Ribbon Medal আপগ্রেড করুন। আপগ্রেডে ক্যাটালগের ছবি পুনরায় লোড হয়। প্রয়োজনে Configuration → Reload Module Images চালান। Odoo-তে হাতে দেওয়া ছবি সুরক্ষিত থাকবে। আগে তৈরি র‍্যাকের সংরক্ষিত ছবি নিজে থেকে বদলাবে না।
 
-# 18.0.2.7.75 · Checkout, delivery and personnel
+## 18.0.2.7.90
 
-Includes invoice review before posting, representative handover and receipt, split fastenings with preference history, immediate personnel refresh, company ratings and comments, missing rate loading and warehouse audit. See docs/USER_MANUAL.md and UPGRADE_NOTES.md. The local assistant is optional and packaged separately. Earlier release notes below are historical.
+ডেটাবেস ও filestore ব্যাকআপ নিয়ে প্রথমে টেস্ট কপিতে আপগ্রেড করুন। Access import-এর জন্য RibbonAccessSync 18.0.1.1.4 ব্যবহার করুন। উভয় মডিউল আগে থেকেই ইনস্টল থাকলে একই রান-এ -u ribbon_medal,ribbon_access_sync --stop-after-init ব্যবহার করতে পারেন।
 
-# 18.0.2.7.74 · Confirmation and payment
+- data/rm_ranks_data.xml আপনার দেওয়া ১৬টি Police পদের ফাইল। Sr SP-এর level ১২। আগের ডিফল্ট মান থাকলেই ওপরের চারটি পদের level আপডেট হয়।
+- data/access_ranks.csv-এ অতিরিক্ত পদ আছে। একই Force-এ একই code বা নাম থাকলে নতুন রেকর্ড তৈরি হয় না। স্থানীয়ভাবে নিষ্ক্রিয় করা পদও অপরিবর্তিত থাকে।
+- অতিরিক্ত Police পদগুলোর level পুরোনো সমতুল্য পদ অনুযায়ী প্রস্তাবিত। অন্য বাহিনী ও AIG-এর level নির্ধারিত না থাকায় ০ রাখা হয়েছে। কর্মস্থল বাছাইয়ের আগে আপনার স্থানীয় নিয়ম অনুযায়ী level যাচাই করুন।
+- Mapping দেখতে ribbon_access_sync/rank_map.csv খুলুন। কর্মীর Rank পরিবর্তন করতে Personnel ফর্ম ব্যবহার করুন। বিদ্যমান Rank ইমপোর্টে বদলাবে না।
 
-**Collect payment** in Order Control Centre checks invoices on a confirmed order. With billing access, an eligible cashier can create and post an invoice in one step. An existing suitable draft is posted first. Open posted balances go to the payment wizard. Choose the journal and amount received, then confirm. Closing the wizard without payment leaves the posted invoice outstanding. Use Invoices & Receipts to review it. A partial payment leaves the balance due. Shared invoices, multiple drafts, credits and incompatible billing details require review. A delivery-based order may need delivery first. Use Create Invoice for a down payment when appropriate.
+## আগের রিলিজ 18.0.2.7.89
 
-**Confirm quotation** reserves matching finished racks on the order delivery. Stock-only lines have priority. A fully reserved order is Ready. A partial reservation stays on the delivery. Read the shortage warning and use Check Availability after restocking. Stock-only lines never start an MO automatically. For mixed lines use Start Production for the shortfall. Manufacture Everything and customer-supplied medals remain production work. Confirm & Start Production combines these steps. Verify the actual goods before validating delivery.
+ডেটাবেস ও filestore ব্যাকআপ নিয়ে প্রথমে টেস্ট কপিতে আপগ্রেড করুন।  আগের মডিউল আনইনস্টল করবেন না।
 
-The upgrade does not reprocess existing confirmed orders. Test a new quotation first. For an older unstarted order use its existing fulfillment action.
+- Personnel → Phone / Mobile দিয়ে দুটি ঘরেই খুঁজুন। পূর্ণ বাংলাদেশি নম্বর দেশীয় বা আন্তর্জাতিকভাবে লিখতে পারেন। আংশিক অনুসন্ধান মূল লেখায় মেলে।
+- Specials from Access DB সরানো হয়েছে। অর্জন দেখতে Acquisitions খুলুন।
+- Preferred fastening ফাঁকা রাখলে Odoo-র বিক্রয় ইতিহাস অগ্রাধিকার পাবে। তা না থাকলে Access-এ বেশি ব্যবহৃত পদ্ধতি প্রস্তাব করা হবে। সংখ্যা সমান হলে কোম্পানির ডিফল্ট। নিজে দিলে সেই পছন্দ অগ্রাধিকার পাবে।
+- Configuration → Customer Review Settings-এ ম্যানেজার কোম্পানির জন্য ১ থেকে ১০ পর্যন্ত প্রতিটি স্কোরের পটভূমি ও লেখার রং বেছে নিতে পারবেন। Save করুন। Reset colors to defaults শুধু রং বদলায়।
+- একই পাতায় মালিক, কর্মী অথবা অভ্যন্তরীণ গ্রুপ যোগ করুন। ব্যক্তির নম্বর স্থানীয় বা +দেশকোডসহ দিন। গ্রুপের ক্ষেত্রে শুধু পরিচিত নাম দিন।
+- স্কোরে ক্লিক করে সর্বশেষ মন্তব্য ও প্রাপক দেখুন। Open WhatsApp চাপলে মন্তব্য লিংকে যায়, তাই ব্রাউজার হিস্ট্রিতেও থাকতে পারে। গ্রুপ হলে সঠিক চ্যাট নিজে নির্বাচন করুন। পাঠানোর আগে প্রাপক নিশ্চিত করে Send চাপুন। ভুল নম্বর বা গ্রুপ নির্বাচন এড়াতে গ্রাহকের সঙ্গে অভ্যন্তরীণ মন্তব্য শেয়ার করবেন না।
 
-# 18.0.2.7.72 · Updated point rates
+## 18.0.2.7.88-এ যা বদলেছে
 
-The bundled data/point_rates.csv contains five amounts for each of the 113 standard awards. To apply them, select the company and open Ribbon Medal → Configuration → Point Rates → Update from CSV. Leave the upload empty, select Preview Rates, review the changes and select Apply Rates. Repeat for each company as needed. Inactive fields remain protected. Upgrading alone does not apply the file.
+Bulk Order → Personnel-এর কলাম মেনু থেকে আগের Points per Rack চালু করতে পারবেন।
 
-The bundled amounts supersede earlier examples when applied. PPM now has 30, 600, 600, 500 and 500. Rajat Jayanti has 15, 150, 150, 100 and 100. The order is ribbon, tunic, mini, tunic deduction and mini deduction.
+অবসর হলে Service Confirmation Date থেকে Retirement Date পর্যন্ত পূর্ণ বছর ও মাসের সঙ্গে অবসরের তারিখ দেখায়। কর্মরত থাকলে দিনও দেখা যায়। Rack Report-এর Production Copy-তে প্রতিটি রেকর্ড একটি সারির মধ্যে রাখা হয়েছে। পুরো একটি পৃষ্ঠার চেয়েও বড় রেকর্ডে পৃষ্ঠা ভাগ হতে পারে।
 
-# 18.0.2.7.71 · Ribbon artwork
+data/rm.prb.csv-তে Shadhinata-এর পর RAB/SRB Mission আছে। প্রাথমিক রেট Shadhinata থেকে নেওয়া হয়েছে। প্রয়োজন হলে Point Rates-এ পর্যালোচনা করুন। মূল seniority নিয়ম অক্ষুণ্ণ। Access থেকে SpecialRibon 7 পাঠাতে ribbon_access_sync 18.0.1.1.2 ব্যবহার করুন। দুইটি ইনস্টল করা থাকলে টেস্ট কপিতে -u ribbon_medal,ribbon_access_sync দিন। আগের কনফিগার করা VBA অপরিবর্তিত থাকবে।
 
-The main ribbons folder supplied 29 replacement PNGs. The other 84 ribbon files still contain sample artwork. Medal and attachment files are unchanged. The Kanban preview centres the artwork in a 120 × 120 area and keeps the original proportions. Dual-type cards still show the medal first.
+## কোন কাজ কোথায়
 
-Upgrade ribbon_medal and refresh the browser. To reload the files manually, use **Ribbon Medal → Configuration → Reload Module Images**. Existing manual uploads are protected. For saved rack combinations, open the affected decoration and click **Update Rack Images**.
+| বিষয় | মূল ফাইল |
+|---|---|
+| কর্মীর তথ্য, চাকরির বয়স, র‍্যাক | [res_partner.py](models/res_partner.py) ও [ফর্ম](views/res_partner_views.xml) |
+| একই টেবিলে ব্যক্তিগত Award ও Mission | [rm_personal_acquisition.py](models/rm_personal_acquisition.py) ও [আলাদা ভিউ](views/rm_personal_acquisition_views.xml) |
+| সার্ভিস, ব্যাচ, অবসর ও বাদ দেওয়া পদক | [SQL লেজার](report/rm_acquisition.py) ও [লাইভ প্রিভিউ](static/src/utils/rack_ledger.js) একসঙ্গে পরীক্ষা করুন |
+| রিবন, পদক ও এক্সটেনশন | [PRB](models/rm_prb.py), [সজ্জা](models/rm_decoration.py), [অ্যাটাচমেন্ট](models/rm_attachment.py) |
+| ফাইল থেকে তালিকা | [ইমপোর্ট](wizard/rm_bulk_order_import.py), tools/personnel_*.py |
+| বাল্ক অর্ডার | [ব্যাচ](models/rm_bulk_order.py), [ব্যক্তি মেলানো](models/rm_bulk_order_line.py), [রেট](models/rm_bulk_order_rate.py), [কোটেশন](wizard/rm_bulk_quote_preview.py) |
+| মূল্য | [মূল্যতালিকা](data/point_rates.csv), [CSV যাচাই](tools/rate_file.py), [রেট প্রয়োগ](models/rm_prb_rates.py) |
+| স্টক ও উৎপাদন | [র‍্যাক লাইন](models/rm_rack_line.py), [অর্ডার লাইন](models/sale_order_line_workflow.py), [MO](models/mrp_production_workflow.py), [ডেলিভারি](models/stock_picking_workflow.py) |
+| প্রিন্ট | report/ ফোল্ডারে *_reports.xml দিয়ে অ্যাকশন ও *_templates.xml দিয়ে প্রিন্টের বিন্যাস |
+| মেনু, অনুমতি | [মেনু](views/ribbon_medal_menus.xml), [গ্রুপ](security/ribbon_medal_groups.xml), [রেকর্ড রুল](security/ribbon_medal_security.xml), [ACL](security/ir.model.access.csv) |
+| আগের আপগ্রেডের সমস্যা | [PRB সুরক্ষা](models/ir_model_data.py), [পুনরুদ্ধার](docs/upgrade/RECOVERY_86.md), migrations/18.0.2.7.84/ |
 
-# 18.0.2.7.70 · Decoration Kanban repair
+সাধারণ মডেল models/ ফোল্ডারে। বড় মডেলের আলাদা কাজের জন্য একই নামের শেষে _workflow, _rates, _bulk বা _checkout আছে। একই ফর্মের অধীন ছোট লাইন মডেল মূল মডেলের সঙ্গেই থাকে। উইজার্ড ও তার ভিউ wizard/ ফোল্ডারে। সাধারণ হিসাব tools/ ফোল্ডারে। Owl কম্পোনেন্টের JS, XML ও স্টাইল static/src/components/ ফোল্ডারে একসঙ্গে আছে। লোডের ক্রম __manifest__.py এবং সংশ্লিষ্ট __init__.py ফাইলে দেখুন। পুরোনো নোট docs/archive/ ফোল্ডারে রাখা হয়েছে।
 
-Stop the Odoo process that serves this database. Back up your database, filestore and locally edited module images or CSV. Replace the ribbon_medal directory with the extracted directory from this release. Restore local artwork and CSV changes before upgrading. Keep older copies outside the configured addons paths.
+## দৈনন্দিন কাজ
 
-Run Odoo once using the normal configuration with -d YOUR_DATABASE -u ribbon_medal --stop-after-init. Verify the upgrade finishes successfully, then restart with the usual parameters. If the same missing URI field message returns, check the loaded addons path and XML file for an older copy.
+Bulk Orders-এ Order or Filename অথবা Personnel Name, BP or Mobile নির্বাচন করে খুঁজুন। দ্বিতীয়টি আমদানি করা নাম, BP ও মোবাইল এবং সংশোধিত BP ও মোবাইল খোঁজে। বাংলা নামও খোঁজা যায়। Needs Review থেকে Review চাপুন। Preparation Incomplete ফিল্টারে অসমাপ্ত কাজ খুলে Continue Preparation চাপুন। No Quotation দিয়ে কোটেশন তৈরি হয়নি এমন অর্ডার দেখুন। র‍্যাক, পয়েন্ট ও এক্সটেনশনের মোট পরিমাণ দরকার হলে তালিকার কলাম মেনু থেকে চালু করুন।
 
-# 18.0.2.7.69 · Decoration cards
+Prepare Rack Lines-এ প্রক্রিয়া করা সারির মধ্যে সমস্যাযুক্ত সারিও গণনা হয়। Pause চাপলে চলতি ব্যাচ শেষ হবে। সংযোগ বিচ্ছিন্ন হলে Retry চাপুন। একই সমস্যা আবার হলে অর্ডারে ফিরে ত্রুটি দেখুন। Create Quotation আগের মতোই আলাদা ধাপ। [আগের ব্যবহার নির্দেশিকা](docs/USER_MANUAL.md) ঐতিহাসিক তথ্য হিসেবে দেখুন।
 
-Open **Ribbon Medal → Decorations → Ribbons / Medals**. The default Kanban view shows the medal image when Is Medal is checked, including dual-type awards. Otherwise it shows the ribbon image. If artwork is missing, the card identifies the missing image. Click a card to open the existing form or switch to List for table view.
+## আপগ্রেড ও যাচাই
 
-# 18.0.2.7.68 · Production shortages and CSV rates
+1. ডেটাবেস, filestore, বর্তমান অ্যাডঅন এবং স্থানীয়ভাবে পাল্টানো ছবি ও CSV ব্যাকআপ নিন। টেস্ট কপিতে প্রথমে পরীক্ষা করুন। পুরোনো ও নতুন দুটি ribbon_medal একই addons_path-এ রাখবেন না।
+2. টেস্ট সার্ভার বন্ধ করে পুরোনো ফোল্ডার addons_path-এর বাইরে সরান। ZIP থেকে সম্পূর্ণ ribbon_medal বসান। স্থানীয় কাস্টমাইজেশন আলাদা করে মিলিয়ে নিন। মডিউল আনইনস্টল করবেন না। অন্য কাস্টম অ্যাডঅন পুরোনো Python ফাইল থেকে সরাসরি import করলে সূচি দেখে বদলান।
+3. Windows-এর Odoo virtual environment থেকে server ফোল্ডারে নিচের কমান্ড চালান। নিজের কনফিগ ও টেস্ট ডেটাবেসের নাম বসান।
 
-Upgrade ribbon_medal on a test copy first. Preserve any replacement PNGs and edited CSV outside the module before installing a new release. Find Rack Operations inside Ribbon Medal. The Order Control Centre now offers a shortage review for Complete Production and Complete & Deliver. Point Rates supports an explicit CSV preview and update. No rates are imported automatically by this change. See the [user manual](docs/USER_MANUAL.md) and [validation report](docs/VALIDATION_REPORT.md).
+```powershell
+python odoo-bin -c odoo.conf -d TEST_DB -u ribbon_medal --stop-after-init
+```
 
-# 18.0.2.7.67 · Active ribbon and medal rates
+4. সফল হলে সার্ভার চালু করে Ctrl+F5 চাপুন। পুরোনো ও নতুন Award ও Mission সংখ্যা, সংরক্ষিত অ্যাটাচমেন্ট, আর্কাইভ এবং PRB 567-এর র‍্যাক লিংক মিলিয়ে নিন। All Personal Acquisitions → Needs Review দেখুন। পুরোনো টেবিল নিজে মুছবেন না।
+5. একই কর্মীর একাধিক পদক, অবসর, বাদ দেওয়া পদক, শূন্য মূল্য, আলাদা মেডেল সাইজ, র‍্যাকের ছবি ও প্রিন্ট পরীক্ষা করুন। বাল্ক অর্ডারে ডুপ্লিকেট, Pause, Retry, Backorder, কোটেশন, স্টক, উৎপাদন, ডেলিভারি এবং গ্রাহকের নিজস্ব পদকের স্টক হিসাব মিলিয়ে নিন। ব্যবহারকারীর অধিকার অনুযায়ী পৃথকভাবে পরীক্ষা করুন।
+6. আগে টেস্ট কপিতে ফল মিললে লাইভে একই প্রক্রিয়া অনুসরণ করুন। ফিরতে হলে একই সময়ের কোড, ডেটাবেস ও filestore একসঙ্গে ফিরিয়ে আনুন।
 
-A rate is active when the PRB enables that type and the corresponding linked decoration also enables it. With no linked decoration the PRB flag alone applies. Deactivating a type preserves its saved prices. Upgrade ribbon_medal to create the stored eligibility fields. Review draft racks after changing award types and keep a backup of any custom artwork before deploying.
+MS Access-এর আলাদা ইমপোর্টার এই প্যাকেজের বাইরে। Access-এর 87-কে ফাঁকা রাখার নিয়ম উৎসের ইমপোর্টারে যাচাই করুন। Odoo-র অভ্যন্তরীণ ID 87-কে ফাঁকা করার নিয়ম যোগ করা হয়নি। create_date বা কোনো Access তারিখ আমদানির পরিবর্তন নেই।
 
-# Ribbon Medal 18.0.2.7.66
-
-Includes replaceable sample artwork. Review the [image guide](static/src/images/README.md) and [file index](static/src/images/index.csv) before installation. Upgrade in staging and check the product images before publishing. For upgrades from before 18.0.2.7.65, also review the pricing instructions below.
-
-# Ribbon Medal 18.0.2.7.65
-
-**Before issuing new quotations**, open Ribbon Medal → Configuration → Point Rates and Attachment Rates for each company. Only the standard Rajat Jayanti and PPM awards receive initial rates in the installation or upgrade company. Check all zero rates. Zero is a valid price and there is no fallback to a product price.
-
-This version adds five rates per award, a separate charge per attachment and a manager tool for copying rates. It removes the showcase font import, corrects rack padding and adjusts the Awards and Missions headings. See [the user manual](docs/USER_MANUAL.md) and [validation limits](docs/VALIDATION_REPORT.md).
-
-# Ribbon Medal 18.0.2.7.64
-
-Open **Ribbon Medal → Order Control Centre**. See [setup and daily operation](docs/USER_MANUAL.md) and [validation scope](docs/VALIDATION_REPORT.md).
-
-# Ribbon Medal 18.0.2.7.63
-
-See [fastening setup](docs/USER_MANUAL.md) before upgrading production. Review the safety pin product mapping and stock for each Velcro width.
-
-# Ribbon Medal — Personnel Decorations
-
-**18.0.2.7.56 · Odoo 18 · SM Ashraf · LGPL-3**
-
-Personnel decoration records, automatic seniority and batch eligibility, ribbon/medal rack design, quotations, stock visibility, explicit manufacturing and staff-confirmed delivery.
-
-The contact form opens on **Contact Details** for regular partners and **Personnel** for personnel records. Address and communication fields are available in **Contact Details** for both.
-
-The per-line fulfillment choices are reserve exact stock, reserve stock and manufacture the shortage, or manufacture everything. Confirmation freezes the design and creates the delivery and reserves matching finished racks for stock and mixed choices. Revisions are allowed before MO creation. Customer-supplied medals remove the corresponding medal value and inventory requirement.
-
-The **Rack Operations** screens separate Sales, Production and Delivery. Backing and pin options are configurable. Stock details show the selected warehouse's quantities, shortages, thresholds and existing order commitments.
-
-**Bulk Orders** prepare ribbon rack quotations for a responsible buyer and a list of recipients. Upload CSV, Excel, PDF, JPG or PNG, then map the columns. Local Tesseract OCR reads visible tables in images and PDFs that need recognition. An editable review preserves Bangla names and offers English spelling suggestions. The Production and Materials List groups identical racks, assemblies and raw materials for workshop planning.
-
-Use **Insert as Person** to create or match a contact and fill **Select Existing Personnel**. Open **Review Awards** on the bulk row to record awards or missions before preparing its rack.
-
-For Police Personnel, the app estimates missing service dates using a supplied joining date or the BP joining year. **Prepare Rack Lines** also fills missing dates on existing draft bulk rows and applies the configured award rules.
-
-- [User manual](docs/USER_MANUAL.md)
-- [Developer manual](docs/DEVELOPER_MANUAL.md)
-- [Changelog](CHANGELOG.md)
-- [Validation report](docs/VALIDATION_REPORT.md)
-
-Back up the database and filestore, replace the addon directory, restart Odoo, and upgrade `ribbon_medal` on staging first. Assign the roles and verify opening stock and Track Inventory settings before starting fulfillment. See the user manual for PDF import setup.
-
-Patch 2.7.30 fixes the price-preview singleton error, folds individual materials by default, adds confirmation guidance and a Confirm Sale Order button, and reuses waiting deliveries when fulfillment starts. See the current manuals for upgrade backfill behavior.
-
-Patch 2.7.31 adds first-rack entitlement rows, an improved personnel/contact workspace, product-specific material-unit checks and a manager review tool. Rack reports no longer construct BOMs. Existing grams-versus-Units configuration requires an explicitly reviewed material quantity; see the user manual.
-
-Bulk orders support ribbon, tunic and meskit quantities and separate Auto, Individual and Average point pricing. Draft acquisition refresh previews award changes. Contact review lists duplicate serials and offers editable corrections.
-
-Personnel import accepts up to 2,000 rows. **Prepare Rack Lines** calculates racks, points and pricing in resumable batches. Review rates on **Products**, then use **Create Quotation** to review ready items, create drafts by rack type, and defer issues to Backorder.
-
-Rack orders use one outgoing transfer per sale order for compatible items. The **Rack Packing** tab groups the recipient rows by rack type.
+[পরীক্ষা ও সীমাবদ্ধতা](docs/upgrade/VALIDATION_87.md) · [ফাইল পরিবর্তনের তালিকা](docs/FILE_MOVES.md)

@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+import csv
+from pathlib import Path
+
+from odoo import api
 from odoo import _, fields, models
 
 
@@ -9,24 +13,25 @@ class RmRanks(models.Model):
 
     name = fields.Char(required=True)
     code = fields.Char(string='Rank Code')
-    force_id = fields.Many2one(
-        'rm.forces', string='Force', required=True, ondelete='restrict', index=True)
-    seniority_level = fields.Integer(
-        default=0, help='Higher value indicates a more senior rank.')
+    force_id = fields.Many2one('rm.forces', string='Force', required=True, ondelete='restrict', index=True)
+    seniority_level = fields.Integer(default=0, help='Higher value indicates a more senior rank.')
     active = fields.Boolean(default=True)
 
-    person_ids = fields.One2many('res.partner', 'rank_id', string='Personnel',
-                                  domain=[('is_person', '=', True)])
+    person_ids = fields.One2many(
+        'res.partner', 'rank_id', string='Personnel', domain=[('is_person', '=', True)]
+    )
     person_count = fields.Integer(compute='_compute_person_count')
 
     _sql_constraints = [
-        ('code_force_uniq', 'unique(code, force_id)',
-         'Rank code must be unique within a force.'),
+        ('code_force_uniq', 'unique(code, force_id)', 'Rank code must be unique within a force.'),
     ]
 
     def _compute_person_count(self):
-        counts = dict(self.env['res.partner']._read_group(
-            [('is_person', '=', True), ('rank_id', 'in', self.ids)], ['rank_id'], ['__count']))
+        counts = dict(
+            self.env['res.partner']._read_group(
+                [('is_person', '=', True), ('rank_id', 'in', self.ids)], ['rank_id'], ['__count']
+            )
+        )
         for record in self:
             record.person_count = counts.get(record, 0)
 
@@ -44,3 +49,29 @@ class RmRanks(models.Model):
         # collide with the original and trigger the SQL constraint.
         default.setdefault('code', False)
         return super().copy(default)
+
+    @api.model
+    def rm_load_access_ranks(self):
+        """Seed only missing ranks. Do not duplicate, rename or reactivate local entries."""
+        if not self.env.su:
+            from odoo.exceptions import AccessError
+            raise AccessError(_('Rank setup requires module installation privileges.'))
+        known = {
+            (rank.force_id.id, value.strip().casefold())
+            for rank in self.with_context(active_test=False).search([])
+            for value in (rank.code, rank.name) if value
+        }
+        additions = []
+        path = Path(__file__).resolve().parents[1] / 'data' / 'access_ranks.csv'
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            for row in csv.DictReader(stream):
+                force = self.env.ref(row['ForceXML'])
+                keys = {(force.id, row[key].strip().casefold()) for key in ('Code', 'Name')}
+                if not known.isdisjoint(keys):
+                    continue
+                known.update(keys)
+                additions.append(dict(force_id=force.id, code=row['Code'], name=row['Name'],
+                                      seniority_level=int(row['Level'])))
+        if additions:
+            self.create(additions)
+        return True

@@ -15,4 +15,3 @@ class RmSetOrderMoWizard(models.TransientModel):
         if self.quantity <= 0:
             raise UserError(_('Quantity must be greater than zero.'))
         return self.order_id.action_create_mo(quantity=self.quantity)
-

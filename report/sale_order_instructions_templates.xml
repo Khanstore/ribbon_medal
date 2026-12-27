@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="rm_quote_instructions" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//td[@name='td_name']" position="inside">
+            <div t-if="line.rack_type and line._rm_option_label('backing')"><strong>Backing: </strong><span t-esc="line._rm_option_label('backing')"/></div>
+            <div t-if="line.rack_type and line._rm_option_label('pin')"><strong>Fastening: </strong><span t-esc="line._rm_option_label('pin')"/></div>
+            <div t-if="line.rack_type and line.rm_instructions"><strong>Special Instructions: </strong><span t-field="line.rm_instructions"/></div>
+        </xpath>
+    </template>
+</odoo>

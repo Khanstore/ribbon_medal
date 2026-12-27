@@ -1,0 +1,73 @@
+ForceXML,Code,Name,Level
+ribbon_medal.force_police,AIG,AIG,0
+ribbon_medal.force_police,DC,DC,11
+ribbon_medal.force_police,ADC,ADC,10
+ribbon_medal.force_police,AC,AC,8
+ribbon_medal.force_police,Commissioner (Addl IG),Commissioner (Addl IG),15
+ribbon_medal.force_police,TSI,TSI,6
+ribbon_medal.force_police,TI,TI,7
+ribbon_medal.force_police,ASI AB,ASI AB,5
+ribbon_medal.force_police,SI AB,SI AB,6
+ribbon_medal.force_police,Commissioner (DIG),Commissioner (DIG),14
+ribbon_medal.force_ansar,Director,Director,0
+ribbon_medal.force_ansar,DD,DD,0
+ribbon_medal.force_ansar,DG,DG,0
+ribbon_medal.force_ansar,ADG,ADG,0
+ribbon_medal.force_ansar,DDG,DDG,0
+ribbon_medal.force_ansar,District Commandant,District Commandant,0
+ribbon_medal.force_ansar,Battalion Commandant,Battalion Commandant,0
+ribbon_medal.force_ansar,Circle Adjutant,Circle Adjutant,0
+ribbon_medal.force_ansar,Asst Adjutant,Asst Adjutant,0
+ribbon_medal.force_ansar,TAVDO,TAVDO,0
+ribbon_medal.force_ansar,TI,TI,0
+ribbon_medal.force_ansar,PC,PC,0
+ribbon_medal.force_ansar,APC,APC,0
+ribbon_medal.force_ansar,Ansar,Ansar,0
+ribbon_medal.force_ansar,AD,AD,0
+ribbon_medal.force_bgb,NK,NK,0
+ribbon_medal.force_bgb,Director,Director,0
+ribbon_medal.force_bgb,Asst. Director,Asst. Director,0
+ribbon_medal.force_bgb,Deputy Asst Director,Deputy Asst Director,0
+ribbon_medal.force_bgb,Subedar Major,Subedar Major,0
+ribbon_medal.force_bgb,subedar,subedar,0
+ribbon_medal.force_bgb,NK subedar,NK subedar,0
+ribbon_medal.force_bgb,Habildar,Habildar,0
+ribbon_medal.force_bgb,Lance Nayek,Lance Nayek,0
+ribbon_medal.force_bgb,sepoy,sepoy,0
+ribbon_medal.force_bgb,Deputy Director,Deputy Director,0
+ribbon_medal.force_army,Lt,Lt,0
+ribbon_medal.force_army,Colonel,Colonel,0
+ribbon_medal.force_army,Gen,Gen,0
+ribbon_medal.force_army,Lt. Gen,Lt. Gen,0
+ribbon_medal.force_army,Maj. Gen,Maj. Gen,0
+ribbon_medal.force_army,Brig. Gen,Brig. Gen,0
+ribbon_medal.force_army,BSM,BSM,0
+ribbon_medal.force_army,Lt. Col,Lt. Col,0
+ribbon_medal.force_army,Maj.,Maj.,0
+ribbon_medal.force_army,Capt,Capt,0
+ribbon_medal.force_army,RSM,RSM,0
+ribbon_medal.force_army,2Lt,2Lt,0
+ribbon_medal.force_army,H/Capt,H/Capt,0
+ribbon_medal.force_army,H/Lt,H/Lt,0
+ribbon_medal.force_army,MWO,MWO,0
+ribbon_medal.force_army,SWO,SWO,0
+ribbon_medal.force_army,WO,WO,0
+ribbon_medal.force_army,BQMS,BQMS,0
+ribbon_medal.force_army,RQMS,RQMS,0
+ribbon_medal.force_army,CQMS,CQMS,0
+ribbon_medal.force_army,CSM,CSM,0
+ribbon_medal.force_army,Sgt,Sgt,0
+ribbon_medal.force_army,Cpl,Cpl,0
+ribbon_medal.force_army,L Cpl,L Cpl,0
+ribbon_medal.force_army,Snk,Snk,0
+ribbon_medal.force_navy,Admiral,Admiral,0
+ribbon_medal.force_navy,Vice Admiral,Vice Admiral,0
+ribbon_medal.force_navy,Rear Admiral,Rear Admiral,0
+ribbon_medal.force_navy,Commodore,Commodore,0
+ribbon_medal.force_navy,Captain,Captain,0
+ribbon_medal.force_navy,Commander,Commander,0
+ribbon_medal.force_navy,Lt Commander,Lt Commander,0
+ribbon_medal.force_navy,Lieutenant,Lieutenant,0
+ribbon_medal.force_navy,Sub Lieutenant,Sub Lieutenant,0
+ribbon_medal.force_air_force,MWO,MWO,0
+ribbon_medal.force_scouts,ALT,ALT,0

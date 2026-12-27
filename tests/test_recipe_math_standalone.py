@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-spec = importlib.util.spec_from_file_location('workflow_math', Path(__file__).parents[1] / 'models/workflow_math.py')
+spec = importlib.util.spec_from_file_location('workflow_math', Path(__file__).parents[1] / 'tools/workflow_math.py')
 math = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(math)
 

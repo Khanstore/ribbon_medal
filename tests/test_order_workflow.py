@@ -124,6 +124,59 @@ class TestRackOrderWorkflow(TransactionCase):
         self.assertFalse(line.rm_snapshot)
         self.assertEqual(line.price_unit, 600)
 
+    def test_extra_stock_is_not_customer_demand(self):
+        self.stock(self.raw, 9)
+        order, line = self.make_order(quantity=1)
+        original = (order.amount_total, line.price_unit, line.product_uom_qty)
+        wizard = self.env['rm.bulk.production.preview'].browse(line.action_rm_start_with_extra()['res_id'])
+        wizard.extra_ids.quantity = 2
+        self.assertTrue(wizard.can_start)
+        wizard.action_start()
+        root = line.rm_production_ids.filtered(lambda mo: mo.product_id == self.finished)
+        child = line.rm_production_ids.filtered(lambda mo: mo.product_id == self.row)
+        self.assertEqual(root.product_qty, 3)
+        self.assertEqual(child.move_raw_ids.product_uom_qty, 9)
+        self.assertEqual(line.rm_extra_produced_qty, 2)
+        self.assertEqual(order.picking_ids.move_ids.product_uom_qty, 1)
+        self.assertEqual((order.amount_total, line.price_unit, line.product_uom_qty), original)
+        page = order._rm_production_page(line)['finished'][0]
+        self.assertEqual((page['required'], page['make'], page['extra']), (1, 3, 2))
+        (root | child)._rm_force_complete()
+        order.picking_ids.action_assign()
+        self.assertEqual(order.picking_ids.move_ids.quantity, 1)
+        self.assertEqual(self.env['stock.quant']._get_available_quantity(
+            self.finished, self.warehouse.lot_stock_id), 2)
+        with self.assertRaises(UserError):
+            wizard.action_start()
+
+    def test_standalone_stock_has_no_sale_delivery(self):
+        prb = self.env.ref('ribbon_medal.ribbon_medal_prb_jesthata_1')
+        row = self.env['rm.rack.line'].get_or_create([prb.id])
+        rack = self.env['rm.rack.product'].get_or_create([row.id])
+        action = rack.action_manufacture_stock()
+        wizard = self.env[action['res_model']].browse(action['res_id'])
+        wizard.write({'warehouse_id': self.warehouse.id, 'quantity': 3, 'fastening': 'pin'})
+        self.assertTrue(wizard.materials)
+        before = self.env['sale.order'].search_count([])
+        result = wizard.action_produce()
+        model = self.env['mrp.production']
+        orders = model.search(result['domain']) if 'domain' in result else model.browse(result['res_id'])
+        root = orders.filtered(lambda mo: not mo.move_finished_ids.move_dest_ids)
+        self.assertEqual(root.product_qty, 3)
+        self.assertFalse(orders.rm_order_line_id)
+        self.assertEqual(root.location_dest_id, self.warehouse.lot_stock_id)
+        self.assertEqual(self.env['sale.order'].search_count([]), before)
+        self.assertFalse(wizard.exists())
+
+    def test_usage_is_per_confirmed_line(self):
+        rack = self.env['rm.rack.product'].search([('product_id', '=', self.finished.id)])
+        before = rack.use_count
+        order, line = self.make_order(quantity=3)
+        order._rm_record_confirmed_usage()
+        self.assertTrue(line.rm_usage_recorded)
+        self.assertEqual(rack.use_count, before + 1)
+        self.assertTrue(rack.last_used_date)
+
     def test_manufacture_full_quantity_even_with_stock(self):
         order, line = self.make_order()
         self.stock(self.finished, 2)
@@ -425,8 +478,8 @@ class TestRackOrderWorkflow(TransactionCase):
         art = BytesIO()
         Image.new('RGB', (32, 12), '#7b293f').save(art, format='PNG')
         device = self.env['rm.attachment'].create({'name': 'Preview artwork', 'image': b64encode(art.getvalue())})
-        award = self.env['rm.prb'].create({'name': 'Preview ribbon', 'is_ribbon': True, 'attachment_id': device.id})
-        self.env['rm.personal.awards'].create({'person_id': self.person.id, 'award_id': award.id})
+        award = self.env['rm.prb'].create({'rule_category_id': self.env.ref('ribbon_medal.rule_category_award').id, 'name': 'Preview ribbon', 'is_ribbon': True, 'attachment_id': device.id})
+        self.env['rm.personal.acquisition'].create({'person_id': self.person.id, 'prb_id': award.id})
         order = self.env['sale.order'].create({
             'partner_id': self.person.id, 'person_id': self.person.id, 'warehouse_id': self.warehouse.id})
         racks = self.env['rm.rack.product']
@@ -548,12 +601,12 @@ class TestRackOrderWorkflow(TransactionCase):
 
     def test_manual_point_rates_and_device_on_deposit(self):
         award = self.env['rm.prb'].create({
-            'name': 'Rate regression', 'is_ribbon': True, 'is_medal': True,
+            'rule_category_id': self.env.ref('ribbon_medal.rule_category_award').id, 'name': 'Rate regression', 'is_ribbon': True, 'is_medal': True,
             'rm_ribbon_rate': 15, 'rm_tunic_rate': 150, 'rm_mini_rate': 125,
             'rm_tunic_deduction': 100, 'rm_mini_deduction': 75})
         device = self.env['rm.attachment'].create({'name': 'Test device', 'rm_device_rate': 8})
-        self.env['rm.personal.awards'].create({
-            'person_id': self.person.id, 'award_id': award.id, 'attachment_id': device.id})
+        self.env['rm.personal.acquisition'].create({
+            'person_id': self.person.id, 'prb_id': award.id, 'attachment_id': device.id})
         self.env.flush_all()
         self.assertEqual(self.person._rack_price('ribbon'), 23)
         self.assertEqual(self.person._rack_price('tunic_medal'), 158)
@@ -564,8 +617,8 @@ class TestRackOrderWorkflow(TransactionCase):
         self.assertEqual(self.person._rack_price('ribbon'), 25)
 
     def test_first_medal_wizard_has_named_eligibility_without_existing_racks(self):
-        award = self.env['rm.prb'].create({'name': 'First rack award', 'is_medal': True})
-        self.env['rm.personal.awards'].create({'person_id': self.person.id, 'award_id': award.id})
+        award = self.env['rm.prb'].create({'rule_category_id': self.env.ref('ribbon_medal.rule_category_award').id, 'name': 'First rack award', 'is_medal': True})
+        self.env['rm.personal.acquisition'].create({'person_id': self.person.id, 'prb_id': award.id})
         wizard = self.env['rm.sale.line.person.wizard'].create({'person_id': self.person.id, 'rack_type': 'tunic_medal', 'rack_quantity': 2})
         row = wizard.deposit_line_ids.filtered(lambda item: item.award_id == award)
         self.assertEqual(row.acquired_quantity, 1)
@@ -573,8 +626,8 @@ class TestRackOrderWorkflow(TransactionCase):
         self.assertEqual(row.award_name, award.display_name)
 
     def test_person_selection_write_rebuilds_persisted_medal_rows(self):
-        award = self.env['rm.prb'].create({'name': 'Selected person award', 'is_medal': True})
-        self.env['rm.personal.awards'].create({'person_id': self.person.id, 'award_id': award.id})
+        award = self.env['rm.prb'].create({'rule_category_id': self.env.ref('ribbon_medal.rule_category_award').id, 'name': 'Selected person award', 'is_medal': True})
+        self.env['rm.personal.acquisition'].create({'person_id': self.person.id, 'prb_id': award.id})
         wizard = self.env['rm.sale.line.person.wizard'].create({'rack_type': 'tunic_medal'})
         self.assertFalse(wizard.deposit_line_ids)
         wizard.write({'person_id': self.person.id})
@@ -675,3 +728,68 @@ class TestRackOrderWorkflow(TransactionCase):
             self.assertIn(order.name, cells[1].text_content())
             self.assertIn(order._rm_code(), cells[2].text_content())
             self.assertTrue(cells[2].xpath('.//img'))
+
+    def test_shared_catalogue_keeps_independent_recipients(self):
+        other = self.env['res.partner'].create({
+            'name': 'Second QA recipient', 'is_person': True, 'id_number': 'RM-TEST-2792'})
+        order = self.env['sale.order'].create({
+            'partner_id': self.person.id, 'warehouse_id': self.warehouse.id})
+        lines = self.env['sale.order.line'].create([
+            dict(order_id=order.id, product_id=self.finished.id, person_id=person.id,
+                 rack_type='ribbon', product_uom_qty=qty, price_unit=price,
+                 rm_supply_mode='manufacture', rm_instructions=person.name)
+            for person, qty, price in [(self.person, 1, 350), (other, 2, 500)]
+        ])
+        order.action_confirm()
+        self.assertEqual(len(order.picking_ids), 1)
+        for line in lines:
+            self.assertEqual(line.rm_snapshot['person'], line.person_id.id)
+            self.assertEqual(line.rm_snapshot['price'], line.price_unit)
+            self.assertEqual(line.rm_snapshot['quantity'], line.product_uom_qty)
+            self.assertEqual(line.rm_snapshot['instructions'], line.person_id.name)
+            self.assertEqual(line.rm_move_ids.sale_line_id, line)
+        self.assertEqual(lines[0].rm_snapshot['tree'], lines[1].rm_snapshot['tree'])
+
+    def test_combined_production_priority_partial_run(self):
+        late, late_line = self.make_order(quantity=2)
+        early, early_line = self.make_order(quantity=2)
+        late.commitment_date = '2027-02-01 12:00:00'
+        early.commitment_date = '2027-01-01 12:00:00'
+        self.stock(self.raw, 12)
+        planner = self.env['rm.production.pool'].create({'warehouse_id': self.warehouse.id})
+        planner.action_load()
+        row = planner.group_ids.filtered(lambda g: g.product_id == early_line.product_id)
+        self.assertEqual(len(row), 1)
+        self.assertEqual(row.demand, 4)
+        row.quantity = 3
+        planner.action_create()
+        root = early_line.rm_production_ids.filtered(lambda m: m.rm_rack_stage == 'finished')
+        self.assertEqual(root.product_qty, 3)
+        self.assertEqual(root.rm_pool_allocations, {str(early_line.id): 2, str(late_line.id): 1})
+        self.assertEqual(root.rm_source_order_ids, early | late)
+        root.button_mark_done()
+        self.assertEqual(root.state, 'done')
+        self.assertEqual(early_line._rm_allocated_racks(), 2)
+        self.assertEqual(late_line._rm_allocated_racks(), 1)
+        self.assertEqual(late.rm_control_stage, 'partial')
+        next_plan = self.env['rm.production.pool'].create({'warehouse_id': self.warehouse.id})
+        next_plan.action_load()
+        self.assertEqual(next_plan.group_ids.filtered(lambda g: g.product_id == late_line.product_id).demand, 1)
+
+    def test_partial_handover_keeps_rack_link_and_receipt(self):
+        self.stock(self.finished, 2)
+        order, line = self.make_order(quantity=2, mode='stock')
+        picking = order.picking_ids
+        picking.picking_type_id.create_backorder = 'ask'
+        action = picking._rm_handover_prompt()
+        wizard = self.env['rm.handover'].browse(action['res_id'])
+        wizard.item_ids.quantity = 1
+        wizard.write({'kind': 'rep', 'name': 'Partial recipient', 'mobile': '01700000001'})
+        wizard.action_deliver()
+        self.assertEqual(picking.state, 'done')
+        self.assertEqual(picking.rm_received_by, 'Partial recipient')
+        self.assertEqual(line.qty_delivered, 1)
+        pending = order.picking_ids.filtered(lambda p: p.state not in ('done', 'cancel'))
+        self.assertEqual(pending.move_ids.rm_order_line_id, line)
+        self.assertEqual(pending.move_ids.product_uom_qty, 1)
+        self.assertFalse(pending.rm_received_by)

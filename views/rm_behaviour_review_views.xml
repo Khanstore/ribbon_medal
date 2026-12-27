@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_review_form" model="ir.ui.view">
+  <field name="name">rm.feedback.form</field><field name="model">rm.behaviour.review</field>
+  <field name="arch" type="xml"><form string="Internal review"><group>
+    <field name="partner_id" readonly="1" force_save="1"/><field name="order_id" domain="[('partner_id','=',partner_id)]"/>
+    <field name="score" groups="ribbon_medal.group_ribbon_medal_manager"/>
+    <field name="comment" placeholder="Describe what happened during this interaction."/>
+  </group><footer><button special="save" string="Save review" class="btn-primary"/><button special="cancel" string="Cancel"/></footer></form></field>
+ </record>
+</odoo>

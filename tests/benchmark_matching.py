@@ -12,7 +12,9 @@ def extract(path,names):
         if isinstance(node,ast.FunctionDef) and node.name in names:
             node.decorator_list=[]
             exec(compile(ast.Module(body=[node],type_ignores=[]),path,'exec'),globals())
-extract('models/rm_bulk_order.py',['_identifier','_mobile_key','_personnel_match_index','_compute_match_candidates'])
+extract('tools/bulk_order.py',['_identifier','_mobile_key'])
+extract('models/rm_bulk_order.py',['_personnel_match_index'])
+extract('models/rm_bulk_order_line.py',['_compute_match_candidates'])
 extract('wizard/rm_bulk_order_import.py',['_read_csv'])
 
 class Rows(list):

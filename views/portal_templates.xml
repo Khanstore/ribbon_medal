@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_rack_status" name="My rack orders"><t t-call="portal.portal_layout">
+  <div class="container py-4"><h2>My rack orders</h2><p>Latest 50 confirmed orders placed directly under your account.</p>
+  <table class="table"><thead><tr><th>Order</th><th>Expected delivery</th><th>Stage</th></tr></thead>
+   <tbody><tr t-foreach="rack_orders" t-as="row"><td><a t-att-href="'/my/orders/%s' % row.id" t-out="row.name"/></td>
+   <td><span t-field="row.commitment_date"/></td><td><span t-field="row.rm_control_stage"/></td></tr></tbody>
+  </table><p t-if="not rack_orders">No confirmed rack orders for this account.</p></div>
+ </t></template>
+</odoo>

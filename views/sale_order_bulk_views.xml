@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_rm_bulk" model="ir.ui.view">
+        <field name="name">sale.order.rm.bulk</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <field name="rm_bulk_order_ids" invisible="1" groups="ribbon_medal.group_rm_sales"/>
+                <field name="rm_split_bulk_id" invisible="1" groups="ribbon_medal.group_rm_sales"/>
+                <button name="action_rm_bulk_order" type="object" class="oe_stat_button" icon="fa-users" groups="ribbon_medal.group_rm_sales" invisible="state not in ('draft', 'sent') and not rm_bulk_order_ids and not rm_split_bulk_id" string="Bulk Order"/>
+                <button name="action_print_rm_production_list" type="object" class="oe_stat_button" icon="fa-print" groups="ribbon_medal.group_rm_sales" invisible="state != 'sale' or not has_rack_lines" string="Production List"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

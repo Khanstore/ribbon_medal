@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_sale_feedback" model="ir.ui.view">
+  <field name="name">rm.sale.feedback</field><field name="model">sale.order</field><field name="inherit_id" ref="sale.view_order_form"/>
+  <field name="arch" type="xml"><xpath expr="//sheet/notebook[1]" position="before">
+    <div groups="ribbon_medal.group_rm_sales" class="d-flex align-items-center gap-2 mb-2" invisible="not id or not partner_id">
+      <button name="action_rm_share_review" type="object" class="btn p-0 border-0 rm_score_button" invisible="not rm_review_badge" title="Share internal comment on WhatsApp">
+          <field name="rm_review_badge" widget="html" readonly="1" class="oe_inline"/>
+      </button>
+      <button name="action_rm_review_customer" type="object" class="btn btn-secondary ms-auto" string="Review Customer"/>
+    </div>
+  </xpath></field>
+ </record>
+</odoo>

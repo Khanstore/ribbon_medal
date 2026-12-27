@@ -20,8 +20,7 @@
                         </div>
                     </div>
                     <div class="o_rm_preview" aria-label="Rack preview">
-                        <field name="rack_preview_html" widget="html" readonly="1" nolabel="1"
-                               invisible="not rack_preview_html"/>
+                        <field name="rack_preview_html" widget="html" readonly="1" nolabel="1" invisible="not rack_preview_html"/>
                         <div class="text-muted text-center" invisible="rack_preview_html">
                             <i class="fa fa-picture-o fa-lg mb-2" aria-hidden="true"/>
                             <div invisible="person_id">Select a person to preview the rack</div>
@@ -31,9 +30,8 @@
                 </div>
                 <div class="o_rm_wizard_summary">
                     <group>
-                        <field name="person_id" required="not configuration_locked" readonly="configuration_locked" context="{'rm_person_picker': True}" placeholder="Name, BP, mobile, email, rank or posting"  options="{'no_open': True}"/>
-                        <field name="preview_revision" widget="rm_edit_rack_person" nolabel="1"
-                               invisible="not person_id or configuration_locked"/>
+                        <field name="person_id" required="not configuration_locked" readonly="configuration_locked" context="{'rm_person_picker': True}" placeholder="Name, BP, mobile, email, rank or posting" options="{'no_open': True}"/>
+                        <field name="preview_revision" widget="rm_edit_rack_person" nolabel="1" invisible="not person_id or configuration_locked"/>
                         <field name="rack_quantity" readonly="configuration_locked"/>
                         <field name="rm_fastening_type" invisible="1" force_save="1"/>
                         <field name="has_history" invisible="1"/>
@@ -47,9 +45,7 @@
                             </div>
                         </div>
                         <field name="rm_fastening_override" invisible="rack_type != 'ribbon' or rm_fastening_type != 'velcro' or configuration_locked"/>
-                        <field name="rm_fastening_product_id" options="{'no_create': True}"
-                               invisible="rack_type != 'ribbon' or rm_fastening_type != 'velcro' or not rm_fastening_override or configuration_locked"
-                               required="rack_type == 'ribbon' and rm_fastening_type == 'velcro' and rm_fastening_override and not configuration_locked"/>
+                        <field name="rm_fastening_product_id" options="{'no_create': True}" invisible="rack_type != 'ribbon' or rm_fastening_type != 'velcro' or not rm_fastening_override or configuration_locked" required="rack_type == 'ribbon' and rm_fastening_type == 'velcro' and rm_fastening_override and not configuration_locked"/>
                         <field name="rm_fastening_cm" invisible="rack_type != 'ribbon' or rm_fastening_type != 'velcro' or not rm_fastening_override or configuration_locked"/>
                         <field name="rm_fastening_extra" invisible="rack_type != 'ribbon' or rm_fastening_type != 'velcro' or not rm_fastening_override or configuration_locked"/>
                         <field name="fastening_summary" invisible="rack_type != 'ribbon' or not fastening_summary"/>
@@ -58,8 +54,7 @@
                     <section class="o_rm_stock_choice" aria-label="Warehouse stock and fulfillment">
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
                             <h4 class="mb-0">Warehouse Stock</h4>
-                            <button name="action_refresh_stock" type="object" string="Refresh Stock" icon="fa-refresh"
-                                    class="btn-secondary btn-sm" invisible="not person_id"/>
+                            <button name="action_refresh_stock" type="object" string="Refresh Stock" icon="fa-refresh" class="btn-secondary btn-sm" invisible="not person_id"/>
                         </div>
                         <field name="rack_stock_details" widget="rm_reservation_stock" readonly="1" nolabel="1"/>
                         <div class="o_rm_supply_choice">
@@ -86,10 +81,8 @@
                     </field>
                 </div>
                 <footer>
-                    <button name="action_confirm" type="object" string="Apply Rack" class="btn-primary"
-                            invisible="configuration_locked or not person_id"/>
-                    <button name="action_confirm" type="object" string="Save Fulfillment Choice" class="btn-primary"
-                            invisible="not configuration_locked or fulfillment_locked"/>
+                    <button name="action_confirm" type="object" string="Apply Rack" class="btn-primary" invisible="configuration_locked or not person_id"/>
+                    <button name="action_confirm" type="object" string="Save Fulfillment Choice" class="btn-primary" invisible="not configuration_locked or fulfillment_locked"/>
                     <button string="Close" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

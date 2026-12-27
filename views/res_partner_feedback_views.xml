@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_partner_feedback" model="ir.ui.view">
+  <field name="name">rm.partner.feedback</field><field name="model">res.partner</field>
+  <field name="inherit_id" ref="view_partner_form_rm_is_person"/>
+  <field name="arch" type="xml">
+   <xpath expr="//sheet/notebook[1]" position="before">
+    <div groups="ribbon_medal.group_rm_sales" class="d-flex align-items-center gap-2 mb-2" invisible="not id">
+      <button name="action_rm_share_review" type="object" class="btn p-0 border-0 rm_score_button" invisible="not rm_review_badge" title="Share internal comment on WhatsApp">
+          <field name="rm_review_badge" widget="html" readonly="1" class="oe_inline"/>
+      </button>
+      <button name="action_rm_review_customer" type="object" class="btn btn-secondary ms-auto" string="Review Customer"/>
+    </div>
+   </xpath>
+   <xpath expr="//page[@name='personnel_service_info']" position="inside">
+    <group string="Fastening history" groups="ribbon_medal.group_rm_sales"><field name="rm_pin_preference" placeholder="Auto from history"/><field name="rm_history_note" readonly="1"/></group>
+   </xpath>
+   <xpath expr="//sheet/notebook[1]" position="inside">
+    <page string="Internal Reviews" groups="ribbon_medal.group_rm_sales">
+      <field name="rm_review_ids" readonly="1"><list create="0" edit="0" delete="0">
+        <field name="create_date"/><field name="create_uid"/><field name="score"/><field name="comment"/><field name="order_id"/>
+      </list></field>
+    </page>
+   </xpath>
+  </field>
+ </record>
+</odoo>

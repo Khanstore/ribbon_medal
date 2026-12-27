@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Adds the order's own Order Date right after Order Reference on
+         the standard sale.order.line list view - used by the Person
+         form's "Ordered Racks" / "Racks Not Delivered" smart buttons
+         (see rm_sale_line_action_views() context in res_partner.py for
+         the default group-by-Order that goes with this). Inheriting
+         the shared view (rather than a bespoke one) keeps this in sync
+         with whatever else already renders correctly here. -->
+
+    <record id="view_order_line_tree_rm_order_date" model="ir.ui.view">
+        <field name="name">sale.order.line.tree.rm.order.date</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.view_order_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="order_id" position="after">
+                <field name="order_date"/>
+            </field>
+        </field>
+    </record>
+</odoo>

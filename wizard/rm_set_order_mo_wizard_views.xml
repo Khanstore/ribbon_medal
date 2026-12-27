@@ -10,8 +10,7 @@
                     <field name="quantity"/>
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object"
-                            string="Generate" class="btn-primary"/>
+                    <button name="action_confirm" type="object" string="Generate" class="btn-primary"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

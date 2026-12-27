@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="rm_scan_block">
+        <table t-if="production_header" class="rm-production-header table-borderless">
+            <tbody><tr>
+                <td style="width:20%;text-align:left;padding-left:4mm"><div style="display:inline-block;vertical-align:middle" t-out="order._rm_scan_url()" t-options="{'widget':'barcode','symbology':'QR','width':280,'height':280,'quiet':1,'img_style':'width:20mm;height:20mm;'}"/>
+        </td>
+                <td class="rm-head-meta"><t t-out="0"/></td>
+                <td style="width:28%;text-align:right"><div style="display:inline-block;vertical-align:middle;text-align:center">
+                <div t-out="order._rm_code()" t-options="{'widget':'barcode','symbology':'Code128','width':540,'height':105,'quiet':1,'img_style':'width:43mm;height:10mm;'}"/>
+                <div style="font-size:9pt"><strong t-out="order.name"/> · <span t-out="order._rm_code()"/></div>
+            </div>
+            </td>
+            </tr></tbody>
+        </table>
+        <div t-else="" style="float:right;white-space:nowrap;text-align:right;page-break-inside:avoid;background:white;">
+            <div style="display:inline-block;vertical-align:middle;text-align:center">
+                <div t-out="order._rm_code()" t-options="{'widget':'barcode','symbology':'Code128','width':540,'height':105,'quiet':1,'img_style':'width:46mm;height:10mm;'}"/>
+                <div style="font-size:9pt"><strong t-out="order.name"/> · <span t-out="order._rm_code()"/></div>
+            </div>
+            <div style="display:inline-block;vertical-align:middle" t-out="order._rm_scan_url()" t-options="{'widget':'barcode','symbology':'QR','width':280,'height':280,'quiet':1,'img_style':'width:20mm;height:20mm;'}"/>
+        </div>
+    </template>
+
+    <template id="rm_delivery_scan" inherit_id="stock.report_delivery_document">
+        <xpath expr="//div[hasclass('page')]/*[1]" position="before">
+            <t t-if="o.picking_type_code == 'outgoing' and o.move_ids.rm_order_line_id and o.sale_id and o.sale_id.rm_control_stage">
+                <t t-call="ribbon_medal.rm_scan_block"><t t-set="production_header" t-value="False"/><t t-set="order" t-value="o.sale_id"/></t>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="report_rm_labels">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page">
+                    <div t-foreach="o._rm_package_labels()" t-as="pack" style="border:1px dashed #777;padding:2mm;width:88mm;max-width:100%;page-break-inside:avoid;margin:0 0 1mm 0;">
+                        <table style="width:100%;table-layout:fixed;font-size:9pt;line-height:1.25;border:none;">
+                            <tr>
+                                <td style="width:30%;vertical-align:top;padding:1mm">
+                                    <div t-out="o._rm_scan_url()" t-options="{'widget':'barcode','symbology':'QR','width':280,'height':280,'quiet':1,'img_style':'width:23mm;height:23mm;'}"/>
+                                </td>
+                                <td style="width:70%;vertical-align:top;padding:1mm">
+                                    <strong style="font-size:11pt" t-out="pack['person']"/>
+                                    <div t-out="' · '.join(filter(None, [pack['rank'], pack['workplace']]))"/>
+                                    <div t-if="pack['bp']">BP <span t-out="pack['bp']"/></div>
+                                    <div t-if="pack['quantities'].get('ribbon')">
+                                        Ribbon <span t-out="'%g' % pack['quantities']['ribbon']"/> set
+                                        <t t-if="pack['pins']"> (<span t-out="' / '.join((pin if len(pack['pins']) == 1 else '%g %s' % (qty,pin)) for pin,qty in pack['pins'].items() if pin)"/>)</t>
+                                    </div>
+                                    <div t-if="pack['quantities'].get('tunic_medal')">Tunic Medal <span t-out="'%g' % pack['quantities']['tunic_medal']"/> set</div>
+                                    <div t-if="pack['quantities'].get('meskit_medal')">Messkit Medal <span t-out="'%g' % pack['quantities']['meskit_medal']"/> set</div>
+                                    <div t-out="pack['code']" t-options="{'widget':'barcode','symbology':'Code128','width':550,'height':100,'quiet':1,'img_style':'width:48mm;height:10mm;'}"/>
+                                    <div style="font-size:8pt"><strong t-field="o.name"/> · <span t-out="pack['code']"/></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

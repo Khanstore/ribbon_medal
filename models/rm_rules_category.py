@@ -7,12 +7,16 @@ class RmAcquisitionRules(models.Model):
     _description = 'Award Acquisition Rule Category'
     _order = 'name'
 
-    name = fields.Selection([
-        ('batch', 'Batch'),
-        ('missions', 'Missions'),
-        ('award', 'Awards'),
-        ('seniority', 'Seniority'),
-    ], required=True, string='Rule Category')
+    name = fields.Selection(
+        [
+            ('batch', 'Batch'),
+            ('missions', 'Missions'),
+            ('award', 'Awards'),
+            ('seniority', 'Seniority'),
+        ],
+        required=True,
+        string='Rule Category',
+    )
     details = fields.Text()
     active = fields.Boolean(default=True)
 

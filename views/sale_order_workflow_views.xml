@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_sale_bulk_production" model="ir.ui.view">
+        <field name="name">sale.order.form.rm.bulk.production</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="ribbon_medal.view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_rm_combined_production" type="object" string="Combined Planner" invisible="state != 'sale' or not has_rack_lines" groups="ribbon_medal.group_rm_production"/>
+                <button name="action_rm_preview_bulk_production" type="object" string="Start This Order" invisible="state != 'sale' or not has_rack_lines" groups="ribbon_medal.group_rm_sales"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_rm_order_workflow" model="ir.ui.view">
+        <field name="name">sale.order.rm.workflow</field><field name="model">sale.order</field>
+        <field name="inherit_id" ref="ribbon_medal.view_order_form_inherit_ribbon_medal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="rm_status" optional="show" readonly="1"/>
+                <field name="rm_supply_mode" optional="show"/>
+                <field name="rm_fastening_type" optional="show" readonly="1"/>
+                <button name="action_rm_open" type="object" string="Stock / Production" icon="fa-cubes" invisible="not is_rack_line"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

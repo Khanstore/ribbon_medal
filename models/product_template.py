@@ -21,6 +21,8 @@ class ProductTemplate(models.Model):
     # offer a "Racks Only" filter that shows just the finished-rack MOs,
     # not every Line/Part MO along the way.
     rm_is_finished_rack = fields.Boolean(
-        default=False, copy=False,
+        default=False,
+        copy=False,
         help='Technical flag: this product is a finished Rack/Medal Rack '
-             "assembly (as opposed to one of its Line/Part components).")
+        "assembly (as opposed to one of its Line/Part components).",
+    )

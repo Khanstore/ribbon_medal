@@ -16,43 +16,62 @@ class RmSetOrder(models.Model):
     the user. `action_create_mo` then raises a `mrp.production` against
     that BoM for whatever quantity of racks is requested.
     """
+
     _name = 'rm.set.order'
     _description = 'Ribbon Rack Set Order'
     _order = 'id desc'
 
     name = fields.Char(default='New', copy=False, readonly=True)
     person_id = fields.Many2one(
-        'res.partner', required=True, string='Person', ondelete='restrict', index=True,
-        domain=[('is_person', '=', True)])
+        'res.partner',
+        required=True,
+        string='Person',
+        ondelete='restrict',
+        index=True,
+        domain=[('is_person', '=', True)],
+    )
     product_id = fields.Many2one(
-        'product.product', required=True, string='Ribbon Rack Product',
+        'product.product',
+        required=True,
+        string='Ribbon Rack Product',
         default=lambda self: self._default_product_id(),
-        help='The finished "Ribbon Rack" product this order manufactures.')
+        help='The finished "Ribbon Rack" product this order manufactures.',
+    )
     template_id = fields.Many2one(
-        'rm.set.template', string='Set Template', required=True,
+        'rm.set.template',
+        string='Set Template',
+        required=True,
         default=lambda self: self._default_template_id(),
-        help='Defines what this set is made of, as category-level rules '
-             'rather than a fixed recipe.')
+        help='Defines what this set is made of, as category-level rules rather than a fixed recipe.',
+    )
     quantity = fields.Float(string='Default Quantity', default=1.0, required=True)
     unit_price = fields.Float(
-        string='Unit Price', compute='_compute_unit_price',
+        string='Unit Price',
+        compute='_compute_unit_price',
         help="This person's rack_total_price: sum of each acquired "
-             "ribbon's list price plus each acquisition's attachment "
-             'device list price (when set).')
+        "ribbon's list price plus each acquisition's attachment "
+        'device list price (when set).',
+    )
     total_price = fields.Float(string='Estimated Total Price', compute='_compute_unit_price')
     bom_id = fields.Many2one(
-        'mrp.bom', string='Bill of Materials', readonly=True, copy=False,
+        'mrp.bom',
+        string='Bill of Materials',
+        readonly=True,
+        copy=False,
         help="This person's specific ribbon combination, built the first "
-             'time a BoM is needed and reused after that.')
+        'time a BoM is needed and reused after that.',
+    )
     line_ids = fields.One2many(
-        'rm.set.order.line', 'order_id', string='Per-Cell Component Selections',
+        'rm.set.order.line',
+        'order_id',
+        string='Per-Cell Component Selections',
         help='Explicit product choices for template rules marked "User '
-             'Picks Product" that cannot be auto-resolved (e.g. which '
-             'backing material) - RIBBON and ATTACHMENT resolve '
-             'automatically from the acquisition itself and never need '
-             'a row here.')
-    mrp_production_ids = fields.One2many(
-        'mrp.production', 'rm_set_order_id', string='Manufacturing Orders')
+        'Picks Product" that cannot be auto-resolved (e.g. which '
+        'backing material) - RIBBON and ATTACHMENT resolve '
+        'automatically from the acquisition itself and never need '
+        'a row here.',
+    )
+    mrp_production_ids = fields.One2many('mrp.production', 'rm_set_order_id', string='Manufacturing Orders')
     mrp_production_count = fields.Integer(compute='_compute_mrp_production_count')
 
     def _default_product_id(self):
@@ -60,8 +79,7 @@ class RmSetOrder(models.Model):
         return rack_tmpl.product_variant_id if rack_tmpl else self.env['product.product']
 
     def _default_template_id(self):
-        return self.env['rm.set.template'].search(
-            [('category', '=', 'ribbon_rack')], limit=1)
+        return self.env['rm.set.template'].search([('category', '=', 'ribbon_rack')], limit=1)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -94,10 +112,12 @@ class RmSetOrder(models.Model):
             raise UserError(_('Select a Set Template first.'))
         acquisitions = self.env['rm.acquisition'].search([('person_id', '=', self.person_id.id)])
         rules = self.template_id.component_rule_ids.filtered(
-            lambda r: r.is_user_selected and r.category_id.code not in ('RIBBON', 'ATTACHMENT'))
+            lambda r: r.is_user_selected and r.category_id.code not in ('RIBBON', 'ATTACHMENT')
+        )
         Line = self.env['rm.set.order.line']
-        existing = set(Line.search([('order_id', '=', self.id)]).mapped(
-            lambda l: (l.award_id.id, l.category_id.id)))
+        existing = set(
+            Line.search([('order_id', '=', self.id)]).mapped(lambda l: (l.award_id.id, l.category_id.id))
+        )
         to_create = []
         for rule in rules:
             if rule.scope == 'per_rack':
@@ -110,11 +130,13 @@ class RmSetOrder(models.Model):
                         continue
                     key = (acquisition.award_id.id, rule.category_id.id)
                     if key not in existing:
-                        to_create.append({
-                            'order_id': self.id,
-                            'award_id': acquisition.award_id.id,
-                            'category_id': rule.category_id.id,
-                        })
+                        to_create.append(
+                            {
+                                'order_id': self.id,
+                                'award_id': acquisition.award_id.id,
+                                'category_id': rule.category_id.id,
+                            }
+                        )
                         existing.add(key)
         if to_create:
             Line.create(to_create)
@@ -172,9 +194,10 @@ class RmSetOrder(models.Model):
             raise UserError(_('Select a Set Template first.'))
         acquisitions = self.env['rm.acquisition'].search([('person_id', '=', self.person_id.id)])
         if not acquisitions:
-            raise UserError(_(
-                '%s has no acquisitions on the Acquisition Ledger to build a set for.'
-            ) % self.person_id.display_name)
+            raise UserError(
+                _('%s has no acquisitions on the Acquisition Ledger to build a set for.')
+                % self.person_id.display_name
+            )
 
         rules = self.template_id.component_rule_ids
         missing = []
@@ -205,25 +228,34 @@ class RmSetOrder(models.Model):
         if missing:
             raise UserError(_('Missing product selection(s):\n- %s') % '\n- '.join(missing))
 
-        return [(0, 0, {
-            'product_id': product_id,
-            'product_qty': qty,
-            'product_uom_id': uom_id,
-        }) for (product_id, uom_id), qty in totals.items()]
+        return [
+            (
+                0,
+                0,
+                {
+                    'product_id': product_id,
+                    'product_qty': qty,
+                    'product_uom_id': uom_id,
+                },
+            )
+            for (product_id, uom_id), qty in totals.items()
+        ]
 
     def action_get_or_create_bom(self):
         """Return this order's BoM, creating it the first time it's needed."""
         self.ensure_one()
         if self.bom_id:
             return self.bom_id
-        bom = self.env['mrp.bom'].create({
-            'product_tmpl_id': self.product_id.product_tmpl_id.id,
-            'product_id': self.product_id.id,
-            'product_qty': 1.0,
-            'type': 'normal',
-            'code': f'RACK-{self.person_id.display_name}',
-            'bom_line_ids': self._prepare_bom_lines(),
-        })
+        bom = self.env['mrp.bom'].create(
+            {
+                'product_tmpl_id': self.product_id.product_tmpl_id.id,
+                'product_id': self.product_id.id,
+                'product_qty': 1.0,
+                'type': 'normal',
+                'code': f'RACK-{self.person_id.display_name}',
+                'bom_line_ids': self._prepare_bom_lines(),
+            }
+        )
         self.bom_id = bom.id
         return bom
 
@@ -257,14 +289,16 @@ class RmSetOrder(models.Model):
         self.ensure_one()
         bom = self.action_get_or_create_bom()
         qty = quantity if quantity else (self.quantity or 1.0)
-        production = self.env['mrp.production'].create({
-            'product_id': self.product_id.id,
-            'product_qty': qty,
-            'product_uom_id': self.product_id.uom_id.id,
-            'bom_id': bom.id,
-            'rm_set_order_id': self.id,
-            'origin': self.name,
-        })
+        production = self.env['mrp.production'].create(
+            {
+                'product_id': self.product_id.id,
+                'product_qty': qty,
+                'product_uom_id': self.product_id.uom_id.id,
+                'bom_id': bom.id,
+                'rm_set_order_id': self.id,
+                'origin': self.name,
+            }
+        )
         production.action_confirm()
         # Note: deliberately NOT auto-opening the mrp.production form here.
         # Use the "Manufacturing Orders" smart button on this order (list
@@ -274,9 +308,11 @@ class RmSetOrder(models.Model):
             'tag': 'display_notification',
             'params': {
                 'title': _('Manufacturing Order Created'),
-                'message': _('%s was created and confirmed for %s (qty %s). '
-                             'Use the Manufacturing Orders button to view it.')
-                           % (production.name, self.person_id.display_name, qty),
+                'message': _(
+                    '%s was created and confirmed for %s (qty %s). '
+                    'Use the Manufacturing Orders button to view it.'
+                )
+                % (production.name, self.person_id.display_name, qty),
                 'type': 'success',
                 'sticky': False,
             },
@@ -291,4 +327,3 @@ class RmSetOrder(models.Model):
             'view_mode': 'list,form',
             'domain': [('rm_set_order_id', '=', self.id)],
         }
-

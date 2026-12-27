@@ -16,8 +16,8 @@ def load(name, path):
     return module
 
 
-word = load('word_reader', 'wizard/personnel_docx.py')
-text = load('personnel_text', 'models/personnel_text.py')
+word = load('word_reader', 'tools/personnel_docx.py')
+text = load('personnel_text', 'tools/personnel_text.py')
 HEADERS = ['ক্রমিক নং', 'নাম', 'বিপি নম্বর', 'মোবাইল নম্বর', 'পদবি']
 
 

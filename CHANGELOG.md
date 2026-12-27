@@ -1,6 +1,54 @@
+# 18.0.2.8.0 · Combined production and partial delivery
+
+Warehouse-scoped combined planning for confirmed individual and bulk orders, exact recipe groups, earliest delivery priority, smaller runs and optional extra stock. Finished-rack-only operations menu, retained supporting work, automatic dependency-first completion and shortage review. Shared MO links, separate recipient allocations, native partial delivery/backorders and handover history. Combined packing labels, two comparison controls and compact rack report spacing. See docs/PRODUCTION_100_BN.md and docs/DEVELOPER_MANUAL.md.
+
+# 18.0.2.7.99 · Personnel form layout
+
+Rack estimates is the default first tab. Show warehouse information above the tabs on the right. Keep the summary visible across tabs and display rack cards directly below the tab bar. Preserve image comparison, pricing and order workflows.
+
+# 18.0.2.7.98 · Ribbon Rack variants
+
+Rack Combination and Fastening are independent attributes on the original Ribbon Rack template. Select the fitting on drafts and create only requested pairs. Migrate verified legacy combinations without changing variant IDs. Rack Display opens first and compares the selected design to the latest confirmed order. See docs/RIBBON_VARIANTS_98_BN.md.
+
+# 18.0.2.7.97 · Custom comparison and fastening stock
+
+Compare the calculated and selected rack by type. Show exact alternative stock on demand. Rework through a production order with full reservations. Keep existing configured products and create new fitted ribbon variants on the shared template. See docs/FASTENING_97_BN.md.
+
+# 18.0.2.7.96 · Personnel dashboard
+
+Open the dedicated profile from Personnel. Compare current and previous rack designs, inspect stock and recent orders, and create drafts for selected racks. Full contact details remain accessible under More. See docs/PERSONNEL_96_BN.md for upgrade checks.
+
+# 18.0.2.7.95 · Ready stock and additional production
+
+Manufacture catalogue racks without a customer. Add optional units to an individual or bulk production run. Keep customer demand separate and deduct supplied medals once. Record usage per confirmed recipient line. Group Rack Sales by order and display the partner. Update artwork and PRB thumbnails. Batch pending transfer counts, reuse image layers and shared production report quantities, and normalize phone lookups.
+
+# 18.0.2.7.94 · Bulk manufacturing and stock availability
+
+Group identical quantities inside each production batch. Build the ordered delivery destination list once per batch. Fetch sibling assemblies together in the production preview. Look up commitments once per company in each stock panel computation. Keep stock reservation and supplied materials per recipient.
+
+# 18.0.2.7.93 · Bulk order quantities and pricing
+
+Group identical prepared attachment plans after resolving each person. Reuse manual pricing within one rate application for matching snapshots and quantity. Group simple positive header edits with per-row fallback on failure. Keep live quotation pricing and conflict handling separate.
+
+# 18.0.2.7.92 · Bulk processing and confirmation performance
+
+Reuse catalogue designs within a single order. Batch eligible ledger reads, compact repeated duplicate messages, group identical staging writes and reuse validated delivery moves. Reuse draft report details and standard pin labels. Add product lookup indexes and comparison tests. Matching rules, pricing, stock priority and approval steps remain unchanged.
+
+# 18.0.2.7.91 · Ribbon artwork
+
+Updated 24 ribbon files. Retained the separate Yugoslavia image. Catalog reload skips decoding when both source and saved image match the previous import. Custom product images stay protected.
+
+# 18.0.2.7.88 · Retirement, RAB/SRB and rack printing
+
+Shows the retirement date with completed service, adds a separate RAB/SRB mission and keeps production rows together. Pair with Ribbon Access Sync 18.0.1.1.2.
+
+# 18.0.2.7.87 · Structure, live preview and bulk preparation
+
+See [README](README.md) for the file index, workflow updates, validation and upgrade procedure. Earlier migration notes are in docs/upgrade/.
+
 # 18.0.2.7.83 · Rack printing
 
-Both copies share the QR and barcode layout. Award row dividers, currency labels, medal order and page breaks have been updated. See docs/RELEASE_83.md for the upgrade and print checklist.
+Both copies share the QR and barcode layout. Award row dividers, currency labels, medal order and page breaks have been updated. See docs/archive/RELEASE_83.md for the upgrade and print checklist.
 
 # 18.0.2.7.82 · Bulk review, delivery and production printing
 
@@ -8,7 +56,7 @@ Adds delivery shortage review, individual bulk row retry and production print ch
 
 # 18.0.2.7.81 · Police units, award selection and adhesive stock
 
-The uploaded directory contains 749 police units. Personal Awards and Missions now use separate category filters. Adhesive stock, purchasing and recipes use grams. Rack Insights adds workshop closure days and optional labour estimates. See docs/RELEASE_81.md for upgrade steps and stock checks.
+The uploaded directory contains 749 police units. Personal Awards and Missions now use separate category filters. Adhesive stock, purchasing and recipes use grams. Rack Insights adds workshop closure days and optional labour estimates. See docs/archive/RELEASE_81.md for upgrade steps and stock checks.
 
 # 18.0.2.7.80 · Awards
 

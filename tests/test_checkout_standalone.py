@@ -14,8 +14,8 @@ def method(module, name):
     exec(compile(ast.Module([fn], type_ignores=[]), module, 'exec'), ns)
     return ns[name]
 
-pay = method('rm_control', '_rm_collect_payment')
-reserve = method('rm_order_workflow', '_rm_reserve_on_confirmation')
+pay = method('sale_order_control', '_rm_collect_payment')
+reserve = method('stock_move', '_rm_reserve_on_confirmation')
 
 class Rows(list):
     def filtered(self, test):

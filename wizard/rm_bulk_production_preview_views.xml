@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_bulk_production_preview" model="ir.ui.view">
+        <field name="name">rm.bulk.production.preview.form</field>
+        <field name="model">rm.bulk.production.preview</field>
+        <field name="arch" type="xml">
+            <form string="Start Bulk Production">
+                <group><field name="order_id" readonly="1"/></group>
+                <field name="selected_id" invisible="1"/>
+                <separator string="Extra Production (optional)"/>
+                <p>Enter only the additional sets to keep in stock. Ordered quantity, price and delivery stay unchanged.</p>
+                <field name="extra_ids" nolabel="1">
+                    <list editable="bottom">
+                        <field name="line_id" options="{'no_create': True, 'no_open': True}"
+                            domain="[('order_id','=',parent.order_id), ('rack_type','!=',False), ('rm_started','=',False), ('rm_cancelled','=',False), ('rm_supply_mode','!=','stock'), ('id','=',parent.selected_id)] if parent.selected_id else [('order_id','=',parent.order_id), ('rack_type','!=',False), ('rm_started','=',False), ('rm_cancelled','=',False), ('rm_supply_mode','!=','stock')]"/>
+                        <field name="person_id"/><field name="product_id"/><field name="ordered"/>
+                        <field name="quantity" sum="Extra"/>
+                    </list>
+                </field>
+                <field name="can_start" invisible="1"/>
+                <field name="summary" readonly="1" nolabel="1"/>
+                <p class="text-muted">Confirmation reserves matching finished racks according to the selected choice. Check the delivery for actual quantities.</p>
+                <footer>
+                    <button name="action_start" type="object" string="Start Production" class="btn-primary" invisible="not can_start"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rm_product_stock_min" model="ir.ui.view">
+        <field name="name">product.template.rm.minimum</field><field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml"><xpath expr="//field[@name='categ_id']" position="after"><field name="rm_low_stock_min"/></xpath></field>
+    </record>
+</odoo>

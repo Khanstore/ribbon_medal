@@ -1,0 +1,141 @@
+<templates xml:space="preserve">
+    <t t-name="ribbon_medal.PersonnelProfile">
+        <div class="rmp" t-ref="root">
+            <t t-set="p" t-value="props.record.data"/>
+            <t t-set="d" t-value="state.data"/>
+            <t t-set="blocked" t-value="state.busy || state.loading || props.record.dirty"/>
+            <t t-if="props.header">
+            <div class="rmp_tools">
+                <button type="button" t-if="p.id_number" t-on-click="() => this.copy(p.id_number)"><i class="fa fa-copy"/> Copy BP</button>
+                <button type="button" t-if="p.mobile || p.phone" t-on-click="() => this.copy(p.mobile || p.phone)"><i class="fa fa-copy"/> Copy number</button>
+                <a t-if="whatsapp" t-att-href="whatsapp" target="_blank" rel="noopener noreferrer"><i class="fa fa-whatsapp"/> WhatsApp</a>
+                <button type="button" t-if="props.record.resId" class="ms-auto" t-on-click="refresh" t-att-disabled="state.loading || state.busy">
+                    <i t-att-class="state.loading ? 'fa fa-refresh fa-spin' : 'fa fa-refresh'"/>
+                    <t t-if="props.record.dirty"> Save and refresh</t><t t-else=""> Refresh preview</t>
+                </button>
+            </div>
+            <div t-if="!props.record.resId" class="rmp_notice">Save the new personnel record to preview racks and create quotations.</div>
+            <div t-elif="state.error" class="rmp_notice" role="alert" t-esc="state.error"/>
+            <div t-elif="!d" class="rmp_loading" role="status">Loading service record and rack previews…</div>
+            <t t-else="">
+                <div class="rmp_metrics">
+                    <button t-foreach="metrics" t-as="m" t-key="m[0]" type="button" t-on-click="() => this.openMetric(m)"
+                        t-att-class="m[0] === 'pending' &amp;&amp; d.counts.pending ? 'rmp_wait' : ''">
+                        <i t-att-class="'fa fa-' + m[2]"/><strong t-esc="d.counts[m[0]]"/><span t-esc="m[1]"/>
+                    </button>
+                </div>
+                <div t-if="props.record.dirty" class="rmp_notice" role="status">Unsaved changes. Previews show the last saved design.</div>
+                <div t-if="!p.service_confirmation_date" class="rmp_notice">
+                    Service eligibility needs a confirmation date.
+                    <button type="button" t-on-click="() => this.tab(0, 'service_confirmation_date')">Set date</button>
+                </div>
+                <div t-if="additions" class="rmp_change">Added since last order · <t t-esc="additions"/></div>
+                <div t-if="d.cards.some(c => c.previous?.fastening === 'velcro')" class="rmp_change">
+                    Last ribbon order used Velcro. New designs default to a safety pin. Check fastening on the draft.
+                </div>
+                <div class="rmp_warehouse" t-if="d.warehouse">
+                    <i class="fa fa-map-marker" aria-hidden="true"/>
+                    <span><t t-esc="d.warehouse"/> · Ribbon stock with safety pin</span>
+                </div>
+            </t>
+            </t>
+            <t t-if="!props.header &amp;&amp; d">
+                <div class="rmp_cards">
+                    <article t-foreach="d.cards" t-as="c" t-key="c.kind">
+                        <div class="rmp_row"><strong t-esc="c.label"/><span t-if="c.points"><t t-esc="c.points"/> <t t-esc="c.points === 1 ? 'pt' : 'pts'"/></span></div>
+                        <div t-if="c.error" class="rmp_notice" t-esc="c.error"/>
+                        <t t-else="">
+                            <strong t-if="c.standard" class="rmp_ok">✓ Customised · Selected</strong>
+                            <div class="rmp_canvas">
+                            <button class="rmp_art" aria-label="Compare with previous order or enlarge current design" type="button" t-on-click="() => this.inspect(c, c.previous ? 'previous' : 'zoom')" t-att-disabled="!c.points &amp;&amp; !c.previous" t-att-title="c.label">
+                                <img t-if="c.image" t-att-src="'data:image/png;base64,'+c.image" t-att-alt="c.label"/>
+                                <span t-elif="c.points">View design details</span>
+                                <span t-else="">No eligible points</span>
+                                <i t-if="c.image" t-att-class="c.previous ? 'fa fa-exchange' : 'fa fa-expand'"/>
+                            </button>
+                            <button class="rmp_compare" type="button" t-att-disabled="!c.standard"
+                                aria-label="Compare acquired and customised designs"
+                                t-att-title="c.standard ? 'Compare acquired and customised designs' : 'No customised design'"
+                                t-on-click="() => this.inspect(c, 'standard')"><i class="fa fa-exchange"/></button>
+                            </div>
+                            <div class="rmp_row rmp_meta" t-if="c.points">
+                                <span><t t-esc="c.rows || c.points"/> <t t-esc="c.rows ? (c.rows === 1 ? 'row' : 'rows') : (c.points === 1 ? 'medal' : 'medals')"/></span>
+                                <t t-if="d.sales">
+                                    <span t-if="c.stock === null" t-att-title="c.warning || 'No warehouse'">Stock unverified</span>
+                                    <span t-elif="c.stock > 0" class="rmp_ok"><t t-esc="c.stock"/> available</span>
+                                    <span t-else="" class="rmp_wait">To manufacture</span>
+                                    <span t-if="c.pending"><t t-esc="c.pending"/> in production</span>
+                                </t>
+                            </div>
+                            <div t-if="c.velcro != null" class="rmp_meta">Safety Pin · <t t-esc="c.stock"/> available &#160; / &#160; Velcro · <t t-esc="c.velcro"/> available</div>
+                            <div class="rmp_row rmp_cost" t-if="c.points">
+                                <strong t-esc="c.price"/>
+                                <button t-if="d.sales" type="button" class="btn btn-primary" t-att-disabled="blocked" t-on-click="() => this.quote([c.kind])">Quote</button>
+                            </div>
+                            <div class="rmp_row rmp_footer">
+                                <label t-if="d.sales &amp;&amp; c.points"><input type="checkbox" t-att-checked="state.selected.includes(c.kind)" t-on-change="() => this.toggle(c.kind)"/> Combine</label>
+                            </div>
+                        </t>
+                    </article>
+                </div>
+                <div class="rmp_commands">
+                    <button type="button" class="btn btn-primary" t-if="d.sales" t-att-disabled="blocked || state.selected.length &lt; 2" t-on-click="() => this.quote(state.selected)">Create combined quotation (<t t-esc="state.selected.length"/>)</button>
+                    <button class="btn btn-secondary" type="button" t-on-click="() => this.tab(4)">Customise rack</button>
+                    <button t-if="d.sales" class="rmp_link ms-auto" type="button" t-on-click="() => state.history = !state.history"><i class="fa fa-history"/> Recent orders</button>
+                </div>
+                <div t-if="state.history" class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Order</th><th>Date</th><th>Type</th><th>Points</th><th>Rack subtotal</th><th>Status</th></tr></thead>
+                        <tbody><tr t-foreach="d.history" t-as="h" t-key="h.id">
+                            <td><button type="button" class="rmp_link" t-on-click="() => this.openOrder(h.id)" t-esc="h.name"/></td>
+                            <td t-esc="h.date"/><td t-esc="h.types"/><td t-esc="h.points"/><td t-esc="h.amount"/><td t-esc="h.status"/>
+                        </tr></tbody>
+                    </table>
+                    <p t-if="!d.history.length">No rack quotations or orders yet.</p>
+                    <button type="button" class="rmp_link" t-on-click="() => this.run('action_rm_profile_history')">All orders and quotations</button>
+                </div>
+                <details class="rmp_timeline" t-if="d.timeline.length">
+                    <summary>Service milestones</summary>
+                    <span t-foreach="d.timeline" t-as="item" t-key="item_index"><t t-esc="item.date"/> · <t t-esc="item.name"/> · <t t-esc="item.earned ? 'Acquired' : 'Projected'"/></span>
+                </details>
+            </t>
+            <dialog t-if="!props.header" t-ref="viewer" class="rmp_modal">
+                <t t-if="state.focus">
+                    <t t-set="c" t-value="state.focus"/>
+                    <div class="rmp_row"><h3 t-esc="c.label"/><button type="button" class="btn-close" title="Close" t-on-click="() => this.viewer.el.close()"/></div>
+                    <div class="rmp_comparison" t-att-class="{rmp_zoom: state.mode === 'zoom'}">
+                        <section t-if="state.mode === 'standard'">
+                            <strong>Acquired · Standard</strong>
+                            <img t-if="c.standard.image" t-att-src="'data:image/png;base64,'+c.standard.image" alt="Standard rack"/>
+                            <p><t t-esc="c.standard.points"/> pts · <t t-esc="c.standard.price"/></p>
+                            <p t-esc="c.standard.names.join(' · ')"/>
+                        </section>
+                        <section>
+                            <strong t-if="c.standard" class="rmp_ok">✓ Customised · Selected</strong>
+                            <strong t-else="">Standard · Current</strong>
+                            <img t-if="c.image" t-att-src="'data:image/png;base64,'+c.image" alt="Current rack"/>
+                            <p><t t-esc="c.points"/> pts · <t t-esc="c.price"/></p>
+                            <p t-esc="c.names.join(' · ')"/>
+                            <button t-if="d &amp;&amp; d.sales &amp;&amp; c.points" type="button" class="btn btn-primary" t-att-disabled="blocked" t-on-click="() => this.quote([c.kind])">Quote current design</button>
+                        </section>
+                        <section t-if="state.mode === 'previous'">
+                            <strong>Previous · <t t-esc="c.previous.order"/> · <t t-esc="c.previous.date"/></strong>
+                            <img t-att-src="'/web/image/product.product/'+c.previous.image+'/image_512'" alt="Previous product artwork"/>
+                            <p><t t-esc="c.previous.points"/> pts · <t t-esc="c.previous.price"/> per unit
+                                <t t-if="c.previous.fastening"> · <t t-esc="c.previous.fastening === 'pin' ? 'Safety Pin' : 'Velcro'"/></t>
+                            </p>
+                            <p t-esc="c.previous.names.join(' · ')"/>
+                            <button type="button" class="btn btn-secondary" t-att-disabled="blocked" t-on-click="() => this.quote([c.kind], c.previous.line)">Repeat previous design</button>
+                        </section>
+                    </div>
+                    <t t-if="state.mode !== 'zoom'">
+                        <t t-set="diff" t-value="state.mode === 'previous' ? c : c.standard"/>
+                        <p t-if="diff.added.length" class="rmp_ok">Added · <t t-esc="diff.added.join(', ')"/></p>
+                        <p t-if="diff.removed.length" class="rmp_wait">Removed · <t t-esc="diff.removed.join(', ')"/></p>
+                    </t>
+                    <small t-if="state.mode === 'previous'">Previous artwork uses the product image. Repeat creates a draft for one set at current rates. Previous deposits and discounts are excluded.</small>
+                </t>
+            </dialog>
+        </div>
+    </t>
+</templates>

@@ -1,52 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_mission_posting_list" model="ir.ui.view">
-        <field name="name">rm.mission.posting</field>
-        <field name="model">rm.mission.posting</field>
+    <record id="view_mission_posting_search" model="ir.ui.view">
+        <field name="name">rm.personal.acquisition.search</field>
+        <field name="model">rm.personal.acquisition</field>
         <field name="arch" type="xml">
-            <list string="Missions" sample="1">
-                <field name="mission_id"/>
+            <search string="Personal Acquisitions">
+                <field name="prb_id"/>
                 <field name="person_id"/>
                 <field name="award_year"/>
-                <field name="attachment_id" optional="show"/>
-                <field name="add_to_ribbon"/>
-                <field name="add_to_big_medal"/>
-                <field name="add_to_mini_medal"/>
-                <field name="note" optional="show"/>
-            </list>
-        </field>
-    </record>
-
-    <record id="view_mission_posting_form" model="ir.ui.view">
-        <field name="name">rm.mission.posting.form</field>
-        <field name="model">rm.mission.posting</field>
-        <field name="arch" type="xml">
-            <form string="Mission Posting">
-                <sheet>
-                    <group>
-                        <field name="mission_id"/>
-                        <field name="person_id"/>
-                        <field name="award_year"/>
-                        <field name="attachment_id"/>
-                        <field name="add_to_ribbon"/>
-                        <field name="add_to_big_medal"/>
-                        <field name="add_to_mini_medal"/>
-                        <field name="note"/>
-                    </group>
-                </sheet>
-            </form>
-        </field>
-    </record>
-
-    <record id="view_mission_posting_search" model="ir.ui.view">
-        <field name="name">rm.mission.posting.search</field>
-        <field name="model">rm.mission.posting</field>
-        <field name="arch" type="xml">
-            <search string="Search Missions">
-                <field name="mission_id"/>
-                <field name="person_id"/>
+                <filter name="award" string="Awards" domain="[('acquisition_type','=','award')]"/>
+                <filter name="mission" string="Missions" domain="[('acquisition_type','=','mission')]"/>
+                <separator/>
+                <filter name="review" string="Needs Review" domain="['|','|',('person_id','=',False),('prb_id','=',False),('prb_id.rule_category_id.name','not in',['award','missions'])]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active','=',False)]"/>
                 <group expand="0" string="Group By">
-                    <filter name="group_by_person" string="Person" context="{'group_by': 'person_id'}"/>
+                    <filter name="group_by_person" string="Person" context="{'group_by':'person_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by':'acquisition_type'}"/>
                 </group>
             </search>
         </field>
@@ -54,10 +24,17 @@
 
     <record id="action_mission_posting_acton" model="ir.actions.act_window">
         <field name="name">Missions</field>
-        <field name="res_model">rm.mission.posting</field>
+        <field name="res_model">rm.personal.acquisition</field>
         <field name="view_mode">list,form</field>
+        <field name="domain">[('acquisition_type','=','mission')]</field>
+        <field name="context">{'personal_category': 'missions'}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Record a mission / special posting</p>
         </field>
+    </record>
+    <record id="action_all_personal_acquisitions" model="ir.actions.act_window">
+        <field name="name">All Personal Acquisitions</field>
+        <field name="res_model">rm.personal.acquisition</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>

@@ -1,0 +1,27 @@
+<odoo>
+    <record id="view_rm_fastening_stock" model="ir.ui.view">
+        <field name="name">rm.fastening.stock.form</field>
+        <field name="model">rm.fastening.stock</field>
+        <field name="arch" type="xml">
+            <form string="Fastening Stock">
+                <field name="line_id" invisible="1"/>
+                <field name="catalogue_id" invisible="1"/>
+                <field name="ready_id" invisible="1"/>
+                <field name="bulk_id" invisible="1"/>
+                <field name="can_switch" invisible="1"/>
+                <field name="stock" nolabel="1"/>
+                <p>Alternative stock is never reserved for this order automatically. Switching changes the requested fastening for the entire line.</p>
+                <group>
+                    <field name="warehouse_id" readonly="not bulk_id and not catalogue_id" options="{'no_create':True}"/>
+                    <field name="quantity" string="Sets to convert" invisible="catalogue_id" groups="ribbon_medal.group_rm_production"/>
+                </group>
+                <p invisible="catalogue_id" groups="ribbon_medal.group_rm_production">Conversion reserves alternative racks and new fasteners. Discard the removed fastening. Complete the manufacturing order, then refresh and allocate the requested rack.</p>
+                <footer>
+                    <button name="action_switch" type="object" class="btn-primary" invisible="not can_switch" groups="ribbon_medal.group_rm_sales" string="Switch to Alternative" confirm="Change this entire draft line to the alternative fastening?"/>
+                    <button name="action_convert" invisible="catalogue_id" type="object" class="btn-secondary" groups="ribbon_medal.group_rm_production" string="Create Conversion MO" confirm="Reserve the alternative racks and new fasteners for conversion? The old fastening will not return to stock."/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

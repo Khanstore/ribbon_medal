@@ -20,6 +20,7 @@
         <field name="model">rm.medal.rack</field>
         <field name="arch" type="xml">
             <form string="Medal Rack">
+                <header><button type="object" name="action_manufacture_stock" string="Manufacture for Stock" groups="ribbon_medal.group_rm_production" class="btn-primary" invisible="not id"/></header>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="display_identity" readonly="1"/></h1>
@@ -58,12 +59,8 @@
                                     <field name="delivery_date"/>
                                     <field name="mrp_production_id"/>
                                     <field name="mo_state"/>
-                                    <button name="action_deliver" type="object"
-                                            string="Mark as Delivered" class="btn-primary"
-                                            invisible="state != 'in_stock'"/>
-                                    <button name="action_release_reservation" type="object"
-                                            string="Release Reservation" class="btn-secondary"
-                                            invisible="state != 'in_stock' or not reserved_person_id"/>
+                                    <button name="action_deliver" type="object" string="Mark as Delivered" class="btn-primary" invisible="state != 'in_stock'"/>
+                                    <button name="action_release_reservation" type="object" string="Release Reservation" class="btn-secondary" invisible="state != 'in_stock' or not reserved_person_id"/>
                                 </list>
                             </field>
                         </page>
@@ -81,39 +78,6 @@
             <p class="o_view_nocontent_smiling_face">
                 Medal Racks appear here automatically as new Tunic/Meskit
                 combinations get built
-            </p>
-        </field>
-    </record>
-
-    <!-- Pending Deliveries: every reserved-but-not-yet-delivered Medal
-         Rack unit, across both Tunic and Meskit, in one place. -->
-    <record id="view_rm_medal_rack_unit_pending_list" model="ir.ui.view">
-        <field name="name">rm.medal.rack.unit.pending.list</field>
-        <field name="model">rm.medal.rack.unit</field>
-        <field name="arch" type="xml">
-            <list string="Pending Deliveries" create="false">
-                <field name="rack_id"/>
-                <field name="size"/>
-                <field name="reserved_person_id"/>
-                <field name="mrp_production_id"/>
-                <field name="mo_state"/>
-                <button name="action_deliver" type="object"
-                        string="Mark as Delivered" class="btn-primary"/>
-                <button name="action_release_reservation" type="object"
-                        string="Release Reservation" class="btn-secondary"/>
-            </list>
-        </field>
-    </record>
-
-    <record id="action_rm_medal_rack_unit_pending" model="ir.actions.act_window">
-        <field name="name">Pending Medal Rack Deliveries</field>
-        <field name="res_model">rm.medal.rack.unit</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('state', '=', 'in_stock'), ('reserved_person_id', '!=', False)]</field>
-        <field name="view_id" ref="view_rm_medal_rack_unit_pending_list"/>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Nothing waiting on delivery right now
             </p>
         </field>
     </record>

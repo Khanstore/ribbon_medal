@@ -11,14 +11,23 @@ from pathlib import PurePath
 from time import monotonic
 from zipfile import ZipFile
 
-from odoo import _, Command, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.personnel_text import column_key, has_bangla, latin_digits, transliterate_name
-from .personnel_docx import PersonnelWordError, read_personnel_docx
-from .personnel_ocr import (OCR_LANGUAGES, PHOTO_SUFFIXES, PersonnelOCRError,
-                            read_personnel_pdf_page, read_personnel_photo)
-
+from ..tools.personnel_docx import PersonnelWordError, read_personnel_docx
+from ..tools.personnel_ocr import (
+    OCR_LANGUAGES,
+    PHOTO_SUFFIXES,
+    PersonnelOCRError,
+    read_personnel_pdf_page,
+    read_personnel_photo,
+)
+from ..tools.personnel_text import (
+    column_key,
+    has_bangla,
+    latin_digits,
+    transliterate_name,
+)
 
 _MAX_ROWS = 2000
 _MAX_COLUMNS = 64
@@ -42,41 +51,97 @@ _DESTINATIONS = [
     ('ignore', 'Ignore'),
 ]
 _HEADERS = {
-    'no': 'serial', 'sl': 'serial', 'serial': 'serial', 'serialnumber': 'serial',
-    'name': 'source_name', 'nameenglish': 'source_name',
-    'nameenglishtransliteration': 'source_name', 'personnelname': 'source_name',
-    'namebangla': 'source_name_bng', 'namebengali': 'source_name_bng',
-    'banglaname': 'source_name_bng', 'bengaliname': 'source_name_bng',
-    'bp': 'source_bp', 'bpnumber': 'source_bp', 'idnumber': 'source_bp',
-    'mobile': 'source_mobile', 'mobilenumber': 'source_mobile',
-    'mobilephone': 'source_mobile', 'phone': 'source_mobile',
-    'rank': 'source_rank', 'rankenglish': 'source_rank', 'designation': 'source_rank',
-    'joiningdate': 'source_joining_date', 'dateofjoining': 'source_joining_date',
+    'no': 'serial',
+    'sl': 'serial',
+    'serial': 'serial',
+    'serialnumber': 'serial',
+    'name': 'source_name',
+    'nameenglish': 'source_name',
+    'nameenglishtransliteration': 'source_name',
+    'personnelname': 'source_name',
+    'namebangla': 'source_name_bng',
+    'namebengali': 'source_name_bng',
+    'banglaname': 'source_name_bng',
+    'bengaliname': 'source_name_bng',
+    'bp': 'source_bp',
+    'bpnumber': 'source_bp',
+    'idnumber': 'source_bp',
+    'mobile': 'source_mobile',
+    'mobilenumber': 'source_mobile',
+    'mobilephone': 'source_mobile',
+    'phone': 'source_mobile',
+    'rank': 'source_rank',
+    'rankenglish': 'source_rank',
+    'designation': 'source_rank',
+    'joiningdate': 'source_joining_date',
+    'dateofjoining': 'source_joining_date',
     'servicejoiningdate': 'source_joining_date',
     'serviceconfirmationdate': 'source_service_confirmation_date',
     'confirmationdate': 'source_service_confirmation_date',
     'dateofserviceconfirmation': 'source_service_confirmation_date',
-    'qty': 'requested_qty', 'quantity': 'requested_qty', 'rackqty': 'requested_qty',
-    'rackquantity': 'requested_qty', 'ribbonqty': 'ribbon_qty', 'ribbonquantity': 'ribbon_qty',
-    'tunicqty': 'tunic_qty', 'tunicmedalquantity': 'tunic_qty', 'tunicquantity': 'tunic_qty',
-    'meskitqty': 'meskit_qty', 'meskitmedalquantity': 'meskit_qty', 'meskitquantity': 'meskit_qty',
-    'extensions': 'extensions_per_rack', 'extensionsperrack': 'extensions_per_rack',
+    'qty': 'requested_qty',
+    'quantity': 'requested_qty',
+    'rackqty': 'requested_qty',
+    'rackquantity': 'requested_qty',
+    'ribbonqty': 'ribbon_qty',
+    'ribbonquantity': 'ribbon_qty',
+    'tunicqty': 'tunic_qty',
+    'tunicmedalquantity': 'tunic_qty',
+    'tunicquantity': 'tunic_qty',
+    'meskitqty': 'meskit_qty',
+    'meskitmedalquantity': 'meskit_qty',
+    'meskitquantity': 'meskit_qty',
+    'extensions': 'extensions_per_rack',
+    'extensionsperrack': 'extensions_per_rack',
 }
-_HEADERS.update({column_key(key): value for key, value in {
-    'ক্রমিক': 'serial', 'ক্রমিক নং': 'serial', 'ক্রমিক নম্বর': 'serial', 'ক্রমঃ নং': 'serial',
-    'ক্রম নং': 'serial', 'নাম': 'source_name', 'সদস্যের নাম': 'source_name', 'বাংলা নাম': 'source_name_bng',
-    'বিপি নাম্বার': 'source_bp', 'বিপি নম্বর (ইংরেজি)': 'source_bp',
-    'নাম (বাংলা)': 'source_name_bng', 'নাম (ইংরেজি)': 'source_name',
-    'বিপি': 'source_bp', 'বিপি নং': 'source_bp', 'বিপি নম্বর': 'source_bp', 'আইডি নম্বর': 'source_bp',
-    'মোবাইল': 'source_mobile', 'মোবাইল নং': 'source_mobile', 'মোবাইল নম্বর': 'source_mobile',
-    'পদবী': 'source_rank', 'পদবি': 'source_rank', 'পদ': 'source_rank',
-    'যোগদানের তারিখ': 'source_joining_date', 'চাকরিতে যোগদানের তারিখ': 'source_joining_date',
-    'চাকুরিতে যোগদানের তারিখ': 'source_joining_date', 'স্থায়ীকরণের তারিখ': 'source_service_confirmation_date',
-    'চাকরি স্থায়ীকরণের তারিখ': 'source_service_confirmation_date',
-}.items()})
-_REVIEW_FIELDS = tuple(key for key, _label in _DESTINATIONS if key not in ('notes', 'ignore', 'requested_qty')) + ('source_details',)
+_HEADERS.update(
+    {
+        column_key(key): value
+        for key, value in {
+            'ক্রমিক': 'serial',
+            'ক্রমিক নং': 'serial',
+            'ক্রমিক নম্বর': 'serial',
+            'ক্রমঃ নং': 'serial',
+            'ক্রম নং': 'serial',
+            'নাম': 'source_name',
+            'সদস্যের নাম': 'source_name',
+            'বাংলা নাম': 'source_name_bng',
+            'বিপি নাম্বার': 'source_bp',
+            'বিপি নম্বর (ইংরেজি)': 'source_bp',
+            'নাম (বাংলা)': 'source_name_bng',
+            'নাম (ইংরেজি)': 'source_name',
+            'বিপি': 'source_bp',
+            'বিপি নং': 'source_bp',
+            'বিপি নম্বর': 'source_bp',
+            'আইডি নম্বর': 'source_bp',
+            'মোবাইল': 'source_mobile',
+            'মোবাইল নং': 'source_mobile',
+            'মোবাইল নম্বর': 'source_mobile',
+            'পদবী': 'source_rank',
+            'পদবি': 'source_rank',
+            'পদ': 'source_rank',
+            'যোগদানের তারিখ': 'source_joining_date',
+            'চাকরিতে যোগদানের তারিখ': 'source_joining_date',
+            'চাকুরিতে যোগদানের তারিখ': 'source_joining_date',
+            'স্থায়ীকরণের তারিখ': 'source_service_confirmation_date',
+            'চাকরি স্থায়ীকরণের তারিখ': 'source_service_confirmation_date',
+        }.items()
+    }
+)
+_REVIEW_FIELDS = tuple(
+    key for key, _label in _DESTINATIONS if key not in ('notes', 'ignore', 'requested_qty')
+) + ('source_details',)
 _DATE_FIELDS = {'source_joining_date', 'source_service_confirmation_date'}
-_NUMBER_COLUMNS = {'serial', 'source_bp', 'source_mobile', 'requested_qty', 'ribbon_qty', 'tunic_qty', 'meskit_qty', 'extensions_per_rack'} | _DATE_FIELDS
+_NUMBER_COLUMNS = {
+    'serial',
+    'source_bp',
+    'source_mobile',
+    'requested_qty',
+    'ribbon_qty',
+    'tunic_qty',
+    'meskit_qty',
+    'extensions_per_rack',
+} | _DATE_FIELDS
 
 
 def _same_columns(first, next_table, scanned):
@@ -85,7 +150,8 @@ def _same_columns(first, next_table, scanned):
         return first == next_table
     return len(first) == len(next_table) and all(
         not (left and right) or SequenceMatcher(None, left, right).ratio() >= 0.65
-        for left, right in zip(first, next_table))
+        for left, right in zip(first, next_table)
+    )
 
 
 def _text(value):
@@ -104,8 +170,11 @@ def _scan_serial(value):
 
 def _looks_like_serial_column(rows):
     serials = [_scan_serial(row[0]) if row else '' for row in rows]
-    offsets = Counter(int(serial) - position for position, serial in enumerate(serials)
-                      if re.fullmatch(r'[0-9]{1,5}', serial))
+    offsets = Counter(
+        int(serial) - position
+        for position, serial in enumerate(serials)
+        if re.fullmatch(r'[0-9]{1,5}', serial)
+    )
     return max(offsets.values(), default=0) >= max(2, (len(rows) * 2 + 2) // 3)
 
 
@@ -116,10 +185,13 @@ class BulkOrderImport(models.TransientModel):
     bulk_id = fields.Many2one('rm.bulk.order', required=True, readonly=True, ondelete='cascade')
     upload = fields.Binary(string='Personnel File', attachment=False)
     filename = fields.Char()
-    file_type = fields.Selection([('table', 'Spreadsheet'), ('word', 'Word'), ('pdf', 'PDF'), ('image', 'Image')],
-                                 compute='_compute_file_type')
-    state = fields.Selection([('upload', 'Upload'), ('map', 'Map Fields'), ('review', 'Review')],
-                             default='upload', required=True)
+    file_type = fields.Selection(
+        [('table', 'Spreadsheet'), ('word', 'Word'), ('pdf', 'PDF'), ('image', 'Image')],
+        compute='_compute_file_type',
+    )
+    state = fields.Selection(
+        [('upload', 'Upload'), ('map', 'Map Fields'), ('review', 'Review')], default='upload', required=True
+    )
     ocr_language = fields.Selection(OCR_LANGUAGES, string='OCR Language', default='ben+eng', required=True)
     used_ocr = fields.Boolean(readonly=True)
     ocr_warnings = fields.Json(readonly=True)
@@ -134,15 +206,32 @@ class BulkOrderImport(models.TransientModel):
     def _compute_file_type(self):
         for wizard in self:
             suffix = PurePath(wizard.filename or '').suffix.lower()
-            wizard.file_type = 'image' if suffix in PHOTO_SUFFIXES else 'pdf' if suffix == '.pdf' else 'word' if suffix == '.docx' else 'table'
+            wizard.file_type = (
+                'image'
+                if suffix in PHOTO_SUFFIXES
+                else 'pdf'
+                if suffix == '.pdf'
+                else 'word'
+                if suffix == '.docx'
+                else 'table'
+            )
 
     @api.depends('used_ocr', 'data_rows', 'column_ids.destination', 'column_ids.column_index')
     def _compute_review_required(self):
         for wizard in self:
-            indices = wizard.column_ids.filtered(lambda col: col.destination == 'source_name').mapped('column_index')
-            wizard.review_required = (wizard.used_ocr or 'source_name_bng' in wizard.column_ids.mapped('destination')
-                                      or any(has_bangla(_text(row[index])) for row in (wizard.data_rows or [])
-                                             for index in indices if 0 <= index < len(row)))
+            indices = wizard.column_ids.filtered(lambda col: col.destination == 'source_name').mapped(
+                'column_index'
+            )
+            wizard.review_required = (
+                wizard.used_ocr
+                or 'source_name_bng' in wizard.column_ids.mapped('destination')
+                or any(
+                    has_bangla(_text(row[index]))
+                    for row in (wizard.data_rows or [])
+                    for index in indices
+                    if 0 <= index < len(row)
+                )
+            )
 
     def _ocr_path(self):
         return self.env['ir.config_parameter'].sudo().get_param('ribbon_medal.tesseract_path') or None
@@ -171,7 +260,11 @@ class BulkOrderImport(models.TransientModel):
                 for cell in cells:
                     text = _text(cell.value)
                     fmt = getattr(cell, 'number_format', '') or ''
-                    if isinstance(cell.value, (int, float)) and text.isdecimal() and re.fullmatch(r'0{2,24}', fmt):
+                    if (
+                        isinstance(cell.value, (int, float))
+                        and text.isdecimal()
+                        and re.fullmatch(r'0{2,24}', fmt)
+                    ):
                         text = text.zfill(len(fmt))
                     values.append(text)
                 while values and not values[-1]:
@@ -184,14 +277,18 @@ class BulkOrderImport(models.TransientModel):
         def is_personnel_header(values):
             mapped = {_HEADERS.get(column_key(value)) for value in values}
             return bool(mapped & {'source_bp', 'source_mobile'}) and bool(
-                mapped & {'source_name', 'source_name_bng', 'source_rank', 'serial'})
+                mapped & {'source_name', 'source_name_bng', 'source_rank', 'serial'}
+            )
+
         return read_personnel_docx(raw, column_key, is_personnel_header, _MAX_ROWS, _MAX_COLUMNS)
 
     def _read_pdf(self, raw):
         try:
             import pdfplumber
         except ImportError as error:
-            raise UserError(_('Install pdfplumber in the Odoo Python environment to read PDF tables.')) from error
+            raise UserError(
+                _('Install pdfplumber in the Odoo Python environment to read PDF tables.')
+            ) from error
 
         with pdfplumber.open(BytesIO(raw)) as document:
             if len(document.pages) > 50:
@@ -221,7 +318,9 @@ class BulkOrderImport(models.TransientModel):
                     blocks = [read_personnel_pdf_page(page, self.ocr_language, executable, timeout=remaining)]
                 for table, weak in blocks:
                     if rows and not _same_columns(rows[0], table[0], scan_count):
-                        raise UserError(_('Use a PDF whose personnel tables repeat the same column headings.'))
+                        raise UserError(
+                            _('Use a PDF whose personnel tables repeat the same column headings.')
+                        )
                     start = 1 if rows else 0
                     rows.extend(table[start:])
                     warnings.extend(weak[start:])
@@ -235,7 +334,9 @@ class BulkOrderImport(models.TransientModel):
         suffix = PurePath(self.filename or '').suffix.lower()
         readers = {'.csv': self._read_csv, '.xlsx': self._read_xlsx, '.docx': self._read_docx}
         if suffix == '.doc':
-            raise UserError(_('Open the file in Word and save it as Word Document (.docx), then upload it again.'))
+            raise UserError(
+                _('Open the file in Word and save it as Word Document (.docx), then upload it again.')
+            )
         if not encoded or suffix not in readers.keys() | PHOTO_SUFFIXES | {'.pdf'}:
             raise UserError(_('Upload a DOCX, PDF, JPG, PNG, UTF-8 CSV, or XLSX personnel list.'))
         if len(encoded) > 4 * ((_MAX_BYTES + 2) // 3):
@@ -266,9 +367,13 @@ class BulkOrderImport(models.TransientModel):
         except (PersonnelOCRError, PersonnelWordError) as error:
             raise UserError(str(error)) from None
         except (ValueError, UnicodeError, binascii.Error, csv.Error):
-            raise UserError(_('Check the file format and column headings before uploading it again.')) from None
+            raise UserError(
+                _('Check the file format and column headings before uploading it again.')
+            ) from None
         except Exception as error:
-            raise UserError(_('The personnel file could not be read. Verify its format and upload it again.')) from error
+            raise UserError(
+                _('The personnel file could not be read. Verify its format and upload it again.')
+            ) from error
         if len(rows) < 2:
             raise UserError(_('Include a column heading row followed by at least one person.'))
         return rows[0], rows[1:], warnings[1:] if warnings is not None else None
@@ -276,8 +381,14 @@ class BulkOrderImport(models.TransientModel):
     def _open(self):
         self.ensure_one()
         title = _('Review Personnel') if self.state == 'review' else _('Map Personnel Columns')
-        return {'type': 'ir.actions.act_window', 'name': title,
-                'res_model': self._name, 'res_id': self.id, 'views': [(False, 'form')], 'target': 'new'}
+        return {
+            'type': 'ir.actions.act_window',
+            'name': title,
+            'res_model': self._name,
+            'res_id': self.id,
+            'views': [(False, 'form')],
+            'target': 'new',
+        }
 
     def action_read_file(self):
         self.ensure_one()
@@ -290,21 +401,41 @@ class BulkOrderImport(models.TransientModel):
         for index, name in enumerate(headings):
             destination = _HEADERS.get(column_key(name), 'notes')
             examples = [row[index] for row in rows if index < len(row) and row[index]]
-            if (warnings is not None and index == 0 and destination == 'notes' and not serial_detected
-                    and _looks_like_serial_column(rows)):
+            if (
+                warnings is not None
+                and index == 0
+                and destination == 'notes'
+                and not serial_detected
+                and _looks_like_serial_column(rows)
+            ):
                 destination = 'serial'
             if destination == 'source_name' and examples and all(map(has_bangla, examples)):
                 destination = 'source_name_bng'
             if destination != 'notes' and destination in suggested:
                 destination = 'notes'
             suggested.add(destination)
-            columns.append(Command.create({
-                'column_index': index, 'label': name or _('Column %s', index + 1),
-                'example': examples[0][:160] if examples else '', 'destination': destination,
-            }))
-        self.write({'column_ids': [Command.clear(), *columns], 'data_rows': rows, 'row_count': len(rows),
-                    'used_ocr': warnings is not None, 'ocr_warnings': warnings or [],
-                    'review_line_ids': [Command.clear()], 'review_confirmed': False, 'state': 'map'})
+            columns.append(
+                Command.create(
+                    {
+                        'column_index': index,
+                        'label': name or _('Column %s', index + 1),
+                        'example': examples[0][:160] if examples else '',
+                        'destination': destination,
+                    }
+                )
+            )
+        self.write(
+            {
+                'column_ids': [Command.clear(), *columns],
+                'data_rows': rows,
+                'row_count': len(rows),
+                'used_ocr': warnings is not None,
+                'ocr_warnings': warnings or [],
+                'review_line_ids': [Command.clear()],
+                'review_confirmed': False,
+                'state': 'map',
+            }
+        )
         return self._open()
 
     def _mapped_rows(self):
@@ -337,10 +468,16 @@ class BulkOrderImport(models.TransientModel):
                         continue
                 if target == 'notes':
                     details.append('%s: %s' % (label, value))
-                elif target in ('requested_qty', 'ribbon_qty', 'tunic_qty', 'meskit_qty', 'extensions_per_rack'):
+                elif target in (
+                    'requested_qty',
+                    'ribbon_qty',
+                    'tunic_qty',
+                    'meskit_qty',
+                    'extensions_per_rack',
+                ):
                     try:
                         number = float(value)
-                        if not isfinite(number) or abs(number) > 10 ** 7:
+                        if not isfinite(number) or abs(number) > 10**7:
                             raise ValueError()
                         if target == 'extensions_per_rack':
                             if not number.is_integer():
@@ -373,7 +510,9 @@ class BulkOrderImport(models.TransientModel):
             flags = []
             if self.used_ocr:
                 weak = self.ocr_warnings[index] if index < len(self.ocr_warnings or []) else []
-                columns = self.column_ids.filtered(lambda col: col.column_index in weak and col.destination != 'ignore')
+                columns = self.column_ids.filtered(
+                    lambda col: col.column_index in weak and col.destination != 'ignore'
+                )
                 if columns:
                     flags.append(_('Check OCR for %s.', ', '.join(columns.mapped('label'))))
                 if not re.fullmatch(r'[0-9]+', values.get('serial') or ''):

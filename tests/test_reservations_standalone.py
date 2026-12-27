@@ -6,7 +6,7 @@ from markupsafe import Markup
 
 ROOT = Path(__file__).parents[1]
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'models' / (name + '.py'))
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'tools' / (name + '.py'))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

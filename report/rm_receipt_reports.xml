@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_receipt_action" model="ir.actions.report">
+  <field name="name">Rack handover receipt</field><field name="model">stock.picking</field>
+  <field name="report_type">qweb-pdf</field><field name="report_name">ribbon_medal.rm_receipt</field>
+ </record>
+</odoo>

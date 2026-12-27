@@ -45,9 +45,9 @@ class Release81(unittest.TestCase):
         view = ET.parse(ROOT/'views/res_partner_views.xml')
         with (ROOT/'data/rm.prb.csv').open() as f:
             refs = {r['rule_category_id/id'] for r in csv.DictReader(f)}
-        for field,key in [('award_id','award'),('mission_id','missions')]:
+        for field,key in [('personal_award_ledger_ids','award'),('mission_ledger_ids','missions')]:
             self.assertIn('rule_category_'+key, refs)
-            nodes = view.findall(".//field[@name='%s'][@domain]" % field)
+            nodes = view.findall(".//field[@name='%s']/list/field[@name='prb_id'][@domain]" % field)
             self.assertEqual(len(nodes),3)
             for node in nodes:
                 self.assertEqual(ast.literal_eval(node.get('domain')), [('rule_category_id.name','=',key)])

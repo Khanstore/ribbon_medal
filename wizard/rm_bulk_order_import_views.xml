@@ -12,8 +12,7 @@
                 <field name="review_required" invisible="1"/>
                 <field name="filename" invisible="1"/>
                 <group invisible="state != 'upload'">
-                    <field name="upload" filename="filename" required="state == 'upload'"
-                           options="{'accepted_file_extensions': '.docx,.pdf,.csv,.xlsx,.jpg,.jpeg,.png'}"/>
+                    <field name="upload" filename="filename" required="state == 'upload'" options="{'accepted_file_extensions': '.docx,.pdf,.csv,.xlsx,.jpg,.jpeg,.png'}"/>
                     <field name="ocr_language" invisible="file_type not in ('pdf', 'image')"/>
                 </group>
                 <p class="text-muted" invisible="state != 'upload'">
@@ -43,10 +42,8 @@
                 <div class="row g-3" invisible="state != 'review'">
                     <div class="col-md-4" invisible="file_type not in ('pdf', 'image')">
                         <h5>Source Document</h5>
-                        <field name="upload" filename="filename" widget="image" class="w-100"
-                               options="{'size': [420, 0]}" readonly="1" nolabel="1" invisible="file_type != 'image'"/>
-                        <field name="upload" filename="filename" widget="pdf_viewer" readonly="1" nolabel="1"
-                               invisible="file_type != 'pdf'"/>
+                        <field name="upload" filename="filename" widget="image" class="w-100" options="{'size': [420, 0]}" readonly="1" nolabel="1" invisible="file_type != 'image'"/>
+                        <field name="upload" filename="filename" widget="pdf_viewer" readonly="1" nolabel="1" invisible="file_type != 'pdf'"/>
                     </div>
                     <div class="col" style="min-width: 0;">
                         <p class="text-muted">
@@ -54,8 +51,7 @@
                             confirm a rank, or edit source notes. Clear Include to skip a row.
                         </p>
                         <field name="review_line_ids" nolabel="1">
-                            <list editable="bottom" create="0" delete="0"
-                                  decoration-warning="warning and include_row" decoration-muted="not include_row">
+                            <list editable="bottom" create="0" delete="0" decoration-warning="warning and include_row" decoration-muted="not include_row">
                                 <field name="include_row"/>
                                 <field name="serial"/>
                                 <field name="source_name_bng" optional="show"/>
@@ -81,15 +77,10 @@
                     </div>
                 </div>
                 <footer>
-                    <button name="action_read_file" type="object" string="Read File" class="btn-primary"
-                            invisible="state != 'upload'"/>
-                    <button name="action_review_people" type="object" string="Review People" class="btn-primary"
-                            invisible="state != 'map' or not review_required"/>
-                    <button name="action_import" type="object" string="Import People" class="btn-primary"
-                            invisible="state == 'upload' or (state == 'map' and review_required) or (state == 'review' and not review_confirmed)"
-                            confirm="Import these rows and update verified personnel contacts?"/>
-                    <button name="action_back_to_mapping" type="object" string="Back to Mapping" class="btn-secondary"
-                            invisible="state != 'review'" confirm="Going back will rebuild the review rows from the mapping. Continue?"/>
+                    <button name="action_read_file" type="object" string="Read File" class="btn-primary" invisible="state != 'upload'"/>
+                    <button name="action_review_people" type="object" string="Review People" class="btn-primary" invisible="state != 'map' or not review_required"/>
+                    <button name="action_import" type="object" string="Import People" class="btn-primary" invisible="state == 'upload' or (state == 'map' and review_required) or (state == 'review' and not review_confirmed)" confirm="Import these rows and update verified personnel contacts?"/>
+                    <button name="action_back_to_mapping" type="object" string="Back to Mapping" class="btn-secondary" invisible="state != 'review'" confirm="Going back will rebuild the review rows from the mapping. Continue?"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

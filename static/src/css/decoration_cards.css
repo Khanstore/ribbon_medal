@@ -20,3 +20,11 @@
     object-fit: contain !important;
     object-position: center;
 }
+
+.o_rm_prb_thumb,
+.o_rm_prb_thumb img {
+    width: 84px !important;
+    height: 94px !important;
+    object-fit: contain !important;
+    object-position: center;
+}

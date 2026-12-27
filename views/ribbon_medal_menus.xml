@@ -1,94 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_ribbon_medal_root" name="Ribbon Medal" sequence="60"
-              web_icon="ribbon_medal,static/description/icon.png"/>
+    <menuitem id="menu_ribbon_medal_root" name="Ribbon Medal" sequence="60" web_icon="ribbon_medal,static/description/icon.png"/>
 
-    <menuitem id="menu_ribbon_medal_personnel" name="Personnel"
-              parent="menu_ribbon_medal_root" sequence="10"/>
-    <menuitem id="menu_rm_person_search_wizard" name="Order Ribbon Rack"
-              parent="menu_ribbon_medal_personnel" sequence="15"
-              action="action_rm_person_search_wizard"/>
-    <menuitem id="menu_res_person" name="Personnel"
-              parent="menu_ribbon_medal_personnel" sequence="10"
-              action="action_res_person"/>
-    <menuitem id="menu_personal_awards" name="Personnel Awards"
-              parent="menu_ribbon_medal_personnel" sequence="11"
-              action="action_personal_awards_acton"/>
-    <menuitem id="menu_mission_posting" name="Missions"
-              parent="menu_ribbon_medal_personnel" sequence="12"
-              action="action_mission_posting_acton"/>
-    <menuitem id="menu_excluded_awards" name="Excluded Awards"
-              parent="menu_ribbon_medal_personnel" sequence="13"
-              action="action_excluded_awards_acton"/>
+    <menuitem id="menu_ribbon_medal_personnel" name="Personnel" parent="menu_ribbon_medal_root" sequence="10"/>
 
-    <menuitem id="menu_ribbon_medal_decorations" name="Decorations"
-              parent="menu_ribbon_medal_root" sequence="20"/>
-    <menuitem id="menu_rm_decoration" name="Ribbons / Medals"
-              parent="menu_ribbon_medal_decorations" sequence="10"
-              action="action_rm_decoration"/>
-    <menuitem id="menu_rm_prb" name="PRB"
-              parent="menu_ribbon_medal_decorations" sequence="10"
-              action="action_rm_prb"/>
-    <menuitem id="menu_rm_rules_category" name="Acquisition Rules Category"
-              parent="menu_ribbon_medal_decorations" sequence="20"
-              action="action_rm_rules_category"
-              groups="group_ribbon_medal_manager"/>
-    <menuitem id="menu_rm_acquisition" name="Acquisition Ledger"
-              parent="menu_ribbon_medal_decorations" sequence="30"
-              action="action_rm_acquisition"/>
-    <menuitem id="menu_rm_acquisition_custom" name="Customised Ledgers"
-              parent="menu_ribbon_medal_decorations" sequence="40"
-              action="action_rm_acquisition_custom"/>
+    <menuitem id="menu_rm_person_search_wizard" name="Order Ribbon Rack" parent="menu_ribbon_medal_personnel" sequence="15" action="action_rm_person_search_wizard"/>
 
-    <menuitem id="menu_ribbon_medal_manufacturing" name="Manufacturing"
-              parent="menu_ribbon_medal_root" sequence="30"/>
-    <menuitem id="menu_rm_rack_unit_pending" name="Pending Deliveries"
-              parent="menu_ribbon_medal_manufacturing" sequence="5"
-              action="action_rm_rack_unit_pending"/>
-    <menuitem id="menu_rm_set_order" name="Ribbon Rack Set Orders"
-              parent="menu_ribbon_medal_manufacturing" sequence="10"
-              action="action_rm_set_order"/>
-    <menuitem id="menu_rm_set_template" name="Set Templates"
-              parent="menu_ribbon_medal_manufacturing" sequence="20"
-              action="action_rm_set_template"/>
-    <menuitem id="menu_rm_rack_line" name="Rack Lines"
-              parent="menu_ribbon_medal_manufacturing" sequence="30"
-              action="action_rm_rack_line"/>
-    <menuitem id="menu_rm_rack_product" name="Rack Products"
-              parent="menu_ribbon_medal_manufacturing" sequence="40"
-              action="action_rm_rack_product"/>
-    <menuitem id="menu_rm_medal_rack_unit_pending" name="Pending Medal Rack Deliveries"
-              parent="menu_ribbon_medal_manufacturing" sequence="45"
-              action="action_rm_medal_rack_unit_pending"/>
-    <menuitem id="menu_rm_medal_part" name="Medal Parts"
-              parent="menu_ribbon_medal_manufacturing" sequence="50"
-              action="action_rm_medal_part"/>
-    <menuitem id="menu_rm_medal_rack" name="Medal Racks"
-              parent="menu_ribbon_medal_manufacturing" sequence="60"
-              action="action_rm_medal_rack"/>
+    <menuitem id="menu_res_person" name="Personnel" parent="menu_ribbon_medal_personnel" sequence="10" action="action_res_person"/>
 
-    <menuitem id="menu_ribbon_medal_configuration" name="Configuration"
-              parent="menu_ribbon_medal_root" sequence="90"
-              groups="group_ribbon_medal_manager"/>
-    <menuitem id="menu_rm_forces" name="Forces"
-              parent="menu_ribbon_medal_configuration" sequence="10"
-              action="action_rm_forces"/>
-    <menuitem id="menu_rm_ranks" name="Ranks"
-              parent="menu_ribbon_medal_configuration" sequence="20"
-              action="action_rm_ranks"/>
-    <menuitem id="menu_rm_unit_category" name="Unit Categories"
-              parent="menu_ribbon_medal_configuration" sequence="30"
-              action="action_rm_unit_category"/>
-    <menuitem id="menu_rm_unit" name="Units"
-              parent="menu_ribbon_medal_configuration" sequence="40"
-              action="action_rm_unit"/>
-    <menuitem id="menu_rm_bcs_batch" name="BCS Batches"
-              parent="menu_ribbon_medal_configuration" sequence="50"
-              action="action_rm_bcs_acton"/>
-    <menuitem id="menu_rm_attachment" name="Attachments"
-              parent="menu_ribbon_medal_configuration" sequence="60"
-              action="action_rm_attachment"/>
-    <menuitem id="menu_rm_component_category" name="Component Categories"
-              parent="menu_ribbon_medal_configuration" sequence="70"
-              action="action_rm_component_category"/>
+    <menuitem id="menu_all_personal_acquisitions" name="All Personal Acquisitions" parent="menu_ribbon_medal_personnel" sequence="14" action="action_all_personal_acquisitions"/>
+
+    <menuitem id="menu_personal_awards" name="Personnel Awards" parent="menu_ribbon_medal_personnel" sequence="11" action="action_personal_awards_acton"/>
+
+    <menuitem id="menu_mission_posting" name="Missions" parent="menu_ribbon_medal_personnel" sequence="12" action="action_mission_posting_acton"/>
+
+    <menuitem id="menu_excluded_awards" name="Excluded Awards" parent="menu_ribbon_medal_personnel" sequence="13" action="action_excluded_awards_acton"/>
+
+    <menuitem id="menu_ribbon_medal_decorations" name="Decorations" parent="menu_ribbon_medal_root" sequence="20"/>
+
+    <menuitem id="menu_rm_decoration" name="Ribbons / Medals" parent="menu_ribbon_medal_decorations" sequence="10" action="action_rm_decoration"/>
+
+    <menuitem id="menu_rm_prb" name="PRB" parent="menu_ribbon_medal_decorations" sequence="10" action="action_rm_prb"/>
+
+    <menuitem id="menu_rm_rules_category" name="Acquisition Rules Category" parent="menu_ribbon_medal_decorations" sequence="20" action="action_rm_rules_category" groups="group_ribbon_medal_manager"/>
+
+    <menuitem id="menu_rm_acquisition" name="Acquisition Ledger" parent="menu_ribbon_medal_decorations" sequence="30" action="action_rm_acquisition"/>
+
+    <menuitem id="menu_rm_acquisition_custom" name="Customised Ledgers" parent="menu_ribbon_medal_decorations" sequence="40" action="action_rm_acquisition_custom"/>
+
+    <menuitem id="menu_ribbon_medal_manufacturing" name="Manufacturing" parent="menu_ribbon_medal_root" sequence="30"/>
+
+    <menuitem id="menu_rm_rack_unit_pending" name="Pending Deliveries" parent="menu_ribbon_medal_manufacturing" sequence="5" action="action_rm_rack_unit_pending"/>
+
+    <menuitem id="menu_rm_set_order" name="Ribbon Rack Set Orders" parent="menu_ribbon_medal_manufacturing" sequence="10" action="action_rm_set_order"/>
+
+    <menuitem id="menu_rm_set_template" name="Set Templates" parent="menu_ribbon_medal_manufacturing" sequence="20" action="action_rm_set_template"/>
+
+    <menuitem id="menu_rm_rack_line" name="Rack Lines" parent="menu_ribbon_medal_manufacturing" sequence="30" action="action_rm_rack_line"/>
+
+    <menuitem id="menu_rm_rack_product" name="Rack Products" parent="menu_ribbon_medal_manufacturing" sequence="40" action="action_rm_rack_product"/>
+
+    <menuitem id="menu_rm_medal_rack_unit_pending" name="Pending Medal Rack Deliveries" parent="menu_ribbon_medal_manufacturing" sequence="45" action="action_rm_medal_rack_unit_pending"/>
+
+    <menuitem id="menu_rm_medal_part" name="Medal Parts" parent="menu_ribbon_medal_manufacturing" sequence="50" action="action_rm_medal_part"/>
+
+    <menuitem id="menu_rm_medal_rack" name="Medal Racks" parent="menu_ribbon_medal_manufacturing" sequence="60" action="action_rm_medal_rack"/>
+
+    <menuitem id="menu_ribbon_medal_configuration" name="Configuration" parent="menu_ribbon_medal_root" sequence="90" groups="group_ribbon_medal_manager"/>
+
+    <menuitem id="menu_rm_forces" name="Forces" parent="menu_ribbon_medal_configuration" sequence="10" action="action_rm_forces"/>
+
+    <menuitem id="menu_rm_ranks" name="Ranks" parent="menu_ribbon_medal_configuration" sequence="20" action="action_rm_ranks"/>
+
+    <menuitem id="menu_rm_unit_category" name="Unit Categories" parent="menu_ribbon_medal_configuration" sequence="30" action="action_rm_unit_category"/>
+
+    <menuitem id="menu_rm_unit" name="Units" parent="menu_ribbon_medal_configuration" sequence="40" action="action_rm_unit"/>
+
+    <menuitem id="menu_rm_bcs_batch" name="BCS Batches" parent="menu_ribbon_medal_configuration" sequence="50" action="action_rm_bcs_acton"/>
+
+    <menuitem id="menu_rm_attachment" name="Attachments" parent="menu_ribbon_medal_configuration" sequence="60" action="action_rm_attachment"/>
+
+    <menuitem id="menu_rm_component_category" name="Component Categories" parent="menu_ribbon_medal_configuration" sequence="70" action="action_rm_component_category"/>
+
+    <menuitem id="menu_rm_point_rates" parent="menu_ribbon_medal_configuration" action="action_rm_point_rates" sequence="1" groups="group_ribbon_medal_manager"/>
+
+    <menuitem id="menu_rm_attachment_rates" parent="menu_ribbon_medal_configuration" action="action_rm_attachment_rates" sequence="2" groups="group_ribbon_medal_manager"/>
+
+    <menuitem id="menu_rm_operations_root" name="Rack Operations" parent="menu_ribbon_medal_root" sequence="21" groups="group_rm_sales,group_rm_production,group_rm_delivery"/>
+
+    <menuitem id="menu_rm_sales_screen" name="Sales" parent="menu_rm_operations_root" action="action_rm_workbench" groups="group_rm_sales"/>
+
+    <menuitem id="menu_rm_production_pool" name="Combined Production Planner" parent="menu_rm_operations_root" sequence="15" action="action_rm_production_pool" groups="group_rm_production"/>
+    <menuitem id="menu_rm_component_production" name="Supporting MOs" parent="menu_rm_operations_root" sequence="80" action="action_rm_component_production" groups="group_rm_production"/>
+    <menuitem id="menu_rm_production_screen" name="Finished Rack MOs" parent="menu_rm_operations_root" action="action_rm_production_screen" groups="group_rm_production"/>
+
+    <menuitem id="menu_rm_delivery_screen" name="Delivery" parent="menu_rm_operations_root" action="action_rm_delivery_screen" groups="group_rm_delivery"/>
+
+    <menuitem id="menu_rm_accessory" name="Backing and Pin Options" parent="menu_rm_operations_root" action="action_rm_accessory" groups="group_ribbon_medal_manager"/>
+
+    <menuitem id="menu_rm_material_uom_review" name="Material Unit Review" parent="menu_rm_operations_root" action="action_rm_material_uom_review" groups="group_ribbon_medal_manager" sequence="30"/>
+
+    <menuitem id="menu_rm_bulk_orders" name="Bulk Orders" parent="menu_rm_operations_root" action="action_rm_bulk_orders" groups="group_rm_sales" sequence="15"/>
+
+    <menuitem id="menu_rm_website_orders" name="Website Orders" parent="menu_rm_operations_root" action="action_rm_website_orders" sequence="5" groups="group_rm_sales"/>
+
+    <menuitem id="menu_rm_control" name="Order Control Centre" parent="menu_ribbon_medal_root" sequence="1" action="action_rm_control" groups="group_rm_sales,group_rm_delivery,group_rm_production"/>
+
+    <menuitem id="menu_reload_catalog_images" parent="menu_ribbon_medal_configuration" action="action_reload_catalog_images" groups="group_ribbon_medal_manager" sequence="3"/>
+
+    <menuitem id="rm_menu_inventory_audit" name="Inventory Audit" parent="menu_rm_operations_root" action="rm_audit_action" groups="group_ribbon_medal_manager" sequence="25"/>
+
+    <menuitem id="menu_insights" parent="menu_rm_operations_root" action="action_insights" groups="group_rm_sales" sequence="3"/>
+
+  <menuitem id="menu_rm_fastening" parent="menu_ribbon_medal_configuration" name="Fastening Rules"
+            action="action_rm_fastening" groups="group_ribbon_medal_manager"/>
+    <menuitem id="menu_rm_review_settings" name="Customer Review Settings" parent="menu_ribbon_medal_configuration" action="action_rm_review_settings" groups="group_ribbon_medal_manager" sequence="75"/>
 </odoo>

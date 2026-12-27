@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_company_fastener" model="ir.ui.view"><field name="name">rm.company.fastener</field><field name="model">res.company</field>
+  <field name="inherit_id" ref="base.view_company_form"/><field name="arch" type="xml"><xpath expr="//sheet" position="inside"><group string="Ribbon racks"><field name="rm_default_fastener"/></group></xpath></field>
+ </record>
+</odoo>

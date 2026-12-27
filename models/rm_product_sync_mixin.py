@@ -4,8 +4,9 @@ import re
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
-from .image_library import SLOTS, source_path
-from .workflow_units import inventory_quantity
+
+from ..tools.image_library import SLOTS, source_path
+from ..tools.workflow_units import inventory_quantity
 
 _logger = logging.getLogger(__name__)
 
@@ -15,6 +16,7 @@ class RmProductSyncMixin(models.AbstractModel):
     Small/Large size variants) that tracks some condition on the
     inheriting model - used by rm.decoration (is_ribbon/is_medal flags)
     and rm.attachment (its own active state)."""
+
     _name = 'rm.product.sync.mixin'
     _description = 'Auto-managed Product Sync Mixin'
 
@@ -36,23 +38,26 @@ class RmProductSyncMixin(models.AbstractModel):
         return - resolving to a different row between syncs is what
         makes Odoo treat a product's variant combination as changed and
         delete/recreate its variants."""
-        attribute = self.env.ref(
-            'ribbon_medal.product_attribute_size', raise_if_not_found=False)
+        attribute = self.env.ref('ribbon_medal.product_attribute_size', raise_if_not_found=False)
         if not attribute or not attribute.exists():
-            candidates = self.env['product.attribute'].search(
-                [('name', '=', 'Size')], order='id asc')
+            candidates = self.env['product.attribute'].search([('name', '=', 'Size')], order='id asc')
             if len(candidates) > 1:
                 _logger.warning(
                     "Multiple 'Size' product.attribute records found (ids %s) - "
                     "using the oldest (id %s) for every sync. Merge or remove "
                     "the duplicates to avoid product variants being silently "
-                    "deleted and recreated.", candidates.ids, candidates[0].id)
+                    "deleted and recreated.",
+                    candidates.ids,
+                    candidates[0].id,
+                )
             attribute = candidates[:1]
             if not attribute:
-                attribute = self.env['product.attribute'].create({
-                    'name': 'Size',
-                    'create_variant': 'always',
-                })
+                attribute = self.env['product.attribute'].create(
+                    {
+                        'name': 'Size',
+                        'create_variant': 'always',
+                    }
+                )
         # Size must create real product.product records: a legacy/manual
         # change to Dynamic or Never would otherwise leave the Size L/S
         # attribute values present while the required variants do not exist.
@@ -61,9 +66,9 @@ class RmProductSyncMixin(models.AbstractModel):
         values = attribute.value_ids.filtered(lambda v: v.name in ('S', 'L'))
         missing = [name for name in ('S', 'L') if name not in values.mapped('name')]
         if missing:
-            values |= self.env['product.attribute.value'].create([
-                {'name': name, 'attribute_id': attribute.id} for name in missing
-            ])
+            values |= self.env['product.attribute.value'].create(
+                [{'name': name, 'attribute_id': attribute.id} for name in missing]
+            )
         return attribute, values
 
     def _prepare_sync_product_vals(self, name, uom_id=None, size_variants='both'):
@@ -84,10 +89,16 @@ class RmProductSyncMixin(models.AbstractModel):
             'sale_ok': True,
             'purchase_ok': True,
             'is_storable': True,
-            'attribute_line_ids': [(0, 0, {
-                'attribute_id': attribute.id,
-                'value_ids': [(6, 0, value_ids.ids)],
-            })],
+            'attribute_line_ids': [
+                (
+                    0,
+                    0,
+                    {
+                        'attribute_id': attribute.id,
+                        'value_ids': [(6, 0, value_ids.ids)],
+                    },
+                )
+            ],
         }
         if uom_id:
             vals['uom_id'] = uom_id
@@ -107,44 +118,57 @@ class RmProductSyncMixin(models.AbstractModel):
         template = product_tmpl.exists()
         if not template:
             return Product
-        size_line = template.attribute_line_ids.filtered(
-            lambda line: line.attribute_id.name == 'Size')[:1]
+        size_line = template.attribute_line_ids.filtered(lambda line: line.attribute_id.name == 'Size')[:1]
         if not size_line:
             attribute, values = self._get_size_attribute_and_values()
             value = values.filtered(lambda item: item.name == size)[:1]
             if not value:
-                value = self.env['product.attribute.value'].create({
-                    'name': size, 'attribute_id': attribute.id,
-                })
-            self.env['product.template.attribute.line'].create({
-                'product_tmpl_id': template.id,
-                'attribute_id': attribute.id,
-                'value_ids': [(6, 0, [value.id])],
-            })
+                value = self.env['product.attribute.value'].create(
+                    {
+                        'name': size,
+                        'attribute_id': attribute.id,
+                    }
+                )
+            self.env['product.template.attribute.line'].create(
+                {
+                    'product_tmpl_id': template.id,
+                    'attribute_id': attribute.id,
+                    'value_ids': [(6, 0, [value.id])],
+                }
+            )
         else:
             attribute = size_line.attribute_id
             if attribute.create_variant != 'always':
                 attribute.write({'create_variant': 'always'})
             value = attribute.value_ids.filtered(lambda item: item.name == size)[:1]
             if not value:
-                value = self.env['product.attribute.value'].create({
-                    'name': size, 'attribute_id': attribute.id,
-                })
+                value = self.env['product.attribute.value'].create(
+                    {
+                        'name': size,
+                        'attribute_id': attribute.id,
+                    }
+                )
             if value.id not in size_line.value_ids.ids:
                 size_line.write({'value_ids': [(4, value.id)]})
         template.invalidate_recordset(['product_variant_ids'])
         variants = template.product_variant_ids.filtered(
-            lambda product: size in product.product_template_attribute_value_ids.filtered(
-                lambda ptav: ptav.attribute_id.name == 'Size'
-            ).mapped('product_attribute_value_id.name')
+            lambda product: (
+                size
+                in product.product_template_attribute_value_ids.filtered(
+                    lambda ptav: ptav.attribute_id.name == 'Size'
+                ).mapped('product_attribute_value_id.name')
+            )
         )
         if variants:
             return variants[:1]
-        raise UserError(_(
-            'Could not resolve the Size %s variant for product "%s". '
-            'Check that its Size attribute uses "Always" variant creation '
-            'and that the attribute line contains this value.'
-        ) % (size, template.display_name))
+        raise UserError(
+            _(
+                'Could not resolve the Size %s variant for product "%s". '
+                'Check that its Size attribute uses "Always" variant creation '
+                'and that the attribute line contains this value.'
+            )
+            % (size, template.display_name)
+        )
 
     def _zero_value_for_field(self, field):
         """A conservative, inoffensive default for a field we don't
@@ -198,9 +222,10 @@ class RmProductSyncMixin(models.AbstractModel):
                     raise
                 patched_fields.add(field_name)
                 vals[field_name] = self._zero_value_for_field(field)
-        raise UserError(_(
-            'Could not create product "%s" - repeatedly hit new required fields (%s).'
-        ) % (vals.get('name'), ', '.join(sorted(patched_fields))))
+        raise UserError(
+            _('Could not create product "%s" - repeatedly hit new required fields (%s).')
+            % (vals.get('name'), ', '.join(sorted(patched_fields)))
+        )
 
     # ------------------------------------------------------------------
     # Shared-template + per-record "Combination" variant support.
@@ -237,7 +262,11 @@ class RmProductSyncMixin(models.AbstractModel):
                 "Multiple '%s' product.template records found (ids %s) - "
                 "using the oldest (id %s) for every sync. Merge or remove "
                 "the duplicates to avoid variants being silently split "
-                "across two templates.", template_name, candidates.ids, candidates[0].id)
+                "across two templates.",
+                template_name,
+                candidates.ids,
+                candidates[0].id,
+            )
         template = candidates[:1]
         if template:
             return template
@@ -268,14 +297,19 @@ class RmProductSyncMixin(models.AbstractModel):
             _logger.warning(
                 "Multiple '%s' product.attribute records found (ids %s) - "
                 "using the oldest (id %s) for every sync.",
-                attribute_name, candidates.ids, candidates[0].id)
+                attribute_name,
+                candidates.ids,
+                candidates[0].id,
+            )
         attribute = candidates[:1]
         if attribute:
             return attribute
-        return Attribute.create({
-            'name': attribute_name,
-            'create_variant': 'always',
-        })
+        return Attribute.create(
+            {
+                'name': attribute_name,
+                'create_variant': 'always',
+            }
+        )
 
     def _get_or_create_rm_variant(self, template, attribute, value_name):
         """Add ONE brand-new product.attribute.value (named
@@ -290,28 +324,35 @@ class RmProductSyncMixin(models.AbstractModel):
         "if not self.product_id"), and each record's combination is
         already guaranteed unique by its own identity_key SQL
         constraint, so there's nothing to find-or-reuse here."""
-        value = self.env['product.attribute.value'].create({
-            'name': value_name,
-            'attribute_id': attribute.id,
-        })
+        value = self.env['product.attribute.value'].create(
+            {
+                'name': value_name,
+                'attribute_id': attribute.id,
+            }
+        )
         line = template.attribute_line_ids.filtered(lambda l: l.attribute_id == attribute)
         if line:
             line.value_ids = [(4, value.id)]
         else:
-            self.env['product.template.attribute.line'].create({
-                'product_tmpl_id': template.id,
-                'attribute_id': attribute.id,
-                'value_ids': [(6, 0, [value.id])],
-            })
+            self.env['product.template.attribute.line'].create(
+                {
+                    'product_tmpl_id': template.id,
+                    'attribute_id': attribute.id,
+                    'value_ids': [(6, 0, [value.id])],
+                }
+            )
         template.invalidate_recordset(['product_variant_ids'])
         variant = template.product_variant_ids.filtered(
             lambda p: value in p.product_template_attribute_value_ids.product_attribute_value_id
         )[:1]
         if not variant:
-            raise UserError(_(
-                'Failed to create a product variant for "%s" - check that '
-                '"%s" still has create_variant set to "Always".'
-            ) % (value_name, attribute.display_name))
+            raise UserError(
+                _(
+                    'Failed to create a product variant for "%s" - check that '
+                    '"%s" still has create_variant set to "Always".'
+                )
+                % (value_name, attribute.display_name)
+            )
         return variant
 
     def _ensure_rm_variant(self, template_name, attribute_name, value_name, extra_template_vals=None):
@@ -324,7 +365,9 @@ class RmProductSyncMixin(models.AbstractModel):
         attribute = self._get_or_create_rm_attribute(attribute_name)
         return self._get_or_create_rm_variant(template, attribute, value_name)
 
-    def _sync_single_product(self, active, tmpl_field, name, initial_image=None, uom_id=None, size_variants='both'):
+    def _sync_single_product(
+        self, active, tmpl_field, name, initial_image=None, uom_id=None, size_variants='both'
+    ):
         """Create/reactivate or archive the product.template linked via
         `tmpl_field` on a singleton `self` to match `active`.
         size_variants: 'both', 'l_only', or 's_only'"""
@@ -335,8 +378,12 @@ class RmProductSyncMixin(models.AbstractModel):
             # (e.g. deleted outside this mixin's control). Drop it and
             # fall through to rebuild it below instead of crashing.
             _logger.warning(
-                "%s.%s pointed at a %s that no longer exists (id %s) - "
-                "rebuilding it.", self._name, tmpl_field, tmpl._name, tmpl.id)
+                "%s.%s pointed at a %s that no longer exists (id %s) - rebuilding it.",
+                self._name,
+                tmpl_field,
+                tmpl._name,
+                tmpl.id,
+            )
             self.sudo().write({tmpl_field: False})
             tmpl = self.env['product.template']
         if active:

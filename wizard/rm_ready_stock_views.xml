@@ -1,0 +1,33 @@
+<odoo>
+    <record id="view_rm_ready_stock" model="ir.ui.view">
+        <field name="name">rm.ready.stock.form</field>
+        <field name="model">rm.ready.stock</field>
+        <field name="arch" type="xml">
+            <form string="Manufacture for Stock">
+                <group>
+                    <group>
+                        <field name="ribbon_id" invisible="not ribbon_id" string="Ribbon Rack"/>
+                        <field name="medal_id" invisible="not medal_id" string="Medal Rack"/>
+                        <field name="configured_product_id" string="Stock Product" invisible="not configured_product_id"/>
+                        <field name="warehouse_id" options="{'no_create': True}"/>
+                        <field name="fastening" invisible="not ribbon_id" required="ribbon_id"/>
+                        <field name="quantity" string="Manufacturing Quantity"/>
+                    </group>
+                    <group>
+                        <field name="image" widget="image" nolabel="1" class="oe_avatar"/>
+                        <field name="available" string="Unreserved Stock"/>
+                        <field name="reserved" string="Reserved Stock"/>
+                    </group>
+                </group>
+                <field name="fit_table" nolabel="1" invisible="not ribbon_id"/>
+                <button name="action_rm_fit_stock" type="object" string="Convert Alternative Stock" invisible="not ribbon_id" class="btn-secondary mb-2"/>
+                <field name="materials" nolabel="1"/>
+                <p class="text-muted">Uses catalogue attachments. Complete supporting orders first, then the finished rack order to receive stock. No customer delivery is created.</p>
+                <footer>
+                    <button name="action_produce" type="object" class="btn-primary" string="Create Manufacturing Order"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

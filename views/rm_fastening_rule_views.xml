@@ -1,0 +1,17 @@
+<odoo>
+  <record id="view_rm_fastening_list" model="ir.ui.view">
+    <field name="name">rm.fastening.rule.list</field><field name="model">rm.fastening.rule</field>
+    <field name="arch" type="xml">
+      <list editable="bottom">
+        <field name="kind"/><field name="min_rows"/><field name="max_rows"/>
+        <field name="product_id" options="{'no_quick_create': True}"/>
+        <field name="length_cm" invisible="kind == 'pin'"/>
+        <field name="active" optional="hide"/>
+      </list>
+    </field>
+  </record>
+  <record id="action_rm_fastening" model="ir.actions.act_window">
+    <field name="name">Fastening Rules</field><field name="res_model">rm.fastening.rule</field>
+    <field name="view_mode">list</field>
+  </record>
+</odoo>

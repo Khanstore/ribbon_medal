@@ -19,8 +19,7 @@
                     <list editable="bottom" create="false">
                         <field name="partner_id" readonly="1"/>
                         <field name="is_company" column_invisible="1"/>
-                        <field name="already_person" readonly="1"
-                               string="Already Personnel?"/>
+                        <field name="already_person" readonly="1" string="Already Personnel?"/>
                         <field name="id_number" readonly="skip"/>
                         <field name="rank_id" readonly="skip"/>
                         <field name="skip"/>
@@ -33,9 +32,7 @@
                     skipped.
                 </p>
                 <footer>
-                    <button name="action_confirm" type="object"
-                            string="Mark as Personnel" class="btn-primary"
-                            invisible="not convertible_count"/>
+                    <button name="action_confirm" type="object" string="Mark as Personnel" class="btn-primary" invisible="not convertible_count"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

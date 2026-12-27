@@ -1,3 +1,2 @@
 from . import website
-
-from . import rm_portal
+from . import portal

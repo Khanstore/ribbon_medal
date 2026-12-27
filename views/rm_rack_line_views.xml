@@ -19,8 +19,7 @@
         <field name="model">rm.rack.line</field>
         <field name="arch" type="xml">
             <form string="Rack Line">
-                <div class="alert alert-warning" role="alert"
-                     invisible="not bom_incomplete">
+                <div class="alert alert-warning" role="alert" invisible="not bom_incomplete">
                     This Line's BOM could not fully auto-resolve (e.g. a
                     "User Picks Product" category other than Ribbon has no
                     automatic source). Review its Bill of Materials manually.

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_showcase" name="Ribbon and Medal Showcase">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Ribbon &amp; Medal Racks</t>
+            <t t-set="meta_description">Explore ribbon racks, tunic medals and messkit medals at Khan Store. Send an individual or unit order online.</t>
+            <div id="wrap" class="rm-showcase">
+                <section class="rm-hero">
+                    <div class="rm-hero-photo" role="img" aria-label="Illustrative ribbon racks and ceremonial medals on green velvet"/>
+                    <div class="rm-container rm-hero-content">
+                        <p class="rm-eyebrow">KHAN STORE · RIBBONS &amp; MEDALS</p>
+                        <h1>Service, honoured.<br/><em>Details, considered.</em></h1>
+                        <p class="rm-hero-copy">Your service tells a story. Bring it together in a ribbon or medal rack, prepared around your awards.</p>
+                        <div class="rm-actions">
+                            <a href="#order" class="rm-button rm-button-gold">Start your order <span aria-hidden="true">↗</span></a>
+                            <a href="#collection" class="rm-link-light">Explore the collection ↓</a>
+                        </div>
+                        <p class="rm-bangla">আপনার অর্জন, আপনার পরিচয়। রিবন ও মেডেলের অর্ডার দিন অনলাইনে।</p>
+                    </div>
+                    <span class="rm-image-caption">Illustrative product arrangement</span>
+                </section>
+                <section class="rm-collection rm-container" id="collection">
+                    <div class="rm-section-heading">
+                        <div><p class="rm-eyebrow">THE COLLECTION</p><h2>A place for every achievement.</h2></div>
+                        <p>Choose the format you wear.<br/>We will review your awards and confirm the details.</p>
+                    </div>
+                    <div class="rm-product-grid">
+                        <article class="rm-product">
+                            <div class="rm-product-photo rm-photo-ribbon"><span>RIBBON RACKS</span></div>
+                            <h3>Every ribbon. In order.</h3>
+                            <p>Ribbon combinations arranged around your service record and acquired awards.</p>
+                            <a href="#order" data-rm-product="ribbon_qty">Order a ribbon rack <span aria-hidden="true">↗</span></a>
+                        </article>
+                        <article class="rm-product">
+                            <div class="rm-product-photo rm-photo-tunic"><span>TUNIC MEDALS</span></div>
+                            <h3>Made for the occasion.</h3>
+                            <p>Full-size medal racks with backing, pin and mounting preferences reviewed with you.</p>
+                            <a href="#order" data-rm-product="tunic_qty">Order tunic medals <span aria-hidden="true">↗</span></a>
+                        </article>
+                        <article class="rm-product">
+                            <div class="rm-product-photo rm-photo-messkit"><span>MESSKIT MEDALS</span></div>
+                            <h3>A finer scale of detail.</h3>
+                            <p>Miniature medal arrangements for your messkit, based on your selected awards.</p>
+                            <a href="#order" data-rm-product="meskit_qty">Order messkit medals <span aria-hidden="true">↗</span></a>
+                        </article>
+                    </div>
+                </section>
+                <section class="rm-process">
+                    <div class="rm-container rm-process-layout">
+                        <div><p class="rm-eyebrow">FROM YOUR LIST TO YOUR RACK</p><h2>A few details.<br/>We take it from there.</h2></div>
+                        <div class="rm-process-steps">
+                            <div><h3>Tell us what you need</h3><p>Choose your rack types and quantities. Add your awards or special instructions.</p></div>
+                            <div><h3>Review your quotation</h3><p>Our team checks the design, materials and price with you.</p></div>
+                            <div><h3>Confirm and prepare</h3><p>After confirmation, we arrange production and agree the delivery details.</p></div>
+                        </div>
+                    </div>
+                </section>
+                <section class="rm-container rm-order-layout" id="order">
+                    <aside class="rm-order-intro">
+                        <p class="rm-eyebrow">INDIVIDUAL &amp; UNIT ORDERS</p>
+                        <h2>Let’s build<br/><em>your next rack.</em></h2>
+                        <p>Ordering for a whole unit? Select Unit / Bulk and enter the total quantities. Our team will contact you for the personnel list.</p>
+                        <div class="rm-order-note"><h3>বাংলায়ও লিখতে পারেন</h3><p>নাম, পদবি ও বিশেষ নির্দেশনা বাংলায় লিখুন। অর্ডারের বিস্তারিত ও মূল্য নিশ্চিত করতে আমরা যোগাযোগ করব।</p></div>
+                        <p class="rm-small">Submitting this form sends an order request. Final pricing, availability and delivery are confirmed in your quotation.</p>
+                    </aside>
+                    <form action="/ribbon-medals/order" method="post" class="rm-order-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="order_token" t-att-value="order_token"/>
+                        <div class="rm-honeypot" aria-hidden="true">
+                            <label for="rm-company-site">Company website</label>
+                            <input id="rm-company-site" type="text" name="company_website" tabindex="-1" autocomplete="off"/>
+                        </div>
+                        <div t-if="form_error" class="alert alert-danger" role="alert" tabindex="-1" id="rm-form-error"><t t-out="form_error"/></div>
+                        <fieldset>
+                            <legend>Your order / অর্ডার</legend>
+                            <div class="rm-kind-options">
+                                <label><input type="radio" name="order_kind" value="individual" t-att-checked="form.get('order_kind', 'individual') == 'individual'"/> Individual / ব্যক্তিগত</label>
+                                <label><input type="radio" name="order_kind" value="unit" t-att-checked="form.get('order_kind') == 'unit'"/> Unit / Bulk</label>
+                            </div>
+                            <div class="rm-quantity-grid">
+                                <label for="rm-ribbon">Ribbon racks<input id="rm-ribbon" name="ribbon_qty" type="number" min="0" max="2000" step="1" t-att-value="form.get('ribbon_qty', '1')"/></label>
+                                <label for="rm-tunic">Tunic medals<input id="rm-tunic" name="tunic_qty" type="number" min="0" max="2000" step="1" t-att-value="form.get('tunic_qty', '0')"/></label>
+                                <label for="rm-messkit">Messkit medals<input id="rm-messkit" name="meskit_qty" type="number" min="0" max="2000" step="1" t-att-value="form.get('meskit_qty', '0')"/></label>
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend>Contact details / যোগাযোগ</legend>
+                            <div class="rm-form-grid">
+                                <label for="rm-name">Your name *<input id="rm-name" name="customer_name" required="required" maxlength="120" autocomplete="name" t-att-value="form.get('customer_name', '')"/></label>
+                                <label for="rm-phone">Mobile number *<input id="rm-phone" name="phone" type="tel" required="required" maxlength="40" autocomplete="tel" placeholder="01XXXXXXXXX" t-att-value="form.get('phone', '')"/></label>
+                                <label for="rm-email">Email (optional)<input id="rm-email" name="email" type="email" maxlength="160" autocomplete="email" t-att-value="form.get('email', '')"/></label>
+                                <label for="rm-unit">Unit / organisation<input id="rm-unit" name="unit_name" maxlength="160" t-att-value="form.get('unit_name', '')"/></label>
+                            </div>
+                        </fieldset>
+                        <details class="rm-person-details" t-att-open="bool(form.get('person_name') or form.get('bp_number') or form.get('rank_name'))">
+                            <summary>Personnel details (optional) / সদস্যের তথ্য</summary>
+                            <div class="rm-form-grid">
+                                <label for="rm-person">Person’s name<input id="rm-person" name="person_name" maxlength="120" t-att-value="form.get('person_name', '')"/></label>
+                                <label for="rm-bp">BP / ID number<input id="rm-bp" name="bp_number" maxlength="40" t-att-value="form.get('bp_number', '')"/></label>
+                                <label for="rm-rank">Rank<input id="rm-rank" name="rank_name" maxlength="100" t-att-value="form.get('rank_name', '')"/></label>
+                            </div>
+                        </details>
+                        <label for="rm-notes">Awards &amp; special instructions / বিশেষ নির্দেশনা<textarea id="rm-notes" name="notes" rows="4" maxlength="3000" placeholder="Awards, backing, pin, customer-supplied medals or preferred delivery date…"><t t-out="form.get('notes', '')"/></textarea></label>
+                        <label class="rm-consent"><input type="checkbox" name="consent" value="yes" required="required" t-att-checked="form.get('consent') == 'yes'"/><span>I agree to be contacted about this order using the details provided.</span></label>
+                        <button type="submit" class="rm-button rm-button-green">Send order request <span aria-hidden="true">↗</span></button>
+                        <p class="rm-small">You will receive a request reference after submitting.</p>
+                    </form>
+                </section>
+                <section class="rm-footer-strip"><div class="rm-container"><strong>KHAN STORE</strong><span>Ribbon racks · Tunic medals · Messkit medals</span><a href="/contactus">Contact the store ↗</a></div></section>
+            </div>
+        </t>
+    </template>
+    <template id="website_order_received" name="Ribbon Order Received">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Order request received</t>
+            <div id="wrap" class="rm-showcase">
+                <section class="rm-receipt rm-container">
+                    <p class="rm-eyebrow">KHAN STORE</p><h1>Thank you.<br/><em>Your request is with us.</em></h1>
+                    <p>আপনার অর্ডারের অনুরোধ পাওয়া গেছে।</p>
+                    <p>Keep this reference for your order enquiry.</p>
+                    <strong class="rm-reference" t-out="reference"/>
+                    <p>Our team will contact you to confirm the awards, price and delivery details.</p>
+                    <a href="/ribbon-medals" class="rm-button rm-button-green">Back to the collection ↗</a>
+                </section>
+            </div>
+        </t>
+    </template>
+    <data noupdate="1">
+        <record id="website_menu_ribbon_medals" model="website.menu">
+            <field name="name">Ribbons &amp; Medals</field>
+            <field name="url">/ribbon-medals</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">35</field>
+        </record>
+    </data>
+</odoo>

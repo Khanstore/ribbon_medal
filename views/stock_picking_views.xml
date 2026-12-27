@@ -19,9 +19,28 @@
                    position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </xpath>
+<<<<<<< Updated upstream
             <xpath expr="//field[@name='move_ids_without_package']/list/field[@name='product_id']"
                    position="after">
                 <field name="rm_rack_instance_name"/>
+=======
+            <xpath expr="//page[.//field[@name='move_ids_without_package']]" position="before">
+                <page name="rm_rack_packing" string="Rack Packing" invisible="not rm_packing_summary" groups="ribbon_medal.group_rm_sales,ribbon_medal.group_rm_delivery">
+                    <p class="text-muted">Use Operations to enter picked quantities and validate the delivery.</p>
+                    <field name="rm_packing_summary" readonly="1" nolabel="1"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_internal_search_ribbon_medal_sale_order" model="ir.ui.view">
+        <field name="name">stock.picking.search.ribbon.medal.sale.order</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="sale_order_ref_id" string="Sale Order" filter_domain="[('sale_order_ref_id.name', 'ilike', self)]"/>
+>>>>>>> Stashed changes
             </xpath>
         </field>
     </record>

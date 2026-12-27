@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pending Deliveries: every reserved-but-not-yet-delivered Rack
+         unit, across all Rack Products, in one place. -->
+
+    <record id="view_rm_rack_unit_pending_list" model="ir.ui.view">
+        <field name="name">rm.rack.unit.pending.list</field>
+        <field name="model">rm.rack.unit</field>
+        <field name="arch" type="xml">
+            <list string="Pending Deliveries" create="false">
+                <field name="rack_id"/>
+                <field name="reserved_person_id"/>
+                <field name="mrp_production_id"/>
+                <field name="mo_state"/>
+                <button name="action_deliver" type="object" string="Mark as Delivered" class="btn-primary"/>
+                <button name="action_release_reservation" type="object" string="Release Reservation" class="btn-secondary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rm_rack_unit_pending" model="ir.actions.act_window">
+        <field name="name">Pending Deliveries</field>
+        <field name="res_model">rm.rack.unit</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'in_stock'), ('reserved_person_id', '!=', False)]</field>
+        <field name="view_id" ref="view_rm_rack_unit_pending_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nothing waiting on delivery right now
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,76 @@
+<odoo>
+    <record id="action_rm_production_run" model="ir.actions.report">
+        <field name="name">Combined Manufacturing Sheet</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ribbon_medal.report_rm_production_run</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="groups_id" eval="[(4, ref('ribbon_medal.group_rm_production'))]"/>
+    </record>
+    <template id="report_rm_production_run">
+        <t t-call="web.html_container">
+            <t t-set="runs" t-value="docs.filtered(lambda m: m.rm_rack_stage == 'finished')"/>
+            <t t-if="len(runs) > 1" t-call="web.external_layout">
+                <t t-set="o" t-value="runs[:1]"/>
+                <div class="page">
+                    <h2>Combined Manufacturing — Work List</h2>
+                    <table class="table table-sm">
+                        <thead><tr><th>MO</th><th>Rack design</th><th>Qty to produce</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="runs" t-as="run">
+                                <td t-field="run.name"/><td t-field="run.product_id"/>
+                                <td t-field="run.product_qty"/><td t-field="run.state"/>
+                            </tr>
+                            <tr><th colspan="2">Total sets</th><th t-out="sum(runs.mapped('product_qty'))"/><td/></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+            <t t-foreach="runs" t-as="mo">
+                <t t-call="web.external_layout">
+                    <t t-set="o" t-value="mo"/>
+                    <div class="page">
+                        <h2>Manufacturing Sheet — <span t-field="mo.name"/></h2>
+                        <h3><span t-field="mo.product_id"/> · <span t-field="mo.product_qty" t-options="{'widget':'float','precision':0}"/> sets</h3>
+                        <div>Warehouse: <span t-field="mo.picking_type_id.warehouse_id"/> · <span t-field="mo.state"/></div>
+                        <div t-if="mo.rm_special_instructions"><strong>Instructions: </strong><span t-field="mo.rm_special_instructions"/></div>
+                        <t t-set="owner" t-value="mo.rm_order_line_id"/>
+                        <div t-if="owner" style="margin-top:3mm">
+                            <div t-foreach="owner._rm_print_rack_details()" t-as="part">
+                                <strong t-out="part[0]"/>: <span t-out="' + '.join(part[1])"/>
+                            </div>
+                            <div t-if="owner._rm_option_label('pin')"><strong>Fastening: </strong><span t-out="owner._rm_option_label('pin')"/></div>
+                            <div t-if="owner._rm_option_label('backing')"><strong>Backing: </strong><span t-out="owner._rm_option_label('backing')"/></div>
+                            <div t-if="owner._rm_deposit_quantities()"><strong>Customer medals: </strong><span t-out="owner._rm_deposited_awards_display()"/></div>
+                        </div>
+                        <h4 class="mt-3">Recipient allocation</h4>
+                        <table class="table table-sm">
+                            <thead><tr><th>Order</th><th>Serial</th><th>Recipient</th><th>Delivery date</th><th>Qty</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="mo._rm_run_recipients()" t-as="row" style="page-break-inside:avoid">
+                                    <t t-set="line" t-value="row[0]"/>
+                                    <td t-field="line.order_id.name"/>
+                                    <td t-out="line.rm_bulk_line_id.serial or ''"/>
+                                    <td><span t-out="(line.rm_snapshot or {}).get('person_rank') or ''"/> <span t-out="(line.rm_snapshot or {}).get('person_name') or line.person_id.display_name"/> (<span t-out="(line.rm_snapshot or {}).get('person_bp') or ''"/>)</td>
+                                    <td t-field="line.order_id.commitment_date"/>
+                                    <td t-out="row[1]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="mo.rm_pool_allocations"><strong>Extra for ready stock: </strong><span t-out="mo.product_qty - sum(mo.rm_pool_allocations.values())"/></p>
+                        <h4>Materials and supporting assemblies</h4>
+                        <table class="table table-sm"><thead><tr><th>Production</th><th>Component</th><th>Required</th><th>Unit</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="mo._rm_run_steps()" t-as="step">
+                                    <tr t-foreach="step.move_raw_ids.filtered(lambda m: m.state != 'cancel')" t-as="move">
+                                        <td t-field="step.name"/><td t-field="move.product_id"/><td t-field="move.product_uom_qty"/><td t-field="move.product_uom"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

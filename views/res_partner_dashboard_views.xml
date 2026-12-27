@@ -1,0 +1,229 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="view_rm_profile" model="ir.ui.view">
+    <field name="name">res.partner.personnel.dashboard</field>
+    <field name="model">res.partner</field>
+    <field name="priority">98</field>
+    <field name="arch" type="xml">
+      <form string="Personnel" class="rm_profile_form">
+        <sheet>
+          <field name="is_person" invisible="1"/>
+          <field name="rank_seniority_level" invisible="1"/>
+          <field name="company_id" invisible="1"/>
+          <field name="is_retired" invisible="1"/>
+          <div class="rmp_header">
+            <field name="image_1920" widget="image" options="{'preview_image':'image_128'}" class="rmp_avatar"/>
+            <div class="rmp_identity">
+              <div class="rmp_eyebrow">Personnel
+                                <span class="rmp_active" invisible="is_retired or not service_confirmation_date">In service</span>
+                                <span class="rmp_retired" invisible="not is_retired">Retired</span>
+                            </div>
+              <h1>
+                <field name="name" required="1" placeholder="Full name"/>
+              </h1>
+              <div class="rmp_inline">
+                <field name="rank_id" placeholder="Rank" class="oe_inline" options="{'no_quick_create':True}"/>
+                <span class="rmp_id">BP / ID <field name="id_number" class="oe_inline" required="1" placeholder="Personnel ID"/></span>
+              </div>
+              <div class="rmp_inline">
+                <i class="fa fa-map-marker" title="Workplace"/>
+                <field name="current_workplace" placeholder="Current workplace" class="oe_inline"/>
+              </div>
+            </div>
+            <div class="rmp_service">
+              <div class="rmp_eyebrow">Service duration</div>
+              <field name="service_duration" readonly="1" invisible="not service_confirmation_date"/>
+              <span invisible="service_confirmation_date" class="text-warning">Confirmation date missing</span>
+              <div class="rmp_inline">
+                <i class="fa fa-phone" title="Mobile"/>
+                <field name="mobile" widget="phone" class="oe_inline" placeholder="Mobile"/>
+              </div>
+            </div>
+            <div groups="ribbon_medal.group_rm_sales" class="rmp_reviews" invisible="not id">
+              <button name="action_rm_share_review" type="object" class="btn p-0 border-0 rm_score_button" invisible="not rm_review_badge" title="Review internal comment before sharing">
+                <field name="rm_review_badge" widget="html" readonly="1"/>
+              </button>
+              <button name="action_rm_review_customer" type="object" string="Review Customer" class="btn-link"/>
+            </div>
+          </div>
+          <field name="write_date" widget="rm_person_profile" options="{'header': True}" readonly="1" nolabel="1" class="w-100"/>
+          <notebook>
+            <page name="rack_display" string="Rack estimates">
+              <field name="write_date" widget="rm_person_profile" readonly="1" nolabel="1" class="w-100"/>
+            </page>
+            <page name="overview" string="Overview">
+              <group>
+                <group string="Service information">
+                  <field name="force_id" readonly="1"/>
+                  <field name="bcs_batch"/>
+                  <field name="rm_joining_date"/>
+                  <field name="service_confirmation_date"/>
+                  <field name="retirement_date"/>
+                </group>
+                <group string="Personal details">
+                  <field name="name_eng"/>
+                  <field name="name_bng"/>
+                  <field name="birth_date"/>
+                  <field name="rm_blood_group" string="Blood group"/>
+                  <field name="phone" widget="phone"/>
+                  <field name="email" widget="email"/>
+                </group>
+              </group>
+              <group>
+                <group string="Preferences" groups="ribbon_medal.group_rm_sales">
+                  <field name="rm_pin_preference" placeholder="Auto from history"/>
+                  <field name="rm_history_note" readonly="1"/>
+                  <field name="rm_delivery_preference"/>
+                  <field name="rm_cap_size"/>
+                  <field name="rm_belt_size"/>
+                </group>
+                <group string="Address">
+                  <field name="street"/>
+                  <field name="street2"/>
+                  <field name="city"/>
+                  <field name="zip"/>
+                  <field name="country_id"/>
+                </group>
+              </group>
+            </page>
+            <page string="Personal Awards" name="personnel_awards_missions" class="o_rm_personnel_page" invisible="not is_person">
+              <h4 class="o_rm_ledger_heading">Personal Awards</h4>
+              <field name="personal_award_ledger_ids" nolabel="1" class="o_rm_ledger_table">
+                <list editable="bottom" delete="1">
+                  <field name="prb_id" string="Award" domain="[('rule_category_id.name', '=', 'award')]" options="{'no_create': True}" required="1"/>
+                  <field name="award_year"/>
+                  <field name="attachment_id"/>
+                  <field name="add_to_ribbon" optional="hide"/>
+                  <field name="add_to_big_medal" optional="hide"/>
+                  <field name="add_to_mini_medal" optional="hide"/>
+                  <field name="note"/>
+                </list>
+              </field>
+            </page>
+            <page string="Missions" name="personnel_missions" class="o_rm_personnel_page" invisible="not is_person">
+              <h4 class="o_rm_ledger_heading">Missions</h4>
+              <field name="mission_ledger_ids" nolabel="1" class="o_rm_ledger_table">
+                <list editable="bottom" delete="1">
+                  <field name="prb_id" domain="[('rule_category_id.name', '=', 'missions')]" options="{'no_create': True}" string="Mission Name" required="1"/>
+                  <field name="award_year"/>
+                  <field name="attachment_id"/>
+                  <field name="add_to_ribbon" optional="hide"/>
+                  <field name="add_to_big_medal" optional="hide"/>
+                  <field name="add_to_mini_medal" optional="hide"/>
+                  <field name="note"/>
+                </list>
+              </field>
+            </page>
+            <page string="Acquisitions" name="personnel_acquisitions" class="o_rm_personnel_page" invisible="not is_person">
+              <field name="rack_ledger_ids" nolabel="1" readonly="1">
+                <list create="0" edit="0" delete="0">
+                  <field name="award_id"/>
+                  <field name="source" widget="badge"/>
+                  <field name="year"/>
+                  <field name="attachment_id"/>
+                  <field name="add_to_big_medal"/>
+                  <field name="add_to_mini_medal"/>
+                  <field name="note" optional="hide"/>
+                </list>
+              </field>
+            </page>
+            <page string="Customisation" name="personnel_customisation" class="o_rm_personnel_page" invisible="not is_person">
+              <div class="mb-3">
+                <button name="action_copy_ledger_to_custom" type="object" string="Copy from Ledger" class="btn-secondary"/>
+              </div>
+              <field name="custom_ledger_ids" nolabel="1">
+                <list editable="bottom">
+                  <field name="sequence" widget="handle"/>
+                  <field name="award_id"/>
+                  <field name="source"/>
+                  <field name="year"/>
+                  <field name="add_to_ribbon"/>
+                  <field name="add_to_big_medal"/>
+                  <field name="add_to_mini_medal"/>
+                  <field name="attachment_id"/>
+                  <field name="note"/>
+                </list>
+              </field>
+              <separator string="Excluded decorations"/>
+              <field name="rm_profile_exclusions" nolabel="1">
+                <list editable="bottom" delete="0">
+                  <field name="decoration_name" required="1"/>
+                  <field name="exclusion_year"/><field name="reason"/><field name="note"/><field name="active"/>
+                </list>
+              </field>
+            </page>
+            <page name="orders" string="Orders" groups="ribbon_medal.group_rm_sales">
+              <div class="rmp_commands">
+                <button name="action_rm_profile_history" type="object" string="All Rack Orders" class="btn-primary"/>
+                <button name="action_view_ordered_racks" type="object" string="Rack Order Lines" class="btn-secondary"/>
+                <button name="action_view_undelivered_racks" type="object" string="Open Deliveries" class="btn-secondary"/>
+              </div>
+              <field name="rm_profile_order_lines" readonly="1" nolabel="1">
+                <list create="0" edit="0" delete="0" limit="10" default_order="order_date desc, id desc">
+                  <field name="order_id"/>
+                  <field name="order_date"/>
+                  <field name="rack_type"/>
+                  <field name="product_uom_qty"/>
+                  <field name="qty_delivered"/>
+                  <field name="currency_id" column_invisible="True"/>
+                  <field name="price_subtotal"/>
+                  <field name="rm_status" widget="badge"/>
+                  <button name="action_rm_open" type="object" string="Open"/>
+                </list>
+              </field>
+            </page>
+            <page name="notes" string="Notes">
+              <separator string="Access notes"/>
+              <field name="rm_note" nolabel="1"/>
+              <separator string="Internal notes"/>
+              <field name="comment" nolabel="1" widget="html"/>
+            </page>
+            <page name="more" string="More">
+              <button name="action_rm_profile_contact" type="object" class="btn-secondary" string="Full Contact, Sales and Accounting" icon="fa-external-link"/>
+              <group groups="ribbon_medal.group_rm_sales" string="Internal reviews" col="1">
+                <field name="rm_review_ids" nolabel="1" readonly="1">
+                  <list create="0" edit="0" delete="0">
+                    <field name="create_date"/>
+                    <field name="create_uid"/>
+                    <field name="score"/>
+                    <field name="comment"/>
+                    <field name="order_id"/>
+                  </list>
+                </field>
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+  <record id="view_rm_contact_dashboard_link" model="ir.ui.view">
+    <field name="name">res.partner.open.personnel.dashboard</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="view_partner_form_rm_is_person"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[hasclass('o_rm_person_subtitle')]" position="inside">
+        <button name="action_rm_profile" type="object" invisible="not id" class="btn-link" string="Personnel Dashboard" icon="fa-id-card"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="rm_profile_action_list" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="action_res_person"/>
+    <field name="sequence">1</field>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="view_res_person_list"/>
+  </record>
+  <record id="rm_profile_action_kanban" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="action_res_person"/>
+    <field name="sequence">2</field>
+    <field name="view_mode">kanban</field>
+    <field name="view_id" ref="view_res_person_kanban"/>
+  </record>
+  <record id="rm_profile_action_form" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="action_res_person"/>
+    <field name="sequence">3</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="view_rm_profile"/>
+  </record>
+</odoo>

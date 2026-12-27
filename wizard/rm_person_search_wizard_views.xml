@@ -32,15 +32,11 @@
                     </list>
                 </field>
                 <group>
-                    <field name="person_id"
-                           placeholder="Pick the matching person from above, or leave blank to create new"/>
+                    <field name="person_id" placeholder="Pick the matching person from above, or leave blank to create new"/>
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object"
-                            string="Confirm &amp; Create Sale Order" class="btn-primary"
-                            invisible="not person_id"/>
-                    <button name="action_create_new_person" type="object"
-                            string="No Match - Create New Person" class="btn-secondary"/>
+                    <button name="action_confirm" type="object" string="Confirm &amp; Create Sale Order" class="btn-primary" invisible="not person_id"/>
+                    <button name="action_create_new_person" type="object" string="No Match - Create New Person" class="btn-secondary"/>
                     <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>

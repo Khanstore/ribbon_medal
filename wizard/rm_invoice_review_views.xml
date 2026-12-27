@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rm_invoice_review_form" model="ir.ui.view">
+  <field name="name">rm.invoice.review.form</field><field name="model">rm.invoice.review</field>
+  <field name="arch" type="xml"><form string="Review invoice">
+    <group><field name="order_id" readonly="1"/><field name="customer_id"/><field name="currency_id" invisible="1"/></group>
+    <field name="lines" nolabel="1" readonly="1"><list create="0" edit="0" delete="0">
+       <field name="product_id"/><field name="name"/><field name="quantity"/><field name="price_unit"/>
+       <field name="discount"/><field name="tax_ids" widget="many2many_tags"/><field name="price_total"/>
+    </list></field>
+    <group class="oe_subtotal_footer"><field name="taxes"/><field name="total" class="oe_subtotal_footer_separator"/></group>
+    <p class="text-muted">Cancel keeps this invoice in draft. Continue posts it and opens payment registration.</p>
+    <footer><button type="object" name="action_continue" class="btn-primary" string="Confirm Invoice &amp; Continue"/>
+    <button special="cancel" string="Cancel"/></footer>
+  </form></field>
+ </record>
+</odoo>

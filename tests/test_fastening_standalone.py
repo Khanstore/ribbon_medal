@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 scope = dict(UserError=ValueError, _=lambda text: text, isfinite=isfinite,
              float_compare=lambda a, b, precision_digits: round(a-b, precision_digits),
              float_round=lambda q, precision_rounding: round(q / precision_rounding) * precision_rounding)
-for filename in ('rm_fastening', 'workflow_math'):
+for filename in ('../tools/fastening', 'rm_fastening_rule', '../tools/workflow_math'):
     source = ast.parse((ROOT / 'models' / (filename + '.py')).read_text())
     for fn in ast.walk(source):
         if isinstance(fn, ast.FunctionDef) and fn.name in ('matches', 'install_fastener', 'scaled_recipe', '_material', '_resolve'):
@@ -23,7 +23,7 @@ scope['deepcopy'] = deepcopy
 class FasteningTests(unittest.TestCase):
     def setUp(self):
         self.rules = []
-        for record in ElementTree.parse(ROOT / 'data/rm_fastening.xml').findall(".//record[@model='rm.fastening.rule']"):
+        for record in ElementTree.parse(ROOT / 'data/rm_fastening_rule_data.xml').findall(".//record[@model='rm.fastening.rule']"):
             fields = {f.get('name'): f.text for f in record}
             self.rules.append((record.get('id'), fields['kind'], int(fields['min_rows']),
                                int(fields['max_rows']), float(fields['length_cm'])))

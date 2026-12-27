@@ -5,8 +5,8 @@ import unittest
 
 ROOT = Path(__file__).parents[1]
 scope = {}
-exec(compile((ROOT / 'models/personnel_text.py').read_text(), 'personnel_text.py', 'exec'), scope)
-tree = ast.parse((ROOT / 'models/website_order_values.py').read_text())
+exec(compile((ROOT / 'tools/personnel_text.py').read_text(), 'personnel_text.py', 'exec'), scope)
+tree = ast.parse((ROOT / 'tools/website_order_values.py').read_text())
 tree.body = [node for node in tree.body if not isinstance(node, ast.ImportFrom)]
 exec(compile(tree, 'website_order_values.py', 'exec'), scope)
 validate = scope['validate_order']

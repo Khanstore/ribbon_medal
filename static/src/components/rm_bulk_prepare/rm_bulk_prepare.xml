@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ribbon_medal.BulkPreparation">
+        <main class="container py-4">
+            <h2>Prepare Rack Lines</h2>
+            <p role="status">Rows processed <t t-esc="state.attempted"/> of <t t-esc="state.total"/> (<t t-esc="percent"/>%). Remaining rows <t t-esc="state.total - state.attempted"/>.</p>
+            <progress class="w-100 mb-3" t-att-value="state.attempted" t-att-max="state.total"
+                      aria-label="Rack preparation progress"/>
+            <t t-if="state.failed">
+                <p role="alert">Preparation stopped. Retry from the last saved batch or review the order.</p>
+                <button type="button" class="btn btn-success me-2" t-on-click="prepare">Retry</button>
+                <button type="button" class="btn btn-primary" t-on-click="backToOrder">Back to Bulk Order</button>
+            </t>
+            <t t-elif="state.paused">
+                <p role="status">Returning to the bulk order after this batch.</p>
+            </t>
+            <button t-else="" type="button" class="btn btn-secondary" t-on-click="pause">Pause After This Batch</button>
+        </main>
+    </t>
+</templates>

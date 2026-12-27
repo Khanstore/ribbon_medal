@@ -23,8 +23,7 @@
             <form string="Unit">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_personnel" type="object"
-                                class="oe_stat_button" icon="fa-users">
+                        <button name="action_view_personnel" type="object" class="oe_stat_button" icon="fa-users">
                             <field name="person_count" widget="statinfo" string="Personnel"/>
                         </button>
                     </div>

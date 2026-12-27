@@ -20,8 +20,7 @@
         <field name="model">rm.medal.part</field>
         <field name="arch" type="xml">
             <form string="Medal Part">
-                <div class="alert alert-warning" role="alert"
-                     invisible="not bom_incomplete">
+                <div class="alert alert-warning" role="alert" invisible="not bom_incomplete">
                     This Part's BOM could not fully auto-resolve (e.g. one of
                     its awards' Ribbon has no variant at this size). Review
                     its Bill of Materials manually.

@@ -20,26 +20,19 @@
             <form string="Decoration">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="%(action_res_person)d" type="action"
-                                class="oe_stat_button" icon="fa-users">
+                        <button name="%(action_res_person)d" type="action" class="oe_stat_button" icon="fa-users">
                         </button>
-                        <button name="action_view_ribbon_product" type="object"
-                                class="oe_stat_button" icon="fa-tag"
-                                invisible="not ribbon_product_tmpl_id">
+                        <button name="action_view_ribbon_product" type="object" class="oe_stat_button" icon="fa-tag" invisible="not ribbon_product_tmpl_id">
                             <div class="o_form_field o_stat_info">
                                 <span class="o_stat_text">Ribbon Product</span>
                             </div>
                         </button>
-                        <button name="action_view_medal_product" type="object"
-                                class="oe_stat_button" icon="fa-tag"
-                                invisible="not medal_product_tmpl_id">
+                        <button name="action_view_medal_product" type="object" class="oe_stat_button" icon="fa-tag" invisible="not medal_product_tmpl_id">
                             <div class="o_form_field o_stat_info">
                                 <span class="o_stat_text">Medal Product</span>
                             </div>
                         </button>
-                        <button name="action_regenerate_rack_images" type="object"
-                                class="oe_stat_button" icon="fa-refresh"
-                                invisible="not ribbon_image and not medal_image">
+                        <button name="action_regenerate_rack_images" type="object" class="oe_stat_button" icon="fa-refresh" invisible="not ribbon_image and not medal_image">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Update</span>
                                 <span class="o_stat_text">Rack Images</span>

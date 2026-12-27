@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ribbon_medal.RmPersonResultSelect">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th><th>ID Number</th><th>Rank</th>
+                        <th>Current Workplace</th><th>Phone</th><th/>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row" t-key="row.id">
+                        <td><t t-esc="row.data.name"/></td>
+                        <td><t t-esc="row.data.id_number"/></td>
+                        <td><t t-esc="row.data.rank_id and row.data.rank_id[1]"/></td>
+                        <td><t t-esc="row.data.current_workplace and row.data.current_workplace[1]"/></td>
+                        <td><t t-esc="row.data.phone"/></td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-link"
+                                    t-on-click="() => this.selectPerson(row)">Select</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

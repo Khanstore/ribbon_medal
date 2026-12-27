@@ -36,6 +36,7 @@ class RmMedalPart(models.Model):
     combination is specific to one person's whole ledger, so partial
     reuse across different people isn't attempted.
     """
+
     _name = 'rm.medal.part'
     _inherit = ['rm.product.sync.mixin']
     _description = 'Medal Part (Ribbon mount for a full Medal Rack combination)'
@@ -43,28 +44,35 @@ class RmMedalPart(models.Model):
 
     identity_key = fields.Char(index=True, readonly=True, copy=False)
     size = fields.Selection(MEDAL_SIZE_SELECTION, required=True, readonly=True)
-    award_ids = fields.One2many(
-        'rm.medal.part.award', 'part_id', string='Awards', readonly=True)
-    display_identity = fields.Char(
-        compute='_compute_display_identity', store=True, string='Medal Part')
+    award_ids = fields.One2many('rm.medal.part.award', 'part_id', string='Awards', readonly=True)
+    display_identity = fields.Char(compute='_compute_display_identity', store=True, string='Medal Part')
     product_id = fields.Many2one(
-        'product.product', readonly=True, copy=False,
+        'product.product',
+        index=True,
+        readonly=True,
+        copy=False,
         help="This Part's own variant of the shared 'Medal Part' "
-             "product.template - see _ensure_product below.")
+        "product.template - see _ensure_product below.",
+    )
     bom_id = fields.Many2one('mrp.bom', readonly=True, copy=False)
     use_count = fields.Integer(default=0, readonly=True)
     last_used_date = fields.Datetime(readonly=True)
     unit_ids = fields.One2many('rm.medal.part.unit', 'part_id', string='Units')
     stock_count = fields.Integer(compute='_compute_stock_count', string='In Stock')
     bom_incomplete = fields.Boolean(
-        readonly=True, copy=False,
+        readonly=True,
+        copy=False,
         help='True if this Part\'s BOM could not fully auto-resolve '
-             '(e.g. an award\'s Ribbon has no variant at this size). '
-             'Review and complete its BOM manually.')
+        '(e.g. an award\'s Ribbon has no variant at this size). '
+        'Review and complete its BOM manually.',
+    )
 
     _sql_constraints = [
-        ('identity_key_unique', 'unique(identity_key)',
-         'A Medal Part for this exact award combination and size already exists.'),
+        (
+            'identity_key_unique',
+            'unique(identity_key)',
+            'A Medal Part for this exact award combination and size already exists.',
+        ),
     ]
 
     @api.depends('award_ids.sequence', 'award_ids.award_id.name', 'size')
@@ -72,10 +80,10 @@ class RmMedalPart(models.Model):
         size_labels = dict(MEDAL_SIZE_SELECTION)
         for part in self:
             # Iterate junction rows: mapped relations collapse repeat medals.
-            names = ' + '.join(entry.award_id.name or '' for entry in
-                               part.award_ids.sorted('sequence', reverse=True))
-            part.display_identity = (
-                '%s (%s)' % (names, size_labels.get(part.size, '')) if names else '')
+            names = ' + '.join(
+                entry.award_id.name or '' for entry in part.award_ids.sorted('sequence', reverse=True)
+            )
+            part.display_identity = '%s (%s)' % (names, size_labels.get(part.size, '')) if names else ''
 
     def _compute_stock_count(self):
         for part in self:
@@ -98,20 +106,23 @@ class RmMedalPart(models.Model):
         part = self.search([('identity_key', '=', key)], limit=1)
         if part:
             return part
-        return self.create({
-            'identity_key': key,
-            'size': size,
-            'award_ids': [(0, 0, {'sequence': idx, 'award_id': aid})
-                          for idx, aid in enumerate(award_ids)],
-        })
+        return self.create(
+            {
+                'identity_key': key,
+                'size': size,
+                'award_ids': [
+                    (0, 0, {'sequence': idx, 'award_id': aid}) for idx, aid in enumerate(award_ids)
+                ],
+            }
+        )
 
     def _ensure_product(self):
         self.ensure_one()
         if not self.product_id:
             size_label = 'Tunic' if self.size == 'l' else 'Meskit'
             variant = self._ensure_rm_variant(
-                'Medal Part', 'Medal Part Combination',
-                '%s: %s' % (size_label, self.display_identity))
+                'Medal Part', 'Medal Part Combination', '%s: %s' % (size_label, self.display_identity)
+            )
             self.product_id = variant.id
 
     def _ensure_product_and_bom(self):
@@ -129,8 +140,12 @@ class RmMedalPart(models.Model):
         self._ensure_product()
         template = self.env['rm.set.template'].search([('category', '=', 'medal_set')], limit=1)
         if not template:
-            raise UserError(_('No "Medal Set" Set Template is configured. Create one under '
-                               'Ribbon Medal > Manufacturing > Set Templates.'))
+            raise UserError(
+                _(
+                    'No "Medal Set" Set Template is configured. Create one under '
+                    'Ribbon Medal > Manufacturing > Set Templates.'
+                )
+            )
 
         totals = {}
         incomplete = False
@@ -144,7 +159,8 @@ class RmMedalPart(models.Model):
 
         size_label = self.size.upper()
         rules = template.component_rule_ids.filtered(
-            lambda r: r.scope == 'per_cell' and r.category_id.code not in ('MEDAL', 'BACKING'))
+            lambda r: r.scope == 'per_cell' and r.category_id.code not in ('MEDAL', 'BACKING')
+        )
         for row in self.award_ids.sorted('sequence'):
             for rule in rules:
                 if not rule.is_user_selected:
@@ -168,18 +184,27 @@ class RmMedalPart(models.Model):
                     # manually if a new such category is ever added).
                     incomplete = True
 
-        bom = self.env['mrp.bom'].create({
-            'product_tmpl_id': self.product_id.product_tmpl_id.id,
-            'product_id': self.product_id.id,
-            'product_qty': 1.0,
-            'type': 'normal',
-            'code': 'MEDALPART-%s' % self.identity_key,
-            'bom_line_ids': [(0, 0, {
-                'product_id': pid,
-                'product_qty': qty,
-                'product_uom_id': uid,
-            }) for (pid, uid), qty in totals.items()],
-        })
+        bom = self.env['mrp.bom'].create(
+            {
+                'product_tmpl_id': self.product_id.product_tmpl_id.id,
+                'product_id': self.product_id.id,
+                'product_qty': 1.0,
+                'type': 'normal',
+                'code': 'MEDALPART-%s' % self.identity_key,
+                'bom_line_ids': [
+                    (
+                        0,
+                        0,
+                        {
+                            'product_id': pid,
+                            'product_qty': qty,
+                            'product_uom_id': uid,
+                        },
+                    )
+                    for (pid, uid), qty in totals.items()
+                ],
+            }
+        )
         self.write({'bom_id': bom.id, 'bom_incomplete': incomplete})
         return bom
 
@@ -194,9 +219,13 @@ class RmMedalPart(models.Model):
             quantity = int(available_qty)
         if quantity <= 0:
             return self.env['rm.medal.part.unit']
-        return self.env['rm.medal.part.unit'].search([
-            ('part_id', '=', self.id), ('state', '=', 'in_stock'),
-        ], limit=int(quantity))
+        return self.env['rm.medal.part.unit'].search(
+            [
+                ('part_id', '=', self.id),
+                ('state', '=', 'in_stock'),
+            ],
+            limit=int(quantity),
+        )
 
     def consume_stock_units(self, quantity, person_name):
         self.ensure_one()
@@ -227,29 +256,40 @@ class RmMedalPart(models.Model):
         self._ensure_product_and_bom()
         product = self.product_id
         Production = self.env['mrp.production']
-        pending = Production.search([
-            ('product_id', '=', product.id),
-            ('bom_id', '=', self.bom_id.id),
-            ('state', '=', 'confirmed'),
-        ], order='id', limit=1)
+        pending = Production.search(
+            [
+                ('product_id', '=', product.id),
+                ('bom_id', '=', self.bom_id.id),
+                ('state', '=', 'confirmed'),
+            ],
+            order='id',
+            limit=1,
+        )
         if pending:
             production = pending.rm_add_quantity(1.0, extra_origin=self.display_identity)
         else:
-            production = Production.create({
-                'product_id': product.id,
-                'product_qty': 1.0,
-                'product_uom_id': self.product_id.uom_id.id,
-                'bom_id': self.bom_id.id,
-                'origin': self.display_identity,
-            })
+            production = Production.create(
+                {
+                    'product_id': product.id,
+                    'product_qty': 1.0,
+                    'product_uom_id': self.product_id.uom_id.id,
+                    'bom_id': self.bom_id.id,
+                    'origin': self.display_identity,
+                }
+            )
             production.action_confirm()
-        return self.env['rm.medal.part.unit'].create({
-            'part_id': self.id, 'state': 'in_stock', 'mrp_production_id': production.id,
-        })
+        return self.env['rm.medal.part.unit'].create(
+            {
+                'part_id': self.id,
+                'state': 'in_stock',
+                'mrp_production_id': production.id,
+            }
+        )
 
 
 class RmMedalPartAward(models.Model):
     """One row of a Medal Part's locked, ordered award sequence."""
+
     _name = 'rm.medal.part.award'
     _description = 'Medal Part - Award in Sequence'
     _order = 'part_id, sequence'
@@ -263,13 +303,15 @@ class RmMedalPartUnit(models.Model):
     """One physical, individually trackable unit of a Medal Part -
     either sitting in stock (a "blank" mount, ready for medals) or
     already consumed into a Medal Rack."""
+
     _name = 'rm.medal.part.unit'
     _description = 'Medal Part - Stock Unit'
     _order = 'id'
 
     part_id = fields.Many2one('rm.medal.part', required=True, ondelete='cascade')
     state = fields.Selection(
-        [('in_stock', 'In Stock'), ('consumed', 'Consumed')], default='in_stock', required=True)
+        [('in_stock', 'In Stock'), ('consumed', 'Consumed')], default='in_stock', required=True
+    )
     mrp_production_id = fields.Many2one('mrp.production', readonly=True, string='Manufacturing Order')
     mo_state = fields.Selection(related='mrp_production_id.state', string='MO Status')
     consumed_note = fields.Char(readonly=True)

@@ -17,9 +17,9 @@
             </form>
         </field>
     </record>
+
     <record id="action_rm_material_uom_review" model="ir.actions.server">
         <field name="name">Material Unit Review</field><field name="model_id" ref="sale.model_sale_order_line"/><field name="state">code</field>
         <field name="code">action = env['sale.order.line'].action_rm_review_units()</field>
     </record>
-    <menuitem id="menu_rm_material_uom_review" name="Material Unit Review" parent="menu_rm_operations_root" action="action_rm_material_uom_review" groups="group_ribbon_medal_manager" sequence="30"/>
 </odoo>

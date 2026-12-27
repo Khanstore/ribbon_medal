@@ -8,7 +8,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('image_library', ROOT / 'models/image_library.py')
+spec = importlib.util.spec_from_file_location('image_library', ROOT / 'tools/image_library.py')
 lib = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lib)
 
@@ -54,3 +54,16 @@ class TestImageLibrary(unittest.TestCase):
             for name in ('bad.png', 'missing.png', '../escape.png', 'wrong.gif'):
                 with self.assertRaises((OSError, ValueError)):
                     lib.read_png(name)
+
+    def test_reload_skips_only_verified_unchanged_png(self):
+        path = 'ribbons/untaes.png'
+        data = lib.read_png(path)
+        digest = lib.digest(data)
+        stamp = digest + ':' + lib.digest(b'saved')
+        with patch.object(lib, '_validate_png', wraps=lib._validate_png) as validate:
+            self.assertEqual(lib.prepare_artwork(path, b64encode(b'saved'), stamp)[0], 'unchanged')
+            validate.assert_not_called()
+            self.assertEqual(lib.prepare_artwork(path, b64encode(b'custom'), stamp)[0], 'protected')
+            self.assertEqual(lib.prepare_artwork(path, b64encode(b'saved'), 'old:' + lib.digest(b'saved'))[0], 'load')
+            self.assertEqual(lib.prepare_artwork(path, False, stamp)[0], 'load')
+            self.assertEqual(validate.call_count, 3)

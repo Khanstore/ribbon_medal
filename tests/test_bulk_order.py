@@ -229,7 +229,7 @@ class TestBulkOrder(TransactionCase):
             self.assertEqual(dialog['target'], 'new')
             self.assertFalse(dialog['context']['rm_awards_from_bulk'])
 
-        person.write({'personal_award_ledger_ids': [Command.create({'award_id': self.award.id})]})
+        person.write({'personal_award_ledger_ids': [Command.create({'prb_id': self.env.ref('ribbon_medal.ribbon_medal_prb_bpm').id})]})
         quote = person.action_issue_ribbon_rack()
         self.assertEqual(quote['res_model'], 'sale.order')
         self.assertEqual(self.env['sale.order'].browse(quote['res_id']).order_line.person_id, person)
@@ -577,14 +577,14 @@ class TestBulkOrder(TransactionCase):
             self._bulk()._rm_summary_report_data()
 
     def test_live_ledger_source_ids_and_batched_counts(self):
-        personal = self.env['rm.personal.awards'].create({
-            'person_id': self.first.id, 'award_id': self.award.id})
+        personal = self.env['rm.personal.acquisition'].create({
+            'person_id': self.first.id, 'prb_id': self.env.ref('ribbon_medal.ribbon_medal_prb_bpm').id})
         self.env.flush_all()
         Ledger = self.env['rm.acquisition']
         before = Ledger.search([('person_id', '=', self.first.id)])
-        self.assertIn(personal.id * 2, before.ids)
-        self.env['rm.personal.awards'].create({
-            'person_id': self.second.id, 'award_id': self.award.id})
+        self.assertIn(personal.id, before.ids)
+        self.env['rm.personal.acquisition'].create({
+            'person_id': self.second.id, 'prb_id': self.env.ref('ribbon_medal.ribbon_medal_prb_bpm').id})
         self.env.flush_all()
         Ledger.invalidate_model()
         after = Ledger.search([('person_id', '=', self.first.id)])

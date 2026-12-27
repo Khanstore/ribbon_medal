@@ -21,18 +21,13 @@
                 <sheet>
                     <field name="logo" widget="image" class="oe_avatar"/>
                     <div class="oe_button_box" name="button_box">
-                        <button name="%(action_rm_ranks)d" type="action"
-                                class="oe_stat_button" icon="fa-star"
-                                context="{'default_force_id': id}">
+                        <button name="%(action_rm_ranks)d" type="action" class="oe_stat_button" icon="fa-star" context="{'default_force_id': id}">
                             <field name="rank_count" widget="statinfo" string="Ranks"/>
                         </button>
-                        <button name="%(action_rm_decoration)d" type="action"
-                                class="oe_stat_button" icon="fa-medkit"
-                                context="{'default_force_id': id}">
+                        <button name="%(action_rm_decoration)d" type="action" class="oe_stat_button" icon="fa-medkit" context="{'default_force_id': id}">
                             <field name="decoration_count" widget="statinfo" string="Decorations"/>
                         </button>
-                        <button name="action_view_units" type="object"
-                                class="oe_stat_button" icon="fa-building">
+                        <button name="action_view_units" type="object" class="oe_stat_button" icon="fa-building">
                             <field name="unit_count" widget="statinfo" string="Units"/>
                         </button>
                     </div>

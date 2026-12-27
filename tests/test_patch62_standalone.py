@@ -39,7 +39,8 @@ class PersonnelOverviewTests(unittest.TestCase):
             section = view.find(".//section[@class='o_rm_personnel_overview']")
             self.assertIsNotNone(section.find(".//details[@invisible='service_confirmation_date']/field[@name='service_confirmation_date']"))
             self.assertEqual(len(section.findall('.//button')), 5)
-            page = view.find(".//page[@string='Awards & Missions']")
-            self.assertEqual([h.text for h in page.findall('h4')], ['Personal Awards', 'Missions'])
-            for name in ('personal_award_ledger_ids', 'mission_ledger_ids'):
+            for name, label in [('personal_award_ledger_ids','Personal Awards'), ('mission_ledger_ids','Missions')]:
+                page = view.find(f".//page[@string='{label}']")
+                self.assertEqual(page.find('h4').text, label)
                 self.assertIsNotNone(page.find(f"field[@name='{name}']/list[@delete='1']"))
+

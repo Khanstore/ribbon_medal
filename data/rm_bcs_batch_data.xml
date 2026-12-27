@@ -191,5 +191,15 @@
             <field name="name">44th</field>
             <field name="joining_date">2026-05-08</field>
         </record>
+        <record id="record_bcs_45" model="rm.bcs.batch">
+            <field name="description">44</field>
+            <field name="name">45th</field>
+            <field name="joining_date">2026-05-08</field>
+        </record>
+        <record id="record_bcs_46" model="rm.bcs.batch">
+            <field name="description">44</field>
+            <field name="name">46th</field>
+            <field name="joining_date">2026-12-20</field>
+        </record>
     </data>
 </odoo>

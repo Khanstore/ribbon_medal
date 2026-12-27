@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_rm_production_screen" model="ir.actions.act_window">
+        <field name="name">Finished Rack Manufacturing</field><field name="res_model">mrp.production</field><field name="view_mode">list,form</field>
+        <field name="domain">[('rm_rack_stage', '=', 'finished')]</field>
+    </record>
+
+    <record id="action_rm_component_production" model="ir.actions.act_window">
+        <field name="name">Supporting Rack Lines / Medal Parts</field>
+        <field name="res_model">mrp.production</field><field name="view_mode">list,form</field>
+        <field name="domain">[('rm_rack_stage', '=', 'support')]</field>
+    </record>
+    <record id="view_rm_mo_instructions" model="ir.ui.view">
+        <field name="name">mrp.production.rm.instructions</field><field name="model">mrp.production</field><field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml"><xpath expr="//sheet/group[1]" position="inside"><group><field name="rm_order_line_id" readonly="1"/><field name="rm_special_instructions" readonly="1"/><field name="rm_rack_stage" readonly="1"/><field name="rm_source_order_ids" widget="many2many_tags" readonly="1"/></group></xpath></field>
+    </record>
+</odoo>

@@ -19,19 +19,24 @@ class RmSetOrderLine(models.Model):
     identity across recomputation - award_id is a real, stable
     rm.prb id. Left empty for a per_rack selection (applies once, not
     tied to any one cell)."""
+
     _name = 'rm.set.order.line'
     _description = 'Ribbon Rack Set Order - Per-Cell Component Selection'
     _order = 'order_id, award_id, category_id'
 
     order_id = fields.Many2one('rm.set.order', required=True, ondelete='cascade')
     award_id = fields.Many2one(
-        'rm.prb', string='Cell (Award)',
-        help='The specific award/cell this selection applies to. Empty '
-             'for a Per Rack selection.')
+        'rm.prb',
+        string='Cell (Award)',
+        help='The specific award/cell this selection applies to. Empty for a Per Rack selection.',
+    )
     category_id = fields.Many2one('rm.component.category', required=True)
     product_id = fields.Many2one('product.product', string='Selected Product')
 
     _sql_constraints = [
-        ('order_award_category_unique', 'unique(order_id, award_id, category_id)',
-         'Only one selection per order/cell/category is allowed.'),
+        (
+            'order_award_category_unique',
+            'unique(order_id, award_id, category_id)',
+            'Only one selection per order/cell/category is allowed.',
+        ),
     ]
