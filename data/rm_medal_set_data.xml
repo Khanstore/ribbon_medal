@@ -73,7 +73,7 @@
             <field name="template_id" ref="set_template_medal_set"/>
             <field name="category_id" ref="component_category_ribbon"/>
             <field name="scope">per_cell</field>
-            <field name="quantity">11.00</field>
+            <field name="quantity">4.00</field>
             <field name="uom_id" ref="uom.product_uom_cm"/>
             <field name="is_user_selected" eval="True"/>
         </record>

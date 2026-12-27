@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-<<<<<<< Updated upstream
-
-    <!-- Adds an optional "Racks Only" filter to the standard
-         Manufacturing > Orders search view. Left off by default (the
-         default Manufacturing Orders list is unchanged) - toggling it
-         on narrows the list to just the finished Rack/Medal Rack
-         assembly MOs (rm_is_finished_rack on their product), hiding
-         the Rack Line / Medal Part component MOs along the way. -->
-=======
->>>>>>> Stashed changes
     <record id="view_mrp_production_filter_rm_racks_only" model="ir.ui.view">
         <field name="name">mrp.production.select.rm.racks.only</field>
         <field name="model">mrp.production</field>
@@ -17,20 +7,22 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <separator/>
-<<<<<<< Updated upstream
-                <filter string="Racks Only" name="rm_racks_only"
-                        domain="[('product_id.product_tmpl_id.rm_is_finished_rack', '=', True)]"/>
-=======
                 <filter string="Finished Racks" name="rm_racks_only" domain="[('rm_rack_stage', '=', 'finished')]"/>
                 <filter string="Rack Lines / Medal Parts" name="rm_rack_components" domain="[('rm_rack_stage', '=', 'support')]"/>
                 <separator/>
->>>>>>> Stashed changes
             </xpath>
         </field>
     </record>
 
-    <!-- The cascading "Produce All" behavior lives directly on the
-         standard button now (see MrpProduction.button_mark_done in
-         mrp_production.py) - no separate view/button needed here. -->
-
+    <record id="view_mrp_production_form_ribbon_medal_sale_order" model="ir.ui.view">
+        <field name="name">mrp.production.form.ribbon.medal.sale.order</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <!-- Do not insert after every field named origin: the standard MO form also contains embedded stock.move views, where that xpath can resolve to stock.move.origin and cause a field/model mismatch. Insert only in the first top-level group of the MO form. -->
+            <xpath expr="//sheet/group[1]" position="inside">
+                <field name="sale_order_ref_id" readonly="1" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
